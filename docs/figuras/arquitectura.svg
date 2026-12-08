@@ -58,7 +58,7 @@
   <rect x="801" y="306" width="201" height="68" rx="8" fill="#FFFFFF" stroke="#CFC8B8"/>
   <text x="813" y="327" font-size="14.5" font-weight="700" fill="#15211B">InfluxDB 2.7</text>
   <text x="813" y="345" font-size="13.5" font-weight="400" fill="#46524B">bucket finca</text>
-  <text x="813" y="363" font-size="13.5" font-weight="400" fill="#46524B">12 medidas</text>
+  <text x="813" y="363" font-size="13.5" font-weight="400" fill="#46524B">13 medidas</text>
   <rect x="14" y="402" width="1000" height="110" rx="12" fill="#EEF4FA" stroke="#DCD6C9"/>
   <text x="28" y="432" font-size="16" font-weight="700" fill="#15211B">Modelos y</text>
   <text x="28" y="451" font-size="16" font-weight="700" fill="#15211B">analítica</text>

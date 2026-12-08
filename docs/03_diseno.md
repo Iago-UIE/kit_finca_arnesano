@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A3 · Documento de diseño | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A3 · Documento de diseño | 1.3 | 5-dic-2026 | Iago Casalderrey Casalderrey |
 
 Este capítulo explica cómo está hecho el gemelo y, sobre todo, **por qué está hecho así**: cada decisión de
 diseño lleva la alternativa que se descartó y el motivo (§3.6). Lo que aquí se describe es lo que hay en el

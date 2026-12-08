@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A7 · Repositorio, fichero de orquestación y procedimientos | 1.3 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A7 · Repositorio, fichero de orquestación y procedimientos | 1.4 | 5-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 7.1 Qué hay en el repositorio
 
@@ -261,3 +261,4 @@ reconstruye un historial que no existió.
 | 6 | 3-dic-2026 | Ensayo de la cadena real y sus correcciones (vigilante, rearme del residuo, sonda congelada); lago de datos; mensajes repetidos; QoS 1 en las órdenes; reconexión de la maqueta; maqueta en glTF; `verificar.py`; comprobación del riego con la telemetría en bruto; capítulos 3 a 6, 8 y 9 |
 | 6.1 | 4-dic-2026 | Tras la primera comprobación con Docker: la tabla «Qué hacer» confirma con los datos los fallos de sonda; umbral de riego estricto en el gemelo; `verificar.py` comprueba que la tabla no se contradiga y reconoce los cortes reales de los datos; pruebas PRU-29 y PRU-30. No cambia el flujo de Node-RED |
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
+| 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |

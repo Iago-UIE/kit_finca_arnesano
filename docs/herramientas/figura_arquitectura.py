@@ -29,7 +29,7 @@ CAPAS = [
         ["Lago de datos", "cada lectura en bruto", "con su hora de origen"],
         ["Validación", "lo imposible, a cuarentena", "con su motivo y su valor"],
         ["Sombra digital", "estado agronómico", "de cada sector"],
-        ["InfluxDB 2.7", "bucket finca", "12 medidas"]]),
+        ["InfluxDB 2.7", "bucket finca", "13 medidas"]]),
     ("Modelos y analítica", "Python y Node-RED", "#EEF4FA", 110, [
         ["Servicio del gemelo", "ET0 FAO-56 · balance + RLS", "SINDy · previsión a 24 h", "residuo a 10 min y a 1 h"],
         ["Reglas y vigilante", "regar · peligro · riego sin", "efecto · sonda · sin datos", "red caída"],

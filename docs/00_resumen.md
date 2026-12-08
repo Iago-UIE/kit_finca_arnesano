@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.3 | 5-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -91,7 +91,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 ## Cómo está organizado el documento
 
-*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 4-dic-2026.*
+*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 5-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|

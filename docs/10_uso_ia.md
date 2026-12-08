@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Borrador de la declaración responsable de uso de IA | 0.3 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| Borrador de la declaración responsable de uso de IA | 0.4 | 5-dic-2026 | Iago Casalderrey Casalderrey |
 
 > **Borrador.** La declaración que cuenta es la de la plantilla del campus virtual. Este capítulo reúne lo que
 > hay que trasladar a ella. La columna «Qué he comprobado yo» solo puede rellenarla el autor, con lo que haya
@@ -10,8 +10,9 @@
 
 ## 10.1 Herramienta
 
-Claude, de Anthropic, usado como asistente conversacional y de programación entre el 22 de noviembre y el 4 de
-diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicación).
+Claude, de Anthropic, usado como asistente conversacional y de programación entre el 22 de noviembre y el 5 de
+diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicación y, si se sigue usando, el
+último día).
 
 ## 10.2 Para qué se ha usado y qué se ha comprobado
 
@@ -28,6 +29,7 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 | Finca simulada con riego automático (versión 7, 4-dic) | Diseñarla como una finca aparte y siempre rotulada; escribir el simulador, el controlador y sus enclavamientos; elegir los parámetros (Kc de FAO-56 y los supuestos de agua útil y superficie); añadir el botón de Node-RED, el modo de la maqueta, el origen de los datos y sus pruebas; probarlo sin Docker | El 4-dic vi en la maqueta que S1, S2 y S5 pasaban casi toda la demo en estrés o en peligro. Pedí que las plantas en estrés se regasen pronto y, después, que se simulase un riego automático ficticio a partir de lo que se sabe de esos cultivos. Hacerlo como una simulación separada del registro, y todos sus números, son de la herramienta. *Por hacer: levantar la versión 7 con Docker, ejecutar `verificar.py --simulacion`, ver la simulación en la maqueta y la franja en Grafana, y poder explicar de dónde sale cada número de la tabla 6.13 y por qué no es una validación* |
 | Pruebas automáticas | Escribirlas | *Por hacer: `sh scripts/probar.sh` (o `scripts\probar.ps1`) y comprobar que pasan las 80* |
 | Documentación técnica y diapositivas | Redactar los capítulos, las tablas y las figuras a partir del código y de los resultados | *Por hacer: leer cada capítulo y corregir lo que no entienda o no comparta* |
+| Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) la decidí yo. *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS, decidir el repositorio y levantar la versión 7 con Docker* |
 | Bibliografía | Proponer las referencias | *Por hacer: comprobar cada referencia y completar los autores y el DOI del dataset desde su página de Mendeley* |
 
 ## 10.3 Lo que la herramienta no pudo hacer y queda sin comprobar
@@ -43,7 +45,7 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 
 Lo que no sepa explicar en la exposición cuenta como no hecho. Antes de entregar tengo que poder responder, sin
 mirar el documento, a estas preguntas: qué decisión mejora el gemelo y para quién; por qué no riega solo; qué
-hace cada una de las cinco capas; por qué el modelo del arándano vale en septiembre y no en agosto; qué es el
+hace cada una de las siete capas de la figura 3.1; por qué el modelo del arándano vale en septiembre y no en agosto; qué es el
 residuo y por qué hay dos escalas; qué pasa cuando una lectura es imposible, cuando se cae la red y cuando se cae
 el servicio; qué recibe y qué no recibe el modelo de lenguaje; qué partes no se han ejecutado; y, de la finca
 simulada, qué tiene de real y qué de supuesto, quién abre la válvula en ella y por qué no valida el gemelo.

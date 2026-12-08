@@ -3,13 +3,13 @@
 Entregables de la documentación técnica del proyecto, versionados con el código. Cada capítulo corresponde a un
 criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/construir_pdf.py` (un solo PDF).
 
-*Tabla 0.1. Capítulos, criterio de la rúbrica y estado a 4-dic-2026.*
+*Tabla 0.1. Capítulos, criterio de la rúbrica y estado a 5-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | [Resumen](00_resumen.md) | — | El problema, las decisiones, la evidencia y los límites en tres páginas |
 | [1. Propósito y CONOPS](01_conops.md) | A1 · 7 % | Hecho. Sin contrastar con alguien ajeno al proyecto (§1.10) |
-| [2. Requisitos y trazabilidad](02_requisitos.md) | A2 · 7 % | 43 requisitos con ficha y trazabilidad en los dos sentidos (generado) |
+| [2. Requisitos y trazabilidad](02_requisitos.md) | A2 · 7 % | 40 requisitos con ficha y trazabilidad en los dos sentidos (generado) |
 | [3. Arquitectura y diseño](03_diseno.md) | A3 · 10 % | Hecho: capas, flujos con tiempos medidos y 22 decisiones con su alternativa |
 | [4. Interfaces y calidad del dato](04_interfaces.md) | A4 · 8 % | Hecho. Seguridad de la interfaz diseñada y sin implementar |
 | [5. Maqueta digital](05_maqueta.md) | A5 · 5 % | Hecho: `visor/maqueta/finca_arnesano.glb`, validado |
