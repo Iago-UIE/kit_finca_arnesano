@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Borrador de la declaración responsable de uso de IA | 0.5 | 6-dic-2026 | Iago Casalderrey Casalderrey |
+| Borrador de la declaración responsable de uso de IA | 0.6 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 > **Borrador.** La declaración que cuenta es la de la plantilla del campus virtual. Este capítulo reúne lo que
 > hay que trasladar a ella. La columna «Qué he comprobado yo» solo puede rellenarla el autor, con lo que haya
@@ -20,7 +20,7 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 
 | Parte | Qué hizo la herramienta | Qué he comprobado yo |
 |---|---|---|
-| Elección del activo y de los datos | Proponer cómo convertir el dataset de Arnesano en un flujo de sensores | *Por rellenar* |
+| Elección del activo y de los datos | Proponer cómo convertir el dataset de Arnesano en un flujo de sensores | Elegí el activo en la propuesta de la S01. Descargué el dataset de Mendeley, lo instalé y revisé la utilidad de los datos |
 | Flujo de Node-RED (5 pestañas) | Generar las funciones y el flujo; corregirlo tras los fallos del despliegue | Lo desplegué en mi PC el 23-nov y comuniqué los fallos (Node-RED arrancaba vacío, puertos ocupados). *Completar: ¿puedo explicar cada pestaña?* |
 | Servicio del gemelo, modelos (FAO-56, SINDy, PINN), KPI y detectores | Generar el código, entrenar los modelos y calcular las métricas | *Por hacer: ejecutar `python entrenar_gemelo.py --sin-pinn` y `python ver_sindy.py --sector 5`, y comparar con las tablas del capítulo 6* |
 | Asistente | Generar el código, las reglas y los conjuntos de preguntas | *Por hacer: probar 5 preguntas propias en la página y anotar las respuestas* |
@@ -30,10 +30,10 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 | Pruebas automáticas | Escribirlas | *Por hacer: `sh scripts/probar.sh` (o `scripts\probar.ps1`) y comprobar que pasan las 98* |
 | Documentación técnica y diapositivas | Redactar los capítulos, las tablas y las figuras a partir del código y de los resultados | *Por hacer: leer cada capítulo y corregir lo que no entienda o no comparta* |
 | Comprobación con Docker de la versión 7 y fallo del cambio de demo (6-dic) | Explicar las órdenes para actualizar; leer mi salida de `verificar.py`; ver en mi captura que las lecturas eran del registro real con el rótulo de la simulación, reproducirlo sin Docker y corregirlo (versión 7.1, §8.4.4) | Actualicé a la 7 con Docker en mi PC y ejecuté `verificar.py --simulacion` (61 de 61). Al usar la demo vi que la simulación no se comportaba como esperaba y se lo enseñé con capturas. *Por hacer: actualizar a la 7.1, repetir `--con-fallo` con agosto y `--simulacion` y entender el fallo para contarlo* |
-| Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | *Por hacer: crear mi contraseña de aplicación de Gmail, ponerla en `.env`, mandar el correo de prueba desde localhost:8090 y comprobar que llega* |
-| Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) la decidí yo. *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS y levantar la versión 7 con Docker. El repositorio se decidió el 8-dic (fila siguiente)* |
-| Repositorio git (8-dic) | Importar en orden las doce entregas, una por commit y tal como se entregaron, con una etiqueta por versión y sin inventar pasos intermedios | Lo pedí yo, y el repositorio está en GitHub, en mi cuenta: <https://github.com/Iago-UIE/kit_finca_arnesano> |
-| Bibliografía | Proponer las referencias. El 8-dic, buscar en la página de Mendeley los autores, la versión y el DOI del dataset y el artículo que sus autores piden citar, y comprobar por las fechas de los ficheros que la copia usada es la versión 2 | *Por hacer: abrir la página de Mendeley y comprobar la cita del dataset; comprobar cada referencia* |
+| Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | Comprobé el correo y decidí qué añadir (8-dic, declaración firmada) |
+| Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) y el CONOPS los decidí yo. *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS y levantar la versión 7 con Docker. El repositorio se decidió el 8-dic (fila siguiente)* |
+| Repositorio git (8-dic) | Importar en orden las doce entregas, una por commit y tal como se entregaron, con una etiqueta por versión y sin inventar pasos intermedios | Lo pedí yo y lo subí a GitHub con mi cuenta (8-dic): <https://github.com/Iago-UIE/kit_finca_arnesano> |
+| Bibliografía | Proponer las referencias. El 8-dic, buscar en la página de Mendeley los autores, la versión y el DOI del dataset y el artículo que sus autores piden citar, y comprobar por las fechas de los ficheros que la copia usada es la versión 2 | Pasé la cita del dataset en formato APA (8-dic). *Por hacer: comprobar cada referencia* |
 
 ## 10.3 Lo que la herramienta no pudo hacer y queda sin comprobar
 
