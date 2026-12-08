@@ -1,0 +1,11 @@
+sector,detector,umbral,sigma_pp,eventos,detectados,alarmas,alarmas_con_evento,alarmas_sin_evento,retardo_mediano_min,recobrado_%,alarmas_por_semana,causas
+4,umbral + confirmación (10 min),"±2.00 pp, 3 lecturas",0.089,27,0,2,0,2,,0,0.3,riego_reciente 2
+4,umbral + confirmación (1 h),"±5.0 pp, 3 lecturas (≤ 1/día en entreno)",0.089,27,15,25,15,10,30.0,56,3.7,agua_sin_registrar 14; riego_reciente 10; lluvia 1
+4,EWMA,|z| > 1.85 pp (p99),0.089,27,10,39,15,24,15.0,37,5.8,secado_rapido 20; agua_sin_registrar 15; riego_reciente 3; lluvia 1
+4,CUSUM,"k = 0.04, h = 40.80 pp (p99)",0.089,27,0,0,0,0,,0,0.0,
+4,Isolation Forest,score > 0.709 (p99),0.089,27,17,91,30,61,10.0,63,13.6,agua_sin_registrar 59; riego_reciente 18; lluvia 10; secado_rapido 4
+5,umbral + confirmación (10 min),"±2.00 pp, 3 lecturas",0.0,65,0,3,0,3,,0,0.6,secado_rapido 2; lluvia 1
+5,umbral + confirmación (1 h),"±2.0 pp, 3 lecturas (≤ 1/día en entreno)",0.0,65,49,104,51,53,40.0,75,19.7,agua_sin_registrar 51; secado_rapido 36; riego_reciente 12; lluvia 5
+5,EWMA,|z| > 0.61 pp (p99),0.0,65,65,603,265,338,10.0,100,114.1,agua_sin_registrar 418; secado_rapido 91; lluvia 48; riego_reciente 46
+5,CUSUM,"k = 0.00, h = 29.80 pp (p99)",0.0,65,21,54,21,33,50.0,32,10.2,agua_sin_registrar 21; secado_rapido 16; riego_reciente 13; lluvia 4
+5,Isolation Forest,score > 0.703 (p99),0.0,65,48,163,112,51,10.0,74,30.8,agua_sin_registrar 131; secado_rapido 15; lluvia 15; riego_reciente 2

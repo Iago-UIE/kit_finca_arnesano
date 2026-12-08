@@ -1,0 +1,3 @@
+Aquí escribe el asistente su registro de solo añadir (asistente.jsonl).
+Cada fila: pregunta, filtros, origen (ia/reglas/vacio), respuesta, versión y hash encadenado.
+Para comprobar que nadie lo ha tocado:  python python/asistente.py --verificar-registro registro/asistente.jsonl

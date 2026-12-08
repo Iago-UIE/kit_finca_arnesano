@@ -1,0 +1,11 @@
+# Entrenamiento y evaluación (entrenar_gemelo.py) y servicio (gemelo_servicio.py)
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pysindy>=2.0
+paho-mqtt>=2.0
+tzdata
+# PyTorch solo hace falta para la PINN; en CPU basta (pip install torch --index-url https://download.pytorch.org/whl/cpu)
+torch

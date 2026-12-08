@@ -1,0 +1,226 @@
+{
+  "creado": "2026-11-22 20:55",
+  "datos": "finca_arnesano_10min.csv",
+  "despliegue": {
+    "1": {
+      "desde": "2025-07-20",
+      "hasta": "2025-09-27 23:00"
+    },
+    "2": {
+      "desde": "2025-07-20",
+      "hasta": "2025-09-27 23:00"
+    },
+    "4": {
+      "desde": "2025-07-20",
+      "hasta": "2025-09-27 23:00"
+    },
+    "5": {
+      "desde": "2025-09-01",
+      "hasta": "2025-09-27 23:00"
+    }
+  },
+  "ecuacion_fao": "dθ/dt = a·q·(1-θ/100) - b·ET0·max(θ-θr,0) - k·max(θ-CC,0) + c·P   [pp/h; q en L/h, ET0 y P en mm/h]",
+  "umbrales": {
+    "1": {
+      "pmp": 20,
+      "madp": 40,
+      "cc": 60,
+      "sat": 80,
+      "inicio": 40,
+      "fin": 60
+    },
+    "2": {
+      "pmp": 20,
+      "madp": 40,
+      "cc": 60,
+      "sat": 80,
+      "inicio": 40,
+      "fin": 60
+    },
+    "3": {
+      "pmp": 30,
+      "madp": 60,
+      "cc": 80,
+      "sat": 90,
+      "inicio": 60,
+      "fin": 80
+    },
+    "4": {
+      "pmp": 40,
+      "madp": 80,
+      "cc": 90,
+      "sat": 95,
+      "inicio": 80,
+      "fin": 90
+    },
+    "5": {
+      "pmp": 35,
+      "madp": 70,
+      "cc": 90,
+      "sat": 95,
+      "inicio": 50,
+      "fin": 60
+    }
+  },
+  "sectores": {
+    "1": {
+      "cultivo": "tomate (suelo)",
+      "umbrales": {
+        "pmp": 20,
+        "madp": 40,
+        "cc": 60,
+        "sat": 80,
+        "inicio": 40,
+        "fin": 60
+      },
+      "fao": {
+        "a": 9.000000000000001e-10,
+        "b": 1.2886952904960422e-13,
+        "theta_r": 0.0,
+        "k": 0.2627046157369693,
+        "c": 1.5471765809255664e-12,
+        "cc": 60.0
+      },
+      "sindy": {},
+      "sindy_ecuacion": "dθ/dt = 0",
+      "umbral_residuo": 2.0,
+      "rls_lambda": 0.98,
+      "modelo_prevision": "sindy",
+      "rmse_prueba_24h": {
+        "FAO-56": 0.666,
+        "FAO-56 + RLS": 0.666,
+        "ML": 0.438,
+        "SINDy": 0.428,
+        "persistencia": 0.428
+      },
+      "habilidad_prueba_24h": 0.0,
+      "umbral_residuo_1h": 2.0,
+      "alarmas_demo": 0,
+      "alarmas_demo_detalle": [],
+      "avisos_1h_demo": 0
+    },
+    "2": {
+      "cultivo": "tomate (suelo)",
+      "umbrales": {
+        "pmp": 20,
+        "madp": 40,
+        "cc": 60,
+        "sat": 80,
+        "inicio": 40,
+        "fin": 60
+      },
+      "fao": {
+        "a": 9.000000000000001e-10,
+        "b": 2.8540498147354215e-14,
+        "theta_r": 0.0,
+        "k": 1.0239600055988698,
+        "c": 8.725629318896178e-15,
+        "cc": 60.0
+      },
+      "sindy": {},
+      "sindy_ecuacion": "dθ/dt = 0",
+      "umbral_residuo": 2.0,
+      "rls_lambda": 0.98,
+      "modelo_prevision": "sindy",
+      "rmse_prueba_24h": {
+        "FAO-56": 0.308,
+        "FAO-56 + RLS": 0.308,
+        "ML": 0.292,
+        "SINDy": 0.308,
+        "persistencia": 0.308
+      },
+      "habilidad_prueba_24h": 0.0,
+      "umbral_residuo_1h": 2.0,
+      "alarmas_demo": 0,
+      "alarmas_demo_detalle": [],
+      "avisos_1h_demo": 0
+    },
+    "4": {
+      "cultivo": "calabacín",
+      "umbrales": {
+        "pmp": 40,
+        "madp": 80,
+        "cc": 90,
+        "sat": 95,
+        "inicio": 80,
+        "fin": 90
+      },
+      "fao": {
+        "a": 0.48949126317009095,
+        "b": 0.006550527137255033,
+        "theta_r": 0.0,
+        "k": 0.3814796429877128,
+        "c": 1.8570792861834684e-11,
+        "cc": 90.0
+      },
+      "sindy": {
+        "q": 0.06537053930582697
+      },
+      "sindy_ecuacion": "dθ/dt = 0.06537·q",
+      "umbral_residuo": 2.0,
+      "rls_lambda": 0.98,
+      "modelo_prevision": "fao_rls",
+      "rmse_prueba_24h": {
+        "FAO-56": 2.198,
+        "FAO-56 + RLS": 1.207,
+        "ML": 1.786,
+        "SINDy": 1.278,
+        "persistencia": 1.278
+      },
+      "habilidad_prueba_24h": 0.056,
+      "umbral_residuo_1h": 4.5,
+      "alarmas_demo": 5,
+      "alarmas_demo_detalle": [
+        "2025-07-26 07:10:00 sube",
+        "2025-07-27 07:10:00 sube",
+        "2025-07-29 06:30:00 sube",
+        "2025-08-13 07:10:00 sube",
+        "2025-08-22 07:30:00 sube"
+      ],
+      "avisos_1h_demo": 58
+    },
+    "5": {
+      "cultivo": "arándano",
+      "umbrales": {
+        "pmp": 35,
+        "madp": 70,
+        "cc": 90,
+        "sat": 95,
+        "inicio": 50,
+        "fin": 60
+      },
+      "fao": {
+        "a": 9.000000000000001e-10,
+        "b": 0.07080815464614476,
+        "theta_r": 0.0,
+        "k": 0.05,
+        "c": 3.9773693565315478,
+        "cc": 90.0
+      },
+      "sindy": {
+        "θ·ET0": -2.077212885224193,
+        "θ²·ET0": -13.369201915849745
+      },
+      "sindy_ecuacion": "dθ/dt = -2.077·θ·ET0 -13.37·θ²·ET0",
+      "umbral_residuo": 2.0,
+      "rls_lambda": 0.98,
+      "modelo_prevision": "sindy",
+      "rmse_prueba_24h": {
+        "FAO-56": 1.13,
+        "FAO-56 + RLS": 1.064,
+        "ML": 2.634,
+        "SINDy": 0.676,
+        "persistencia": 1.621
+      },
+      "habilidad_prueba_24h": 0.583,
+      "umbral_residuo_1h": 2.0,
+      "alarmas_demo": 3,
+      "alarmas_demo_detalle": [
+        "2025-08-15 06:40:00 baja",
+        "2025-08-22 15:40:00 sube",
+        "2025-08-30 21:00:00 baja"
+      ],
+      "avisos_1h_demo": 104
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Lo mínimo para el servicio del gemelo (el contenedor «gemelo» del docker-compose)
+numpy
+paho-mqtt>=2.0
+tzdata          # zona horaria Europe/Rome para la ET0 (la imagen slim y Windows no la traen)

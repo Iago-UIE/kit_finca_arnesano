@@ -1,0 +1,18 @@
+# Fuente de datos que Grafana crea sola al arrancar (aprovisionamiento).
+# Misma InfluxDB, organización, bucket y token que el docker-compose.
+apiVersion: 1
+datasources:
+  - name: Finca InfluxDB (Flux)
+    uid: finca-influx
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: false
+    editable: true
+    jsonData:
+      version: Flux
+      organization: lab
+      defaultBucket: finca
+      timeInterval: 10s
+    secureJsonData:
+      token: lab-finca-token-0001

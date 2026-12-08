@@ -1,0 +1,12 @@
+# Carga los paneles de /etc/grafana/dashboards (carpeta grafana/dashboards del kit).
+apiVersion: 1
+providers:
+  - name: finca
+    orgId: 1
+    folder: Finca Arnesano
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

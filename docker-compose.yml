@@ -1,0 +1,87 @@
+# Laboratorio del proyecto: gemelo digital del riego de la finca de Arnesano
+# Levanta: broker local (Mosquitto), Node-RED, InfluxDB 2.7, Grafana (el mismo esquema que Helsinki)
+# y el servicio del gemelo digital en Python (FAO-56 + SINDy, recalibración en línea, KPI y asistente).
+# Grafana arranca con la fuente de datos y el panel del gemelo ya creados (carpeta grafana/).
+# Uso:  docker compose up -d --build   /   docker compose down   /   docker compose down -v (¡borra los datos!)
+# Si tienes levantado el laboratorio de Helsinki, páralo antes (docker compose down en su carpeta):
+# usan los mismos puertos.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: finca-mosquitto
+    ports:
+      - "1883:1883"   # MQTT
+      - "9001:9001"   # MQTT sobre WebSockets
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: finca-nodered
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered_data:/data
+      - ./datos:/data/datos:ro      # el CSV de la finca, lo lee el nodo «Leer el CSV»
+    environment:
+      - TZ=Europe/Madrid
+    depends_on: [mosquitto, influxdb]
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: finca-influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=lab
+      - DOCKER_INFLUXDB_INIT_PASSWORD=lab-finca-2026
+      - DOCKER_INFLUXDB_INIT_ORG=lab
+      - DOCKER_INFLUXDB_INIT_BUCKET=finca
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=lab-finca-token-0001
+    volumes:
+      - influx_data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: finca-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=lab
+      - GF_SECURITY_ADMIN_PASSWORD=lab-finca-2026
+      - GF_UNIFIED_ALERTING_MIN_INTERVAL=10s
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # fuente de datos InfluxDB (Flux) ya configurada
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro       # panel «Gemelo del riego · finca de Arnesano»
+    depends_on: [influxdb]
+    restart: unless-stopped
+
+  # El gemelo digital en Python: escucha finca/# y publica finca/gemelo/# y finca/asistente/respuesta
+  # (ver python/gemelo_servicio.py). Usa python/modelos/gemelo.json; tras reentrenar: docker compose restart gemelo
+  gemelo:
+    build: ./python
+    container_name: finca-gemelo
+    volumes:
+      - ./python:/app:ro
+      - ./registro:/registro          # registro de solo añadir del asistente (asistente.jsonl)
+    environment:
+      - TZ=Europe/Madrid
+      - ASISTENTE_REGISTRO=/registro/asistente.jsonl
+      # LLM opcional (cualquier servidor compatible con la API de OpenAI). Sin esto, el asistente usa reglas.
+      # Ejemplo con Ollama en tu PC:  ollama pull qwen2.5:7b   y descomenta:
+      # - ASISTENTE_LLM_URL=http://host.docker.internal:11434/v1
+      # - ASISTENTE_LLM_MODELO=qwen2.5:7b
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+volumes:
+  nodered_data:
+  influx_data:
+  grafana_data:

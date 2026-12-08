@@ -1,0 +1,1372 @@
+{
+  "uid": "finca-gemelo",
+  "title": "Gemelo del riego · finca de Arnesano",
+  "tags": [
+    "finca",
+    "gemelo",
+    "riego"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "sector",
+        "label": "Sector",
+        "type": "custom",
+        "query": "sector1,sector2,sector3,sector4,sector5",
+        "current": {
+          "selected": true,
+          "text": "sector4",
+          "value": "sector4"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "sector1",
+            "value": "sector1"
+          },
+          {
+            "selected": false,
+            "text": "sector2",
+            "value": "sector2"
+          },
+          {
+            "selected": false,
+            "text": "sector3",
+            "value": "sector3"
+          },
+          {
+            "selected": true,
+            "text": "sector4",
+            "value": "sector4"
+          },
+          {
+            "selected": false,
+            "text": "sector5",
+            "value": "sector5"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Cómo leer este panel.** Demo en vivo: pulsa **▶ Demo: agosto** en Node-RED (pestaña 1) y deja el rango\n«últimos 30 minutos». Si reprodujiste la temporada completa (`hora_original: true`), pon el rango 9-feb → 28-sep-2025.\n\n**KPI** (definición cerrada en el README y en `python/kpis.py`): **estrés** = horas de las últimas 24 con humedad < MADP\n(aviso ≥ 6 h → revisar la programación del riego) · **disponibilidad** = lecturas válidas / 144 en 24 h (aviso < 90 % → no decidir\ncon ese sector) · **habilidad** = 1 − RMSE gemelo / RMSE persistencia a 24 h en 7 días (aviso < 0,1 → no usar su previsión).\n\n**Frescura del dato.** R1 edad máxima admisible: 30 min de la finca · R2 «Último dato» = hora de la finca de la última lectura\n· R3 una fila caducada se pinta en rojo · R4 arriba a la izquierda: si el servicio del gemelo se para o dejan de llegar datos."
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Servicio del gemelo (R4)",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "description": "Lo publica el servicio al arrancar y su testamento MQTT si se cae (measurement servicio).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"servicio\" and r._field == \"en_marcha\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "sin noticias",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "PARADO",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "EN MARCHA",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Última humedad recibida hace (R4)",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "description": "Segundos desde la última lectura guardada. Solo tiene sentido en la demo en vivo (hora_original: false).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"suelo\" and r._field == \"humedad\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({ _time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 }))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "noValue": "sin datos",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 3
+    },
+    {
+      "type": "table",
+      "title": "KPI de cada sector (último valor) · frescura R1-R3",
+      "description": "R1: edad máxima admisible 30 min de la finca. R2: «Último dato» es la hora de la finca de la última lectura válida. R3: si el dato está caducado la fila se marca en rojo y NO es el estado actual. Si la habilidad no se ha podido calcular en la última hora, se ve la última calculada con estado «sin dato».",
+      "gridPos": {
+        "x": 5,
+        "y": 5,
+        "w": 19,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"kpi\")\n  |> filter(fn: (r) => r._field == \"humedad\" or r._field == \"horas_estres_24h\" or r._field == \"disponibilidad_24h\" or r._field == \"habilidad_7d\" or r._field == \"edad_dato_min\" or r._field == \"caducado\")\n  |> group(columns: [\"sector\", \"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> group(columns: [\"sector\"])\n  |> keep(columns: [\"sector\", \"_field\", \"_value\"])\n  |> pivot(rowKey: [\"sector\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> sort(columns: [\"sector\"])"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"kpi\")\n  |> filter(fn: (r) => r._field == \"ultima_lectura\" or r._field == \"estado_estres\" or r._field == \"estado_disponibilidad\" or r._field == \"estado_habilidad\")\n  |> group(columns: [\"sector\", \"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> group(columns: [\"sector\"])\n  |> keep(columns: [\"sector\", \"_field\", \"_value\"])\n  |> pivot(rowKey: [\"sector\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> sort(columns: [\"sector\"])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "sector",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "sector": 0,
+              "ultima_lectura": 1,
+              "caducado": 2,
+              "edad_dato_min": 3,
+              "humedad": 4,
+              "horas_estres_24h": 5,
+              "estado_estres": 6,
+              "disponibilidad_24h": 7,
+              "estado_disponibilidad": 8,
+              "habilidad_7d": 9,
+              "estado_habilidad": 10
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sector"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sector"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ultima_lectura"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último dato (hora finca)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "caducado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "¿Al día?"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "al día",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "CADUCADO",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "edad_dato_min"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Edad (min)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 30.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "humedad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Humedad (%)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "horas_estres_24h"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Estrés 24 h (h)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 6
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado_estres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "estado"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "aviso": {
+                        "text": "aviso",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "sin_dato": {
+                        "text": "sin dato",
+                        "color": "text",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "disponibilidad_24h"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Disponibilidad 24 h (%)"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado_disponibilidad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "estado"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "aviso": {
+                        "text": "aviso",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "sin_dato": {
+                        "text": "sin dato",
+                        "color": "text",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "habilidad_7d"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Habilidad 7 d"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado_habilidad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "estado"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "aviso": {
+                        "text": "aviso",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "sin_dato": {
+                        "text": "sin dato",
+                        "color": "text",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Humedad medida y lo que prevé el gemelo · $sector",
+      "description": "Previsión de un paso (10 min) de cada modelo frente a la medida. measurement gemelo.",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gemelo\" and r.sector == \"${sector}\")\n  |> filter(fn: (r) => r._field == \"medida\" or r._field == \"fao\" or r._field == \"sindy\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^medida"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0b0b0b"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "medida"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^fao"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2a78d6"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "FAO-56 + RLS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^sindy"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#eb6834"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "SINDy"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Residuo = medida − gemelo · $sector",
+      "description": "Líneas discontinuas rojas: banda de ±2 pp del residuo de 10 min. Gris: banda del residuo a 1 h (la elige entrenar_gemelo.py con un presupuesto de 1 aviso al día). 3 lecturas seguidas fuera = aviso.",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gemelo\" and r.sector == \"${sector}\")\n  |> filter(fn: (r) => r._field == \"residuo\" or r._field == \"residuo_1h\" or r._field == \"umbral_residuo_1h\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gemelo\" and r.sector == \"${sector}\")\n  |> filter(fn: (r) => r._field == \"umbral_residuo_1h\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> map(fn: (r) => ({ r with _value: -r._value }))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "transparent",
+                "value": -2
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^residuo_1h"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2a78d6"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "residuo a 1 h"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^residuo$|^residuo "
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0b0b0b"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "residuo 10 min"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^umbral"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8984"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "banda 1 h"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8984"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "−banda 1 h"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Horas hasta el umbral de riego si no se riega · $sector",
+      "description": "Con el modelo de previsión del sector y la ET0 de las últimas 24 h. Sin valor = más de 72 h.",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gemelo\" and r.sector == \"${sector}\")\n  |> filter(fn: (r) => r._field == \"horas_hasta_riego\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 72
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0b0b0b"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "horas hasta el umbral"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Habilidad del gemelo frente a la persistencia (7 días)",
+      "description": "Por debajo de 0,1 (línea discontinua) el gemelo no mejora a «mañana igual que hoy»: no usar su previsión. Recortado en −2.",
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 8,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"kpi\" and r._field == \"habilidad_7d\")\n  |> group(columns: [\"sector\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"sector\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": -2,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "transparent",
+                "value": 0.1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*sector1.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "S1 tomate"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*sector2.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "S2 tomate"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*sector4.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "S4 calabacín"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*sector5.*"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "S5 arándano"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "b recalibrado en línea (RLS) · $sector",
+      "description": "Coeficiente de evapotranspiración del balance FAO-56; mínimos cuadrados recursivos con olvido 0,98.",
+      "gridPos": {
+        "x": 16,
+        "y": 22,
+        "w": 8,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gemelo\" and r.sector == \"${sector}\")\n  |> filter(fn: (r) => r._field == \"b\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e87ba4"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Alertas recientes",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"alerta\" and r._field == \"mensaje\")\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 50)\n  |> keep(columns: [\"_time\", \"sector\", \"tipo\", \"nivel\", \"_value\"])\n  |> rename(columns: {_value: \"mensaje\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nivel"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "alarma": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "aviso": {
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Asistente: últimas preguntas (origen y confianza)",
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"asistente\")\n  |> filter(fn: (r) => r._field == \"pregunta\" or r._field == \"respuesta\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 20)\n  |> keep(columns: [\"_time\", \"origen\", \"confianza\", \"pregunta\", \"respuesta\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "origen"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ia": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "reglas": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "vacio": {
+                        "color": "orange",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 11
+    }
+  ]
+}
