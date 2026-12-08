@@ -1,4 +1,4 @@
-# Restaura una copia hecha con scripts\copia_seguridad.ps1 (REQ-30). Sobrescribe los datos actuales.
+# Restaura una copia hecha con scripts\copia_seguridad.ps1 (REQ-0030). Sobrescribe los datos actuales.
 #   powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\AAAA-MM-DD_HHMM
 param([Parameter(Mandatory = $true)][string]$Origen)
 $ErrorActionPreference = "Stop"

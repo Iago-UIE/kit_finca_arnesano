@@ -1,4 +1,4 @@
-# Integración continua: en cada push y pull request se ejecutan las pruebas automáticas (REQ-31).
+# Integración continua: en cada push y pull request se ejecutan las pruebas automáticas (REQ-0031).
 name: pruebas
 on: [push, pull_request]
 jobs:

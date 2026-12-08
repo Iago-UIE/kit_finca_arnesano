@@ -1,4 +1,4 @@
-# Copia de seguridad del gemelo (REQ-30), versión para Windows PowerShell. Con los contenedores en marcha.
+# Copia de seguridad del gemelo (REQ-0030), versión para Windows PowerShell. Con los contenedores en marcha.
 #   powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1     → copias\AAAA-MM-DD_HHMM\
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")

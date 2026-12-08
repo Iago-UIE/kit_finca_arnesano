@@ -133,9 +133,9 @@ def marcar(texto):
         leyendas.append((f"{tipo} {numero}", ancla, titulo))
         return f'<p id="{ancla}"><em>{m.group(1)}</em>'
 
-    def celda(m):   # que una ruta (visor/pruebas/x.js) o un identificador largo puedan partirse en / y _
+    def celda(m):   # que una ruta (visor/pruebas/x.js) o un tag (SUT0000n.humedad) puedan partirse en / _ y .
         trozos = re.split(r"(<[^>]+>)", m.group(2))
-        trozos = [t if t.startswith("<") else re.sub(r"(?<=\w)([/_])(?=\w)", r"\1<wbr>", t) for t in trozos]
+        trozos = [t if t.startswith("<") else re.sub(r"(?<=\w)([/_.])(?=[^\W\d])", r"\1<wbr>", t) for t in trozos]
         return m.group(1) + "".join(trozos) + m.group(3)
 
     texto = re.sub(r"(<t[dh](?: [^>]*)?>)(.*?)(</t[dh]>)", celda, texto, flags=re.S)
@@ -224,7 +224,7 @@ def main():
         if ruta.exists():
             texto = ruta.read_text(encoding="utf-8")
             texto = re.sub(r"<!-- (inicio|fin):[a-z-]+ -->\n", "", texto)
-            # en el PDF, que un identificador (REQ-01) o un número con separador de miles (27 360) no se partan en dos líneas
+            # en el PDF, que un identificador (REQ-0001) o un número con separador de miles (27 360) no se partan en dos líneas
             texto = re.sub(r"\b(COMP|REQ|PRU|CAP|OBJ|INT|D)-(\d)", "\\1\u2011\\2", texto)
             texto = re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", texto)
             partes.append(texto)

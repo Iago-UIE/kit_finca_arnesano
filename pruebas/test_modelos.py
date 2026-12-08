@@ -223,8 +223,23 @@ def test_pru20_la_comprobacion_detecta_un_hueco():
     t["requisitos"][0]["pruebas"] = []
     t["componentes"]["COMP-99"] = {"nombre": "huérfano", "donde": "-"}
     mal = trazabilidad.comprobar(t)
-    assert any("REQ-01: falta «pruebas»" in m for m in mal)
+    assert any("REQ-0001: falta «pruebas»" in m for m in mal)
     assert any("COMP-99" in m for m in mal)
+
+
+def test_pru20_las_fichas_siguen_la_plantilla_de_la_guia():
+    """Tabla 10.1 de la guía: identificador REQ-nnnn y un lugar de verificación para cada prueba."""
+    import trazabilidad
+    t = trazabilidad.cargar()
+    t["requisitos"][1]["id"] = "REQ-2"
+    t["pruebas"]["PRU-01"]["lugar"] = "en algún sitio"
+    mal = trazabilidad.comprobar(t)
+    assert any("REQ-2: el identificador no tiene la forma REQ-nnnn" in m for m in mal)
+    assert any("PRU-01: lugar" in m for m in mal)
+    ficha = trazabilidad.fichas(trazabilidad.cargar()).split("####")[1]
+    campos = [fila.split("|")[1].strip() for fila in ficha.splitlines() if fila.startswith("| ") and "---" not in fila]
+    assert campos[1:9] == ["Identificador", "Enunciado", "Prioridad", "Origen", "Método de verificación",
+                           "Lugar de verificación", "Componente asignado", "Estado"]
 
 
 # ------------------------------------------------------------------------------------------------ PRU-23

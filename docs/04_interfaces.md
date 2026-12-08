@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A4 · Especificación de interfaces y catálogo de tags | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A4 · Especificación de interfaces y catálogo de tags | 1.3 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 4.1 Sistemas externos y su conector
 
@@ -35,42 +35,70 @@ propia.*
 | Si se desconecta | §4.8: aviso `sin_datos` a los 130 min de silencio de una sonda; `red_caida` si callan tres o más |
 | Qué cambiaría con la plataforma real | Solo el conector: un cliente que traduzca los mensajes de la plataforma a estos temas |
 
-**INT-02, meteorología.** Las seis variables llegan en `finca/meteo` cada 10 min, sin huecos (son de reanálisis,
-no de una estación). No miden la finca: describen la celda de ERA5 que la contiene. Es suficiente para la ET0,
-que varía poco en pocos kilómetros, y no lo es para la lluvia de una tormenta local. **INT-04, modelo de
-lenguaje.** Solo se le envía un texto fijo (el esquema de salida), la fecha y la pregunta del usuario. No recibe
-ningún dato de la finca (PRU-24). Si no contesta en 8 s (`ASISTENTE_LLM_ESPERA`), responden las reglas y la respuesta lo indica: la página del
-asistente espera 10 s, así que siempre llega una respuesta.
-**INT-05, correo (versión 7.2).** Tiene ficha propia en §4.9 (tabla 4.10). Comprobado con Gmail de verdad el
+Las demás interfaces tienen ficha con los mismos campos. La guía pide una especificación por sistema externo
+[22]: la de INT-05 está en §4.9 (tabla 4.12).
+
+*Tabla 4.3. Fichas de las interfaces INT-02 a INT-04, con los mismos campos que la de INT-01. Fuente:
+elaboración propia; `python/asistente.py` y §8.4.7 para INT-04.*
+
+| Campo | INT-02 · Meteorología | INT-03 · Usuarios (navegador) | INT-04 · Modelo de lenguaje (opcional) |
+|---|---|---|---|
+| Sistema y propietario | Open-Meteo, reanálisis ERA5 de la celda de la finca [12]. No se consulta en directo: el dataset ya trae el tiempo unido a cada fila | Los navegadores de los usuarios del gemelo (tabla 1.1) | Cualquier modelo con una API compatible con OpenAI. Probado con Ollama (`qwen2.5:3b`) en el portátil del autor (§8.4.7). Apagado por defecto |
+| Protocolo hacia el gemelo | El de INT-01: lo publica el reproductor en MQTT, tema `finca/meteo` | HTTP: Grafana (3000), página del asistente (1880) y página de avisos (8090); la maqueta 3D, MQTT sobre WebSocket (9001) | HTTP, desde `asistente.py` |
+| Formato | JSON, un mensaje por fila con las seis variables (§4.4) | Paneles y páginas web; la maqueta recibe los mismos JSON de MQTT | JSON: sale la pregunta con el esquema de salida y la fecha; vuelven unos filtros en JSON |
+| Frecuencia | Cada 10 min, sin huecos | Al ritmo de los mensajes | A petición: una llamada por pregunta |
+| Identificadores | Tema `finca/meteo` y nombre de cada variable (tabla 4.5) | Los sectores (S1 a S5) y los elementos de la maqueta (tabla 5.1) | El `id` de cada pregunta (`finca/cmd/asistente`) |
+| Marca de tiempo | `ts` de la fila del registro | La hora de la finca junto a la del aviso | La de la pregunta, en el registro encadenado |
+| Calidad | Sin validación: es reanálisis. Describe la celda de ERA5 que contiene la finca, no la finca: vale para la ET0, que varía poco en pocos kilómetros, y no para la lluvia de una tormenta local | Cada dato enseña su estado: «Sin datos», «caducado» o «Simulación» | La respuesta se comprueba contra el esquema; si no lo cumple, responden las reglas (PRU-12) |
+| Acceso al histórico | El CSV del kit e InfluxDB (medida `meteo`) | Grafana, sobre InfluxDB | El registro encadenado de preguntas y respuestas (`registro/asistente.jsonl`) |
+| Seguridad | La de MQTT en el laboratorio (§4.7) | Laboratorio: sin usuarios propios. Roles previstos en §4.7, sin implementar | No recibe ningún dato de la finca (PRU-24). La clave, si la hay, va en una variable de entorno, fuera del repositorio |
+| Si se desconecta | Llega en la misma fila que el resto: si se para el reproductor, avisan los detectores de §4.8. No tiene aviso propio | La maqueta reintenta cada 3 s (PRU-16); Grafana sigue enseñando lo guardado | Si no contesta en 8 s (`ASISTENTE_LLM_ESPERA`), responden las reglas y la respuesta lo dice. La página espera 10 s, así que siempre llega una respuesta |
+| Qué cambiaría con el sistema real | Un conector que consulte la API de Open-Meteo y publique en `finca/meteo` | Un único punto de acceso, con usuarios y roles (§4.7) | Nada en el gemelo: otro servicio compatible, cambiando dos variables de entorno |
+
+**INT-05, correo (versión 7.2).** Tiene ficha propia en §4.9 (tabla 4.12). Comprobado con Gmail de verdad el
 8-dic-2026 (§8.4.5, figura 8.3).
 
 ## 4.3 Catálogo de tags
 
-Un tag es un tema MQTT más el campo del mensaje. *n* es el número de sector, de 1 a 5.
+Cada tag tiene su ficha, con los campos de la plantilla de la guía (su tabla 10.2) [22]. El nombre sigue la
+nomenclatura de la guía, `EQUIPO.magnitud`, con el identificador del elemento de la maqueta (tabla 5.1). En el
+sistema, el tag viaja como tema MQTT más el campo del mensaje, y ese es el segundo nombre de cada ficha. *n* es el
+número de sector, de 1 a 5. Todos los mensajes llevan además `ts`, la hora de la medida. Ningún tag se escribe en
+la finca: la lista blanca de escritura está vacía, porque el gemelo es una sombra digital (§1.7).
 
-*Tabla 4.3. Señales del campo (entran por el conector). Fuente: README y diccionario de datos del dataset [8];
-rangos de validación de la sombra digital.*
+*Tabla 4.4. Fichas de tag de la sonda y la válvula de cada sector. Fuente: README y diccionario de datos del
+dataset [8]; función «Validar sonda» del flujo de Node-RED.*
 
-| Tag (tema · campo) | Equipo | Magnitud | Unidad | Rango válido | Frecuencia | Si está fuera de rango |
+| Campo | `SUT0000n.humedad` | `SNPK0000n.ec` | `SNPK0000n.ph` | `AIRR0000n.minutos` | `AIRR0000n.litros` | `AIRR0000n.valvula` |
 |---|---|---|---|---|---|---|
-| `finca/sectorN/suelo` · `humedad` | `SUT0000n` | Humedad del suelo, en la escala de la sonda | % (0-100) | 0 a 100 | 10 min | Cuarentena: `humedad_fuera_de_rango` |
-| `finca/sectorN/suelo` · `ec` | `SNPK0000n_CE` | Conductividad eléctrica del suelo | µS/cm | 0 a 5000 | 10 min | Cuarentena: `codigo_error_ec` |
-| `finca/sectorN/suelo` · `ph` | `SNPK0000n_PH` | pH del suelo | — | 3 a 9 | 10 min | Cuarentena: `ph_imposible` |
-| `finca/sectorN/riego` · `minutos` | `AIRR0000n` | Minutos de válvula abierta en el tramo | min | 0 a 10 | 10 min | — |
-| `finca/sectorN/riego` · `litros` | `AIRR0000n` | Agua aplicada = minutos × caudal nominal (calculada, no medida) | L | ≥ 0 | 10 min | — |
-| `finca/sectorN/riego` · `valvula` | `AIRR0000n` | Válvula abierta en el tramo | 0 o 1 | 0 o 1 | 10 min | — |
-| `finca/meteo` · `temp` | ERA5 | Temperatura del aire a 2 m | °C | — | 10 min | — |
-| `finca/meteo` · `hr` | ERA5 | Humedad relativa | % | — | 10 min | — |
-| `finca/meteo` · `lluvia` | ERA5 | Lluvia | mm/h | — | 10 min | — |
-| `finca/meteo` · `viento` | ERA5 | Velocidad del viento a 10 m | km/h | — | 10 min | — |
-| `finca/meteo` · `radiacion` | ERA5 | Radiación solar de onda corta | W/m² | — | 10 min | — |
-| `finca/meteo` · `presion` | ERA5 | Presión atmosférica | hPa | — | 10 min | — |
-| `finca/invernadero` · `temp_int`, `hr_int` | `STI00001`, `SUI00001` | Temperatura y humedad del aire dentro del invernadero | °C, % | — | 10 min, desde el 21-jul | — |
-| `finca/invernadero` · `temp_ext`, `hr_ext` | `STE00001`, `SUE00001` | Lo mismo, fuera | °C, % | — | 10 min, con huecos | — |
+| Tema · campo en MQTT | `finca/sectorN/suelo` · `humedad` | `finca/sectorN/suelo` · `ec` | `finca/sectorN/suelo` · `ph` | `finca/sectorN/riego` · `minutos` | `finca/sectorN/riego` · `litros` | `finca/sectorN/riego` · `valvula` |
+| Elemento de la maqueta | `sectorN` › `SUT0000n` | `sectorN` › `SUT0000n` (la misma sonda mide conductividad y pH) | `sectorN` › `SUT0000n` | `sectorN` › `AIRR0000n` | `sectorN` › `AIRR0000n` | `sectorN` › `AIRR0000n` |
+| Tipo y unidad | FLOAT · % (escala de la sonda) | FLOAT · µS/cm | FLOAT · sin unidad | INTEGER · min | FLOAT · L | BIT |
+| Rango físico | 0 a 100 | 0 a 5000 | 3 a 9 | 0 a 10 en cada tramo de 10 min | ≥ 0 | 0 o 1 |
+| Origen | Columna `sN_humedad` del CSV del kit, que sale de `SUT0000n` del dataset (INT-01) | `sN_ec`, de `SNPK0000n_CE` | `sN_ph`, de `SNPK0000n_PH` | `sN_riego_min`, de `AIRR0000n` | `sN_litros`: minutos × caudal nominal, calculado al hacer el CSV. No hay caudalímetro | La calcula el reproductor: 1 si los minutos son más de 0 |
+| Periodo / disparo | 10 min, una fila del registro | 10 min | 10 min | 10 min | 10 min | 10 min |
+| Sentido | Lectura | Lectura | Lectura | Lectura | Lectura | Lectura |
+| Calidad (Q) y coherencia (K) | K: fuera de 0-100, cuarentena `humedad_fuera_de_rango`; 0 % durante 6 h, `sonda_caida`; el mismo valor 48 h, `sonda_congelada`; un salto suelto de más de 15 pp, `pico`. Q: más de 120 min sin una humedad válida, `sin_datos` (`red_caida` si callan tres sectores o más); el dato caduca a los 30 min | K: fuera de 0-5000, cuarentena `codigo_error_ec`. Q: la del mensaje de suelo | K: fuera de 3-9, cuarentena `ph_imposible`. Q: la del mensaje de suelo | Sin regla de K. Q: la de la fila | Sin regla de K. Q: la de la fila | Sin regla de K. Q: la de la fila |
+| Servicios que la usan | Estado agronómico, reglas y vigilante, gemelo (M2, M3 y M4), KPI, paneles, maqueta, asistente y avisos por correo | Se guarda en `crudo` y `suelo`; ningún modelo ni panel la usa | Lo mismo que la conductividad | Se guarda en `riego` | El gemelo (M2) y la vista para quien decide | Las reglas (`regar` con la válvula cerrada, riego sin efecto) y la maqueta |
 
-Todos los mensajes llevan además `ts`, la hora de la medida.
+*Tabla 4.5. Fichas de tag del tiempo y del invernadero. Fuente: README del dataset [8] y flujo de Node-RED.*
 
-*Tabla 4.4. Señales calculadas por el gemelo. Fuente: elaboración propia.*
+| Campo | Tiempo: `ERA5.temp`, `.hr`, `.lluvia`, `.viento`, `.radiacion`, `.presion` | Invernadero: `STI00001.temp_int`, `SUI00001.hr_int`, `STE00001.temp_ext`, `SUE00001.hr_ext` |
+|---|---|---|
+| Tema · campo en MQTT | `finca/meteo` · `temp`, `hr`, `lluvia`, `viento`, `radiacion`, `presion` | `finca/invernadero` · `temp_int`, `hr_int`, `temp_ext`, `hr_ext` |
+| Elemento de la maqueta | `finca_arnesano`: el tiempo es el de toda la finca | No está en la maqueta: el invernadero no se dibuja |
+| Tipo y unidad | FLOAT · temperatura del aire a 2 m (°C), humedad relativa (%), lluvia (mm/h), viento a 10 m (km/h), radiación solar de onda corta (W/m²), presión (hPa) | FLOAT · °C y % |
+| Rango físico | No se valida: es reanálisis, sin huecos | No se valida |
+| Origen | Open-Meteo, reanálisis ERA5 (INT-02), que el dataset trae unido a cada fila: columnas `temp` a `presion` del CSV | Sensores del invernadero del dataset (INT-01): columnas `temp_int` a `hr_ext` del CSV |
+| Periodo / disparo | 10 min | 10 min: dentro, desde el 21-jul; fuera, con huecos. Solo se publica si llega alguno |
+| Sentido | Lectura | Lectura |
+| Calidad (Q) y coherencia (K) | Sin regla propia: ni Q ni K | Sin regla propia |
+| Servicios que la usan | El gemelo: la ET0 (M1), que entra en M2 y M3; la lluvia entra además en M2 | Se guarda en `invernadero`; ningún modelo ni panel la usa |
+
+Las señales que calcula el gemelo no entran por el conector: las publica él y ninguna se escribe en la finca. Su
+calidad la llevan los campos `valida`, `pico` y `caducado`.
+
+*Tabla 4.6. Señales calculadas por el gemelo. Fuente: elaboración propia.*
 
 | Tag (tema · campo) | Qué es | Unidad | Frecuencia | Lo produce |
 |---|---|---|---|---|
@@ -137,9 +165,11 @@ finca/alerta/regar/sector1   {"ts": "2025-07-25 06:20:00", "sector": "sector1", 
 finca/sector1/riego          {"ts": "2025-07-25 07:10:00", "minutos": 10, "litros": 11, "valvula": 1}
 ```
 
-## 4.5 Valor, calidad y marca de tiempo
+## 4.5 Valor, calidad, coherencia y marca de tiempo (V/Q/K)
 
-Cada medida tiene que llevar tres cosas: el valor, su calidad y cuándo se midió.
+La guía pide que cada tag lleve tres componentes y su marca de tiempo [22]: **V**, el valor; **Q**, la calidad
+de la comunicación (si el camino de la sonda al gemelo está sano), y **K**, la coherencia del valor (si tiene
+sentido físico). La tabla 4.7 dice cómo se decide cada uno aquí.
 
 **Valor.** El número tal como lo da la sonda. No se redondea ni se suaviza.
 
@@ -158,23 +188,25 @@ comprobar, porque solo se dispone del registro.
 tiene que decir cuál es el suyo. No viaja en cada mensaje: el reproductor lo anuncia una vez, retenido, en
 `finca/origen`, y el fichero que lee lo decide ese origen y nada más. Quien se suscribe después lo recibe igual.
 Node-RED lo guarda en la medida `origen`, el servicio del gemelo cambia de modelos y lo repite en su estado, y la
-maqueta y los paneles lo rotulan (REQ-39). Límite: en InfluxDB el origen queda apuntado en el tiempo, no en cada
-punto (§3.9).
+maqueta y los paneles lo rotulan (REQ-0039). Límite: en InfluxDB el origen queda apuntado en el tiempo, no en cada
+punto (§3.8.1).
 
-**Calidad.** Hay tres niveles, aunque todavía no viajan en un campo propio de cada mensaje.
+**Calidad (Q) y coherencia (K).** Una lectura cae en uno de cuatro casos.
 
-*Tabla 4.5. Calidad de una lectura: cómo se decide y qué se hace con ella. Fuente: elaboración propia.*
+*Tabla 4.7. Calidad y coherencia de una lectura: cómo se decide y qué se hace con ella. Fuente: elaboración
+propia; la estructura V/Q/K es la de la guía [22].*
 
-| Calidad | Cuándo | Qué se hace | Dónde queda |
-|---|---|---|---|
-| Buena | Dentro de su rango físico | Se clasifica, llega a los modelos y cuenta para la disponibilidad | Medidas `crudo` y `suelo` |
-| Mala | Fuera de rango (humedad de 104 %, código de error de la conductividad) | No se clasifica ni llega a los modelos. **No se borra**: se guarda con su valor y su motivo | `crudo` y `calidad` (con `motivo` y `valor`) |
-| Dudosa | En rango, pero la sonda marca 0 % durante 6 h, repite el mismo valor 48 h o da un salto suelto de más de 15 pp | Aviso `sonda_caida` o `sonda_congelada`; el sector pasa a «revisar la sonda: no decidir con este dato»; el gemelo marca `pico` y no usa esa lectura para recalibrar | Medida `alerta`; campo `pico` del gemelo |
-| Sin dato | Más de 120 min sin una humedad válida | Aviso `sin_datos` (o `red_caida`); el valor mostrado se marca como caducado a los 30 min | Medida `alerta`; campos `edad_dato_min` y `caducado` |
+| Caso | Cuándo | Q (comunicación) | K (coherencia) | Qué se hace | Dónde queda |
+|---|---|---|---|---|---|
+| Buena | Llega y está dentro de su rango físico | Sana | Correcta | Se clasifica, llega a los modelos y cuenta para la disponibilidad | Medidas `crudo` y `suelo` |
+| Mala | Fuera de rango (humedad de 104 %, código de error de la conductividad) | Sana | Fuera de rango o fallo de la sonda: `humedad_fuera_de_rango`, `codigo_error_ec`, `ph_imposible` | No se clasifica ni llega a los modelos. **No se borra**: se guarda con su valor y su motivo | `crudo` y `calidad` (con `motivo` y `valor`) |
+| Dudosa | En rango, pero la sonda marca 0 % durante 6 h, repite el mismo valor 48 h o da un salto suelto de más de 15 pp | Sana | Fallo de la sonda (`sonda_caida`), sonda congelada (`sonda_congelada`) o pico (`pico`) | Aviso `sonda_caida` o `sonda_congelada`; el sector pasa a «revisar la sonda: no decidir con este dato»; el gemelo marca `pico` y no usa esa lectura para recalibrar | Medida `alerta`; campo `pico` del gemelo |
+| Sin dato | Más de 120 min sin una humedad válida | Fallo: `sin_datos`, o `red_caida` si callan tres sectores o más | — | Aviso `sin_datos` (o `red_caida`); el valor mostrado se marca como caducado a los 30 min | Medida `alerta`; campos `edad_dato_min` y `caducado` |
 
 En la demo de agosto hay 15 lecturas malas (14 de S5 y 1 de S4, con humedad por encima de 100 %). Siguen todas en
-la base de datos. Siguiente paso: añadir a cada mensaje validado un campo `calidad` con estos valores, para que
-quien se suscriba no tenga que deducirla.
+la base de datos. **Límite.** Q y K no viajan todavía como campos `q` y `k` de cada mensaje, como en el ejemplo de
+la guía: se deducen en Node-RED y en el servicio del gemelo y quedan en las medidas `calidad`, `alerta` y
+`gemelo`. Siguiente paso: añadirlos a cada mensaje validado, para que quien se suscriba no tenga que deducirlos.
 
 ## 4.6 Suscripción y acceso al histórico
 
@@ -183,7 +215,7 @@ a `finca/#`, o a una parte: `finca/+/suelo` (todas las sondas), `finca/alerta/#`
 `finca/alerta/+/sector4` (los de un sector). Quien se conecta tarde recibe al momento los mensajes retenidos: el
 último estado de cada sector y el del servicio del gemelo.
 
-*Tabla 4.6. Garantía de entrega de cada tipo de mensaje. Fuente: flujo de Node-RED y servicio del gemelo;
+*Tabla 4.8. Garantía de entrega de cada tipo de mensaje. Fuente: flujo de Node-RED y servicio del gemelo;
 comprobado en vivo el 3-dic-2026.*
 
 | Mensajes | QoS al publicar | Quién se suscribe con QoS 1 | Si llega repetido |
@@ -206,7 +238,7 @@ from(bucket: "finca") |> range(start: -1h)
   |> filter(fn: (r) => r._measurement == "suelo" and r._field == "humedad" and r.sector == "sector4")
 ```
 
-*Tabla 4.7. Medidas de InfluxDB. Fuente: lo que Node-RED escribió el 3-dic-2026 (88 009 puntos en la
+*Tabla 4.9. Medidas de InfluxDB. Fuente: lo que Node-RED escribió el 3-dic-2026 (88 009 puntos en la
 reproducción de agosto, sin conflictos de tipo).*
 
 | Medida | Campos | Etiquetas | Puntos en agosto |
@@ -227,11 +259,11 @@ reproducción de agosto, sin conflictos de tipo).*
 
 **Estado actual (laboratorio).** El broker acepta conexiones sin usuario. El token de InfluxDB y las contraseñas
 están en el repositorio. No hay cifrado. Es aceptable solo porque todo corre en un PC y los datos son públicos
-(CC BY 4.0, sin datos personales). **REQ-33 no se cumple** y se declara así. La contraseña del correo (7.2) es la
+(CC BY 4.0, sin datos personales). **REQ-0033 no se cumple** y se declara así. La contraseña del correo (7.2) es la
 excepción: va en el fichero `.env`, fuera del código y del repositorio (`.gitignore`), viaja cifrada (TLS), y la página de los correos y
 MQTT solo enseñan la dirección tapada. La página solo se abre en el propio ordenador (`127.0.0.1:8090`).
 
-*Tabla 4.8. Usuarios y permisos previstos para producción. Fuente: elaboración propia. Sin implementar.*
+*Tabla 4.10. Usuarios y permisos previstos para producción. Fuente: elaboración propia. Sin implementar.*
 
 | Usuario del broker | Quién | Puede publicar | Puede leer |
 |---|---|---|---|
@@ -252,7 +284,7 @@ necesitaría finalidad y base jurídica antes de añadirlo.
 
 ## 4.8 Comportamiento ante una desconexión
 
-*Tabla 4.9. Qué pasa cuando falla cada pieza. Tiempos medidos el 3-dic-2026 con la demo a 200 ms por fila
+*Tabla 4.11. Qué pasa cuando falla cada pieza. Tiempos medidos el 3-dic-2026 con la demo a 200 ms por fila
 (10 min de finca cada 0,2 s) sobre Mosquitto, Node-RED y el servicio del gemelo en marcha (§8.4).*
 
 | Qué falla | Cómo se detecta | Tiempo medido | Qué ve el usuario | Al volver |
@@ -267,7 +299,7 @@ necesitaría finalidad y base jurídica antes de añadirlo.
 
 ## 4.9 Ficha de la interfaz de correo (INT-05)
 
-*Tabla 4.10. Ficha de la interfaz INT-05, servidor de correo. Fuente: `python/avisos_correo.py`, `.env.ejemplo` y
+*Tabla 4.12. Ficha de la interfaz INT-05, servidor de correo. Fuente: `python/avisos_correo.py`, `.env.ejemplo` y
 §8.4.5.*
 
 | Campo | Valor |

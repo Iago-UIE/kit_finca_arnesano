@@ -2,7 +2,7 @@
 """Trazabilidad del gemelo: capacidades → requisitos → componentes → pruebas, en los dos sentidos.
 
 Lee docs/trazabilidad/trazabilidad.yaml (la única fuente) y escribe las tablas generadas entre las marcas
-<!-- inicio:NOMBRE --> y <!-- fin:NOMBRE --> de docs/02_requisitos.md y docs/08_verificacion.md.
+<!-- inicio:NOMBRE --> y <!-- fin:NOMBRE --> de docs/02_requisitos.md, docs/03_diseno.md y docs/08_verificacion.md.
 
     python docs/herramientas/trazabilidad.py              regenera las tablas y las fichas
     python docs/herramientas/trazabilidad.py --comprobar  solo comprueba; sale con error si hay huecos
@@ -17,7 +17,12 @@ import yaml
 DOCS = Path(__file__).resolve().parents[1]
 FUENTE = DOCS / "trazabilidad" / "trazabilidad.yaml"
 PRIORIDADES = ("Imprescindible", "Deseable")
-METODOS = ("Prueba", "Análisis", "Demostración", "Inspección")
+METODOS = ("Test", "Análisis", "Demostración", "Inspección")   # los cuatro de la guía (D, T, A, I)
+LETRA = {"Test": "T", "Análisis": "A", "Demostración": "D", "Inspección": "I"}
+LUGARES = {"desarrollo": "Entorno de desarrollo", "laboratorio": "Laboratorio con el activo simulado",
+           "operacion": "Operación"}   # lugar de verificación de la guía (tabla 10.1)
+ESTADO_GUIA = {"Cumple": "Verificado", "Parcial": "Aprobado (verificado en parte)",
+               "Pendiente": "Aprobado (sin verificar)", "No cumple": "Aprobado (aún no se cumple)"}
 ESTADOS = ("Cumple", "Parcial", "Pendiente", "No cumple")
 CAMPOS = ("id", "nombre", "tipo", "prioridad", "texto", "criterio", "verificacion",
           "capacidades", "componentes", "pruebas", "estado", "evidencia")
@@ -48,10 +53,15 @@ def comprobar(t):
             mal.append(f"{rid}: método «{r.get('verificacion')}» no es uno de {', '.join(METODOS)}")
         if r.get("estado") not in ESTADOS:
             mal.append(f"{rid}: estado «{r.get('estado')}» no es uno de {', '.join(ESTADOS)}")
+        if r.get("id") and not re.fullmatch(r"REQ-\d{4}", r["id"]):
+            mal.append(f"{rid}: el identificador no tiene la forma REQ-nnnn de la guía")
         for campo, tabla in (("capacidades", caps), ("componentes", comps), ("pruebas", prus)):
             for x in r.get(campo) or []:
                 if x not in tabla:
                     mal.append(f"{rid}: {x} no existe en «{campo}»")
+    for k, v in prus.items():
+        if v.get("lugar") not in LUGARES:
+            mal.append(f"{k}: lugar «{v.get('lugar')}» no es uno de {', '.join(LUGARES)}")
     usados = lambda campo: {x for r in reqs for x in (r.get(campo) or [])}
     for campo, tabla, que in (("capacidades", caps, "capacidad"), ("componentes", comps, "componente"),
                               ("pruebas", prus, "prueba")):
@@ -117,20 +127,34 @@ def matriz_inversa(t):
             + tabla(["Prueba", "Nombre", "Requisitos"], pru))
 
 
+def lugar(t, r):
+    """Lugar de verificación de un requisito: el de sus pruebas, con las pruebas de cada lugar."""
+    prus, por_lugar = t["pruebas"], {}
+    for p in r["pruebas"]:
+        por_lugar.setdefault(prus[p]["lugar"], []).append(p)
+    return " · ".join(f"{LUGARES[k]} ({', '.join(v)})" for k, v in sorted(por_lugar.items(), key=lambda kv: list(LUGARES).index(kv[0])))
+
+
 def fichas(t):
+    """Una ficha por requisito: primero los campos de la plantilla de la guía (tabla 10.1), en su orden; después,
+    los que añade este proyecto (tipo, criterio de aceptación, pruebas y resultado con su evidencia)."""
     comps, prus, caps = t["componentes"], t["pruebas"], t["capacidades"]
     out = []
     for r in t["requisitos"]:
         out.append(f"#### {r['id']} · {r['nombre']}\n")
-        out.append(tabla(["Campo", "Valor"], [
+        out.append(tabla(["Campo", "Contenido"], [
+            ["Identificador", r["id"]],
             ["Enunciado", r["texto"]],
-            ["Tipo · prioridad", f"{r['tipo']} · {r['prioridad']}"],
+            ["Prioridad", r["prioridad"]],
+            ["Origen", "; ".join(f"{c} {caps[c]['nombre']}" for c in r["capacidades"])],
+            ["Método de verificación", f"{r['verificacion']} ({LETRA[r['verificacion']]})"],
+            ["Lugar de verificación", lugar(t, r)],
+            ["Componente asignado", "; ".join(f"{c} {comps[c]['nombre']}" for c in r["componentes"])],
+            ["Estado", ESTADO_GUIA[r["estado"]]],
+            ["Tipo", r["tipo"]],
             ["Criterio de aceptación", r["criterio"]],
-            ["Método de verificación", r["verificacion"]],
-            ["Origen (CONOPS)", "; ".join(f"{c} {caps[c]['nombre']}" for c in r["capacidades"])],
-            ["Componentes", "; ".join(f"{c} {comps[c]['nombre']}" for c in r["componentes"])],
             ["Pruebas", "; ".join(f"{p} {prus[p]['nombre']}" for p in r["pruebas"])],
-            ["Estado y evidencia", f"**{r['estado']}**. {r['evidencia']}"],
+            ["Resultado de la verificación", f"**{r['estado']}**. {r['evidencia']}"],
         ]))
         out.append("")
     return "\n".join(out).rstrip()
@@ -140,19 +164,19 @@ def matriz_verificacion(t):
     prus = t["pruebas"]
     filas = []
     for r in t["requisitos"]:
-        lugar = "; ".join(f"{p} · {prus[p]['donde']}" for p in r["pruebas"])
-        filas.append([f"**{r['id']}**", r["verificacion"], lugar, f"**{r['estado']}**. {r['evidencia']}"])
+        donde = "; ".join(f"{p} · {prus[p]['donde']}" for p in r["pruebas"])
+        filas.append([f"**{r['id']}**", r["verificacion"], lugar(t, r), donde, f"**{r['estado']}**. {r['evidencia']}"])
     return "*Tabla 8.1. Matriz de verificación: método, lugar y resultado de cada requisito.*\n\n" + tabla(
-        ["Requisito", "Método", "Dónde se verifica", "Resultado"], filas)
+        ["Requisito", "Método", "Lugar", "Pruebas y dónde están", "Resultado"], filas)
 
 
 def informe(t):
     filas = []
     for k, v in t["pruebas"].items():
         reqs = ", ".join(r["id"] for r in t["requisitos"] if k in r["pruebas"])
-        filas.append([f"**{k}**", v["nombre"], v["tipo"], v["donde"], v.get("resultado", "—"), reqs])
+        filas.append([f"**{k}**", v["nombre"], v["tipo"], LUGARES[v["lugar"]], v["donde"], v.get("resultado", "—"), reqs])
     return "*Tabla 8.2. Informe de pruebas: qué se ha ejecutado, dónde y con qué resultado.*\n\n" + tabla(
-        ["Prueba", "Qué comprueba", "Tipo", "Dónde", "Resultado", "Requisitos"], filas)
+        ["Prueba", "Qué comprueba", "Tipo", "Lugar", "Dónde", "Resultado", "Requisitos"], filas)
 
 
 def no_cumplidos(t):
@@ -162,7 +186,17 @@ def no_cumplidos(t):
         ["Requisito", "Nombre", "Prioridad", "Estado", "Qué falta"], filas)
 
 
+def asignacion(t):
+    """Asignación de requisitos del documento de diseño (apartado 10.4 de la guía): requisito → componentes."""
+    comps = t["componentes"]
+    filas = [[f"**{r['id']}**", r["nombre"], "; ".join(f"{c} {comps[c]['nombre']}" for c in r["componentes"])]
+             for r in t["requisitos"]]
+    return "*Tabla 3.9. Asignación de requisitos: componentes que cumplen cada uno.*\n\n" + tabla(
+        ["Requisito", "Nombre", "Componentes"], filas)
+
+
 BLOQUES = {
+    "03_diseno.md": {"asignacion": asignacion},
     "02_requisitos.md": {"resumen": resumen, "lista": lista, "capacidades": matriz_capacidades,
                          "directa": matriz_directa, "inversa": matriz_inversa, "fichas": fichas},
     "08_verificacion.md": {"matriz": matriz_verificacion, "informe": informe, "no-cumplidos": no_cumplidos},

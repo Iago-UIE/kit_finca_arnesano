@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restaura una copia hecha con scripts/copia_seguridad.sh (REQ-30). Sobrescribe los datos actuales.
+# Restaura una copia hecha con scripts/copia_seguridad.sh (REQ-0030). Sobrescribe los datos actuales.
 #   sh scripts/restaurar.sh copias/AAAA-MM-DD_HHMM
 set -eu
 cd "$(dirname "$0")/.."

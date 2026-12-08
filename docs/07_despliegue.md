@@ -57,7 +57,7 @@ además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita
 | Para qué | Entrenar y evaluar modelos, cambiar el flujo o la maqueta, pasar las pruebas | Servir el gemelo: datos, modelos, avisos, paneles y asistente |
 | Modelos | `python entrenar_gemelo.py` reescribe `modelos/gemelo.json` y `resultados/` | El servicio lee `modelos/gemelo.json` al arrancar (solo lectura) |
 | Datos | El CSV y los resultados de evaluación | Volúmenes de InfluxDB, Node-RED y Grafana |
-| Comprobación | `sh scripts/probar.sh` (99 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
+| Comprobación | `sh scripts/probar.sh` (100 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
 
 **Paso de un modelo de desarrollo a producción.** Se reentrena en desarrollo. Antes de pasarlo hay que
 comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeorar la del modelo desplegado
@@ -65,7 +65,7 @@ comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeor
 `docker compose restart gemelo` y el servicio carga el `gemelo.json` nuevo. Si hay que volver atrás, basta con
 restaurar el `gemelo.json` anterior del repositorio y reiniciar.
 
-Las credenciales de producción real son otra cosa (requisito REQ-33, no cumplido): el entorno actual es de
+Las credenciales de producción real son otra cosa (requisito REQ-0033, no cumplido): el entorno actual es de
 laboratorio, con el broker abierto y el token en el repositorio. El plan para separarlas está en el capítulo 4.
 
 ## 7.4 Arranque, parada y estado
@@ -80,7 +80,7 @@ laboratorio, con el broker abierto y el token en el repositorio. El plan para se
 | Parar (sin perder datos) | `docker compose down` | Se paran y se borran los contenedores; los volúmenes se quedan |
 | Reiniciar una pieza | `docker compose restart gemelo` (o `mosquitto`, `nodered`, `grafana`…) | Vuelve en segundos; el gemelo recarga `gemelo.json` y Mosquitto, su configuración |
 | Comprobar la cadena | `docker compose exec gemelo python verificar.py` | Lista de comprobaciones con ✔ o ✘ y un fichero en `registro/` (§7.9) |
-| Actualizar desde la versión 6, 6.1, 7 o 7.1 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-40) |
+| Actualizar desde la versión 6, 6.1, 7 o 7.1 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-0040) |
 | Cargar el flujo nuevo a la fuerza (versión anterior a la 6, o flujo tocado) | `docker compose rm -sf nodered` · `docker volume rm kit-finca_nodered_data` · `docker compose up -d --build` | Node-RED arranca con el flujo del repositorio (borra solo el volumen de Node-RED) |
 | Ver la finca simulada | Node-RED, pestaña 1: ▶ Demo: riego automático (simulación); la demo que estuviera en marcha se para sola. O `docker compose exec gemelo python verificar.py --simulacion` | Todas las pantallas dicen «Simulación». Para volver al registro real: ▶ Demo: agosto |
 | **Nunca** | `docker compose down -v` | Borra **todos** los volúmenes, también los datos de InfluxDB |
@@ -115,11 +115,11 @@ sh scripts/probar.sh            # o: powershell -ExecutionPolicy Bypass -File sc
 sh scripts/probar.sh --todo     # además la maqueta 3D, las consultas de Grafana y la grabación (npm install)
 ```
 
-*Tabla 7.5. Bloques de pruebas automáticas (8-dic-2026, versión 7.2: todas pasan; 99 comprobaciones).*
+*Tabla 7.5. Bloques de pruebas automáticas (8-dic-2026, versión 7.2: todas pasan; 100 comprobaciones).*
 
 | Bloque | Qué comprueba | Comprobaciones |
 |---|---|---|
-| `python -m pytest pruebas` | ET0 frente al FAO-56, regla de residuo, KPI, escenarios, registro encadenado, mensajes repetidos, lo que sale al modelo de lenguaje, la tabla de decisión y el umbral estricto; la finca simulada: formato, controlador, enclavamientos y el gemelo de cada finca; los avisos por correo (desde la 7.2) y la espera al modelo de lenguaje | 55 |
+| `python -m pytest pruebas` | ET0 frente al FAO-56, regla de residuo, KPI, escenarios, registro encadenado, mensajes repetidos, lo que sale al modelo de lenguaje, la tabla de decisión y el umbral estricto; la finca simulada: formato, controlador, enclavamientos y el gemelo de cada finca; los avisos por correo (desde la 7.2) la espera al modelo de lenguaje y las fichas de requisito de la guía | 56 |
 | `node --test pruebas/flujo.test.js` | Las funciones reales del flujo de Node-RED: lago, validación, clasificación, reglas, vigilante, alarma de residuo, fallos provocados, el origen de los datos (botón de la simulación, aviso retenido, fichero) y el cambio de demo sin «⏹ Parar» | 33 |
 | `sh pruebas/arranque_nodered.sh` | Carga del flujo en un volumen nuevo, actualización del de una versión anterior sin tocar (6, 6.1 o 7) y respeto de un flujo propio | 10 |
 | `trazabilidad.py --comprobar` | Ningún requisito sin capacidad, componente o prueba, y al revés | 1 |

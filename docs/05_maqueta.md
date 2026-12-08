@@ -22,7 +22,7 @@ servicios la usan:
 El visor tiene tres modos: la grabación de agosto (el registro real), el directo (lo que llega por MQTT) y,
 desde la versión 7, la **simulación con riego** (§6.11). En ese modo, y en directo cuando lo que se reproduce es
 la finca simulada, lleva fijo un rótulo ámbar: «Simulación · riego automático ficticio. No son datos de la
-finca.» (REQ-39, figura 8.2). El fichero `.glb` no cambia: describe la finca real.
+finca.» (REQ-0039, figura 8.2). El fichero `.glb` no cambia: describe la finca real.
 
 ## 5.2 Estructura e identificadores
 

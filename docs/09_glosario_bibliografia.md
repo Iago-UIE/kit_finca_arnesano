@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A9 · Glosario, siglas y bibliografía | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A9 · Glosario, siglas y bibliografía | 1.2 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 9.1 Glosario
 
@@ -52,8 +52,9 @@
 | RMSE | Raíz del error cuadrático medio. Aquí, en puntos de humedad |
 | SINDy | Método que descubre la ecuación de un sistema a partir de sus datos, eligiendo pocos términos de una lista [5] |
 | Sombra digital | Representación que recibe datos del activo de forma automática, pero no le devuelve nada automáticamente [1, 19] |
+| Tag | Señal identificada de forma única, con su valor, su calidad, su coherencia y su marca de tiempo [22]. Aquí se nombra `EQUIPO.magnitud` y viaja como tema MQTT más campo; fichas en las tablas 4.4 y 4.5 |
 | Testamento (LWT) | Mensaje que el broker publica por un cliente cuando este se desconecta sin despedirse |
-| V/Q/T | Valor, calidad y marca de tiempo: los tres datos que debe llevar cada medida |
+| V/Q/K | Valor (V), calidad de la comunicación (Q) y coherencia del valor (K): lo que lleva cada tag, con su marca de tiempo [22]. Aquí, Q y K se deducen y todavía no viajan en cada mensaje (§4.5) |
 
 Equipos del ensayo (identificadores del dataset [8]): `SUT0000n`, sonda de humedad del sector *n*; `SNPK0000n`, sonda
 de conductividad y pH; `AIRR0000n`, válvula de riego; `AFIRR00001`, unidad de fertirrigación compartida;
@@ -112,6 +113,9 @@ del texto remiten a esta lista.
     <https://docs.influxdata.com/flux/v0/future-of-flux/> (consultada el 3-dic-2026).
 21. Casalderrey, I. (2026). *Borrador S01: gemelo del sistema de riego de un invernadero* [actividad de la
     sesión 01, sin publicar].
+22. Universidad Intercontinental de la Empresa (2026). *Guía para la construcción de un gemelo digital*.
+    Asignatura de Gemelos Digitales. Sus plantillas (capítulo 10) dan forma a las fichas de requisito
+    (tabla 10.1), de tag (10.2) y de modelo (10.3), y a la estructura del documento de diseño (10.4).
 
 Programas usados (versiones en el capítulo 7): Eclipse Mosquitto, Node-RED y `node-red-contrib-influxdb`,
 InfluxDB, Grafana, Python (NumPy, pandas, SciPy, scikit-learn, PySINDy, PyTorch, paho-mqtt), three.js y

@@ -13,11 +13,11 @@ elementos» con su página; para los números de página hace falta `pip install
 |---|---|---|
 | [Resumen](00_resumen.md) | — | El problema, las decisiones, la evidencia y los límites en tres páginas |
 | [1. Propósito y CONOPS](01_conops.md) | A1 · 7 % | Hecho. Sin contrastar con alguien ajeno al proyecto (§1.10) |
-| [2. Requisitos y trazabilidad](02_requisitos.md) | A2 · 7 % | 40 requisitos con ficha y trazabilidad en los dos sentidos (generado) |
-| [3. Arquitectura y diseño](03_diseno.md) | A3 · 10 % | Hecho: capas, flujos con tiempos medidos y 24 decisiones con su alternativa |
-| [4. Interfaces y calidad del dato](04_interfaces.md) | A4 · 8 % | Hecho. Seguridad de la interfaz diseñada y sin implementar |
+| [2. Requisitos y trazabilidad](02_requisitos.md) | A2 · 7 % | 40 requisitos con la ficha de la guía (su tabla 10.1) y trazabilidad en los dos sentidos (generado) |
+| [3. Arquitectura y diseño](03_diseno.md) | A3 · 10 % | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): capas, flujos con tiempos medidos, 24 decisiones con su alternativa y asignación de requisitos |
+| [4. Interfaces y calidad del dato](04_interfaces.md) | A4 · 8 % | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Seguridad de la interfaz diseñada y sin implementar |
 | [5. Maqueta digital](05_maqueta.md) | A5 · 5 % | Hecho: `visor/maqueta/finca_arnesano.glb`, validado |
-| [6. Modelos: fichas, calibración y validación](06_modelos.md) | A6 · 12 % | Hecho: 8 fichas (la sexta, la finca simulada con riego automático; la séptima y la octava, el asistente y los avisos por correo), límites de validez y comprobación con la telemetría en bruto |
+| [6. Modelos: fichas, calibración y validación](06_modelos.md) | A6 · 12 % | Hecho: 8 fichas con los campos de la guía (su tabla 10.3) (la sexta, la finca simulada con riego automático; la séptima y la octava, el asistente y los avisos por correo), límites de validez y comprobación con la telemetría en bruto |
 | [7. Código, infraestructura y despliegue](07_despliegue.md) | A7 · 5 % | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2: 64 de 64) |
 | [8. Verificación y sostenimiento](08_verificacion.md) | A8 · 3 % | Hecho: matriz, ensayos del 3 y del 4-dic (el último, con la finca simulada), el fallo del cambio de demo (6-dic), el despliegue en el portátil y el asistente con Ollama (8-dic), límites y plan de sostenimiento |
 | [9. Glosario y bibliografía](09_glosario_bibliografia.md) | A9 · 3 % | Hecho. Cita completa del dataset (Mendeley Data, V2) desde el 8-dic. El PDF, con el formato de la plantilla de documentos de la UIE desde el 8-dic |

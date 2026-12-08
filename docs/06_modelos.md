@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A6 · Fichas de modelo y resultados de calibración y validación | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A6 · Fichas de modelo y resultados de calibración y validación | 1.3 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 Código en `python/`. Resultados en `python/resultados/` (tablas, figuras y series). Modelos desplegados en
 `python/modelos/gemelo.json`. La finca simulada (§6.11) tiene los suyos en `python/modelos/gemelo_simulada.json`.
@@ -13,7 +13,7 @@ Los modelos forman una cadena: cada uno alimenta al siguiente.
 
 *Tabla 6.1. Jerarquía de modelos y servicio del CONOPS al que sirve cada uno. Fuente: elaboración propia.*
 
-| Nivel | Modelo | Entra | Sale | Sirve a | Se ejecuta |
+| Eslabón | Modelo | Entra | Sale | Sirve a | Se ejecuta |
 |---|---|---|---|---|---|
 | 1 | **M1** · ET0 FAO-56 Penman-Monteith | Meteorología | ET0, mm/h | Todos los demás | En línea, con cada dato del tiempo |
 | 2 | **M2** · Balance hídrico con recalibración (FAO-56 + RLS) | Humedad anterior, ET0, riego, lluvia | Humedad esperada, previsión a 24 y 72 h | CAP-03 prever; CAP-07 escenarios | En línea, con cada lectura |
@@ -25,6 +25,12 @@ Los modelos forman una cadena: cada uno alimenta al siguiente.
 | — | **M6** · Finca simulada con riego automático (§6.11) | El tiempo real de agosto y parámetros de cultivo | Humedad y riego simulados de los cinco sectores | CAP-07: enseñar el lazo completo. **No son datos de la finca** | Fuera de línea; después se reproduce como el registro |
 | 5 | **M7** · Asistente gobernado (§6.12) | Una pregunta en castellano y los datos del gemelo | Respuesta con evidencia, origen y confianza | CAP-08 responder sin actuar (U1, U4) | En línea, con cada pregunta |
 | 5 | **M8** · Decisor de avisos por correo (§6.12) | Los avisos y el estado del gemelo | Un correo por avería, con tope | CAP-04 avisar a quien corresponde (U2) | En línea, en un servicio aparte |
+
+Cada modelo tiene su ficha, con los campos de la plantilla de la guía (su tabla 10.3) [22], a veces con un nombre
+más concreto: la lógica de operación es la ecuación o la regla, y los rangos van separados en validado y nominal.
+En la notación de la guía, M1 a M8 son MOD-001 a MOD-008. El nivel de la guía (3, de equipo; 2, de sistema; 1, de
+la finca entera) va en cada ficha; la primera columna de la tabla 6.1 es otra cosa: el orden en la cadena. La
+ficha de M5 está en §6.13.
 
 ## 6.2 Datos, partición y protocolo de validación
 
@@ -51,8 +57,8 @@ Los modelos forman una cadena: cada uno alimenta al siguiente.
 
 **Lo que este protocolo no es.** Las métricas y la referencia se fijaron en el guion de entrenamiento antes de
 ejecutarlo. En cambio, la partición de S5 se eligió después de mirar los datos (agosto no servía), el umbral de
-habilidad de 0,1 se fijó el mismo día en que salieron los resultados, y los criterios de aceptación de REQ-17 y
-REQ-18 se escribieron el 27-nov con los resultados a la vista. No son pruebas ciegas. Sí lo son dos: el conjunto
+habilidad de 0,1 se fijó el mismo día en que salieron los resultados, y los criterios de aceptación de REQ-0017 y
+REQ-0018 se escribieron el 27-nov con los resultados a la vista. No son pruebas ciegas. Sí lo son dos: el conjunto
 de preguntas del asistente, escrito después de congelar sus reglas, y la comprobación con la telemetría en bruto
 (§6.8), hecha el 3-dic con una fuente de datos que ningún modelo había visto.
 
@@ -60,8 +66,10 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 
 *Tabla 6.3. Ficha del modelo M1. Fuente: `python/fao56.py` y FAO-56 [4].*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-001 (M1) · v1: la ecuación de la norma, sin parámetros ajustados (`python/fao56.py`) |
+| Nivel | 3, de equipo: la demanda de agua de la atmósfera, entrada común de los modelos de suelo. De comportamiento, físico |
 | Propósito | Cuánta agua demanda la atmósfera cada hora. Es la entrada de todos los modelos de suelo |
 | Tipo | Norma (caja blanca). No tiene parámetros ajustados |
 | Entradas | Temperatura (°C), humedad relativa (%), viento a 10 m (km/h), radiación (W/m²), presión (hPa), fecha y hora; latitud 40,35° N |
@@ -71,13 +79,18 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Rango nominal | El de la norma: cualquier clima con los cinco datos |
 | Rango usado aquí | ET0 horaria de 0 a 0,80 mm/h; de 3,8 a 5,0 mm al día (julio a septiembre) |
 | Límites | La meteorología es de reanálisis (celda de ERA5), no de una estación en la finca. Dentro del invernadero la ET0 real es otra: se usa la exterior para todos los sectores |
+| Calibración | Ninguna: es la norma, sin parámetros que ajustar. Se verifica con el ejemplo 19 del FAO-56 (fila «Verificación») |
+| Ejecución | En línea, en el servicio del gemelo, con cada dato del tiempo (cada 10 min de finca). Sin recursos especiales |
+| Revalidación | Si cambia la fuente del tiempo (por ejemplo, una estación en la finca) o el lugar. PRU-06 la repite en cada `probar.sh` |
 
 ## 6.4 Ficha M2 · Balance hídrico con recalibración en línea
 
 *Tabla 6.4. Ficha del modelo M2. Fuente: `python/modelos.py`, `gemelo.py` y `resultados/resumen.md`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-002 (M2) · v1: parámetros de `python/modelos/gemelo.json` del 22-nov-2026, los que usa el kit 7.2 |
+| Nivel | 3, de equipo: el suelo de un sector. De comportamiento, caja gris |
 | Propósito | Humedad esperada en la siguiente lectura y previsión a 24-72 h. Es el modelo que prevé en S4 |
 | Tipo | Caja gris: la ecuación la pone la física y los datos ajustan cuatro parámetros |
 | Ecuación | `dθ/dt = a·q·(1 − θ/100) − b·ET0·θ − k·max(θ − CC, 0) + c·P`, en pp/h |
@@ -91,16 +104,22 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Rango validado | S4: humedad de 54 a 95 %, ET0 hasta 0,8 mm/h |
 | Límites | (1) Calibrado con riego y probado sin él: su habilidad es casi nula. (2) Al registro de riego con el que se calibró le falta la mitad del agua (§6.8), así que `a` está mal estimado. (3) De noche S4 pierde 0,4-0,6 pp/h con ET0 casi nula: es redistribución del agua del gotero, que este balance no tiene |
 | Decisión que se toma con él | En S4 **no se decide el riego con su previsión**. El KPI de habilidad lo marca en aviso y el asistente contesta con confianza baja |
+| Ejecución | En línea, con cada lectura (cada 10 min de finca), en el servicio del gemelo; `b` se recalibra en las horas limpias |
+| Revalidación | Si el KPI de habilidad a 7 días baja de 0,1 durante 14 días seguidos, reentrenar; y al cambiar de cultivo o de temporada (tabla 8.13) |
 
 ## 6.5 Ficha M3 · Ecuación de secado descubierta con SINDy
 
 *Tabla 6.5. Ficha del modelo M3. Fuente: `python/modelos.py` (clase `SINDySuelo`), `ver_sindy.py` y
 `resultados/secado_arandano.png`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-003 (M3) · v1: coeficientes de `gemelo.json` del 22-nov-2026 |
+| Nivel | 3, de equipo: el suelo del arándano (S5), donde es el modelo que prevé. De comportamiento, basado en datos con una restricción física |
 | Propósito | Que los datos digan qué forma tiene la ecuación. Es el modelo que prevé en S5 |
 | Tipo | Descubrimiento de ecuaciones por regresión dispersa (SINDy [5], con PySINDy [7]) |
+| Entradas | La humedad anterior y la ET0 (mm/h). La biblioteca admite además el riego (q) y la lluvia (P) |
+| Salidas | La humedad esperada en la siguiente lectura (campo `sindy` de `finca/gemelo/sectorN`) y, en S5, la previsión a 24 y 72 h (%) |
 | Biblioteca de términos | θ; θ·ET0; θ²·ET0; q; θ·q; P. Sin término constante: la humedad no cambia «porque sí» |
 | Restricción física | Se descarta toda ecuación en la que la evapotranspiración moje el suelo o el riego lo seque |
 | Ecuación desplegada (S5) | `dθ/dt = −2,08·θ·ET0 − 13,4·θ²·ET0` (θ de 0 a 1): la pérdida es proporcional a la ET0 y crece con la humedad |
@@ -111,21 +130,30 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Rango en el que se usa en la demo | Agosto: humedad de 53 a 87 %, con unos 15 pulsos de riego al día. **Fuera del rango validado** |
 | Qué pasa fuera de rango | Habilidad en línea de **−6,4** en agosto: peor que no prever. El KPI lo marca el 90 % de las horas y el asistente lo dice |
 | Límites | (1) No tiene término de riego: no sabe qué pasa al regar, y lo declara (un escenario de «riego ahora» responde «no lo sé»). (2) En septiembre la sonda baja hasta 0 %: o el sustrato se seca del todo o se retiró el cultivo o la sonda. La ecuación describe esa curva, sea cual sea su causa. (3) Cuatro días de entrenamiento |
+| Ejecución | En línea, con cada lectura, en el servicio del gemelo |
+| Revalidación | La de M2: KPI de habilidad por debajo de 0,1 durante 14 días seguidos, o cambio de cultivo o de temporada (tabla 8.13) |
 
 ## 6.6 Ficha M4 · Diagnóstico por residuo en dos escalas
 
 *Tabla 6.6. Ficha del modelo M4. Fuente: `python/detectores.py`, función «Alarma de residuo» del flujo y
 `resultados/detectores.csv`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-004 (M4) · v2: bandas recalculadas el 3-dic-2026 (`umbrales_recalculados` de `gemelo.json`), con la regla que se rearma cuando el residuo cambia de signo |
+| Nivel | 3, de equipo: la sonda y el suelo de un sector. De diagnóstico: reglas sobre el residuo |
 | Propósito | Avisar cuando la finca hace algo que el modelo no explica, y decir la causa probable |
+| Tipo | Diagnóstico por reglas: umbral con confirmación en dos escalas (10 min y 1 h), elegido frente a EWMA, CUSUM e Isolation Forest (D-09, tabla 6.7) |
 | Entrada | Residuo = humedad medida − esperada. A 10 min (un paso) y a 1 h (seis pasos sin corregir entre medias) |
 | Regla | El residuo sale de su banda en 3 lecturas seguidas con el mismo signo. Un aviso por episodio; se rearma al volver a la banda o al cambiar de signo |
 | Bandas | 10 min: ±4 desviaciones robustas, con un mínimo de 2 pp (2,0 en todos). 1 h: la menor banda que da como mucho 1 aviso al día con los datos con los que se ajusta el modelo desplegado (S4: 20-jul a 27-sep, ±4,5 pp; S5: 1 a 27-sep, ±2,0 pp) |
+| Salidas | Un aviso por episodio cuando el residuo se sale de su banda, con su signo y su causa probable (tabla 6.8) |
+| Calibración | Solo las bandas: a 10 min, ±4 desviaciones robustas del residuo, con un mínimo de 2 pp; a 1 h, la menor que da como mucho un aviso al día con los datos del modelo desplegado (fila «Bandas») |
 | Por qué dos escalas | Un riego que falta en el registro es un escalón: a 10 min deja una sola lectura rara y el gemelo la asimila; a 1 h el escalón dura una hora y la regla lo ve |
 | Validación | En datos que el modelo no vio. Evento = la humedad horaria sube más de 1,5 pp sin riego en el registro ni lluvia (tabla 6.7) |
 | Límites | En S5 da 23,5 avisos por semana, muy por encima del presupuesto. La causa es real y diaria (§6.8): no se arregla subiendo el umbral, se arregla dándole al modelo el riego que le falta |
+| Ejecución | En línea, con cada lectura: el residuo lo calcula el servicio del gemelo, y la alarma, Node-RED (pestaña 4) |
+| Revalidación | Al reentrenar M2 o M3, porque las bandas salen de su residuo; y si los avisos por semana pasan de lo que alguien puede atender |
 
 *Tabla 6.7. Detectores comparados con el mismo protocolo (S09). Fuente: `resultados/detectores.csv`, recalculado
 el 3-dic-2026.*
@@ -189,7 +217,7 @@ secado de M3 donde no hay datos [6]. Arquitectura: 3 capas de 64 neuronas con ra
 iteraciones, peso de la física λ = 0,1. Prueba: se esconden 72 h del secado de S5 (1 a 12-sep) y cada método las
 reconstruye. Error: **PINN 1,21 pp**, balance 2,00, SINDy 2,57 e interpolación lineal 2,62. Con λ = 1 el error
 sube a 1,70: la ecuación no es perfecta y pegarse demasiado a ella empeora. Límites: una sola serie y un solo
-hueco; entrenarla tarda minutos, y por eso no está en el servicio (decisión D-08).
+hueco; entrenarla tarda minutos, y por eso no está en el servicio (decisión D-08). Su ficha está en §6.13 (tabla 6.19).
 
 ## 6.8 La comprobación independiente: el riego que el registro no trae
 
@@ -272,13 +300,15 @@ incompleta (3-dic, §6.8).
 **No son datos de la finca.** Es un escenario calculado que responde a una pregunta: ¿qué se vería si cada
 sector se regara solo al entrar en estrés? En el registro real de agosto no se puede ver: el tomate en suelo no
 se riega ni una vez, el arándano pasa el 63,5 % del tiempo por debajo de su umbral de estrés y la sonda del S3
-está caída. La finca simulada se reproduce por la misma cadena que el registro, siempre rotulada (§4.5 y REQ-39),
+está caída. La finca simulada se reproduce por la misma cadena que el registro, siempre rotulada (§4.5 y REQ-0039),
 y no cambia ninguna cifra de las fichas anteriores.
 
 *Tabla 6.12. Ficha del modelo M6. Fuente: `python/finca_simulada.py` y `python/resultados/simulacion_riego.md`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-006 (M6) · v1: `datos/finca_simulada_riego_auto.csv` y `gemelo_simulada.json` del 4-dic-2026 (kit 7) |
+| Nivel | 2, de sistema: los cinco sectores con su riego automático. De comportamiento: un simulador |
 | Propósito | Enseñar el lazo completo (estrés, decisión, riego y recuperación) y probar la cadena con un riego que funciona (CAP-07) |
 | Tipo | Simulación de la planta y de un controlador. Caja blanca: la ecuación del balance M2 con coeficientes deducidos de parámetros de cultivo, no ajustados a datos |
 | Ecuación de la planta | `dθ/dt = a·q·(1 − θ/100) − b·ET0·max(θ − θr, 0) − k·max(θ − CC, 0) + c·P`, en pp/h, con θr = PMP del cultivo. Es la de M2 (en los modelos entrenados θr vale 0) |
@@ -286,11 +316,14 @@ y no cambia ninguna cifra de las fichas anteriores.
 | Salidas | Un CSV con las 36 columnas del registro. La humedad y el riego de los cinco sectores son simulados; el tiempo y el invernadero, los reales |
 | De dónde salen los coeficientes | S = (CC − PMP) / agua útil: puntos de sonda por cada mm de agua. En el centro de la franja de trabajo, `b·ET0·(θref − PMP) = S·Kc·ET0` (la evapotranspiración del cultivo sin estrés, ETc = Kc·ET0 [4]) y `a·q·(1 − θref/100) = S·eficiencia·q/superficie` (los mm que deja el riego) |
 | Controlador | Abre la válvula cuando la sonda lleva 3 lecturas seguidas (30 min) por debajo del umbral de estrés (MADP), en la lectura siguiente: es la condición de la alerta `regar`. Cierra a tres cuartos de la franja óptima y dosifica el último paso con el modelo. Se enciende el 25-jul a las 07:00 |
-| Enclavamientos | Sin lectura válida no riega; a los 30 min sin lectura cierra; como mucho 480 min de válvula abierta al día por sector (REQ-38) |
+| Enclavamientos | Sin lectura válida no riega; a los 30 min sin lectura cierra; como mucho 480 min de válvula abierta al día por sector (REQ-0038) |
 | Lo que se supone | El agua útil de la zona de raíces y la superficie regada (tabla 6.13), la eficiencia del goteo (0,90), la lluvia efectiva (0,8, y solo en el arándano, como en los datos reales), el drenaje (k = 0,5 1/h), el ruido de la sonda (0,15 pp) y una demanda que oscila un 12 % |
 | Reproducible | Semilla fija: sale el mismo fichero cada vez (PRU-31) |
+| Rangos | Sin rango validado contra la finca (fila «Validación»). Se usa del 25-jul al 1-sep-2025, con el tiempo real; en esa ventana mantiene cada sector en su franja óptima entre el 96,9 y el 98,7 % del tiempo (PRU-31) |
 | Validación | **Ninguna contra la finca**, y con estos datos no puede haberla: en agosto el tomate no se regó y al registro del arándano le falta el 89 % del riego (§6.8). Lo único comparable es el agua: calabacín, 60,8 L/día simulados frente a 62,8 reales; arándano, 32,1 frente a 34,9. La superficie se eligió para que se parecieran: es un ajuste, no una validación |
 | Decisión que se toma con ella | Ninguna sobre la finca. Sirve para la demostración y para probar la cadena |
+| Ejecución | Fuera de línea: el CSV se calcula de antemano y se reproduce por la cadena como el registro (D-19) |
+| Revalidación | No está validada contra la finca real, ni lo pretende. Se recalcula si cambian sus supuestos de agua útil y superficie (tabla 6.16) o los parámetros de cultivo |
 
 *Tabla 6.13. Parámetros de cada sector simulado. Kc: FAO-56, tabla 12 [4]. Umbrales y caudal: README del dataset [8]. Agua útil y superficie: supuestos. Las dos últimas columnas se deducen de las demás.*
 
@@ -333,7 +366,7 @@ registro: su sonda estuvo caída. Cada panel tiene su escala. La finca simulada 
 ### El gemelo de la finca simulada
 
 Cada finca tiene su gemelo: al cambiar el origen de los datos, el servicio carga `gemelo_simulada.json` y vacía
-su memoria (REQ-39). Ese gemelo usa la ecuación y los coeficientes del simulador, con la recalibración en línea
+su memoria (REQ-0039). Ese gemelo usa la ecuación y los coeficientes del simulador, con la recalibración en línea
 de `b`. **Acierta por construcción**, así que lo que sigue comprueba la cadena, no el modelo.
 
 *Tabla 6.15. El gemelo en la finca simulada, reproducida por el flujo y el servicio del kit (5 435 lecturas por sector). Fuente: `python/resultados/gemelo_en_simulacion.md` (PRU-33).*
@@ -359,7 +392,7 @@ cambian (la maceta pierde 23 pp al día y se riega 1,35 veces al día), y ahí u
   supuestos, pero las cifras no (tabla 6.16).
 - **El lazo se cierra dentro del simulador.** El CSV ya trae el riego decidido y la cadena lo reproduce: Node-RED
   no manda ninguna orden. Los fallos provocados en directo (§7.8) no cambian el riego simulado.
-- **La finca real sigue sin actuarse** (§3.6): para cerrar el lazo de verdad haría falta, antes que nada, el
+- **La finca real sigue sin actuarse** (§3.3.2): para cerrar el lazo de verdad haría falta, antes que nada, el
   riego completo en el registro (§6.8) y un modelo que sepa cuánto sube la humedad con un riego.
 
 ### Qué cambia si los supuestos fueran otros
@@ -385,7 +418,7 @@ Lo que se mantiene: en las nueve combinaciones todos los sectores pasan más del
 ningún episodio de estrés pasa de 40 minutos. Lo que cambia: el número de riegos va con el agua útil (con la
 mitad, el doble de riegos), el agua gastada va con la superficie (de 161 a 357 L/día) y el tiempo en recuperarse
 el primer día va de 0,8 a 6,3 horas. Con la mitad de agua útil, el estrés después del primer día sube al 5,6 %,
-por encima del 5 % que pide el REQ-38 para la simulación del kit: los 30 minutos de confirmación pesan más
+por encima del 5 % que pide el REQ-0038 para la simulación del kit: los 30 minutos de confirmación pesan más
 cuando el suelo se seca el doble de rápido. Con el doble, el tope diario de riego salta dos veces. Por eso las
 cifras de la tabla 6.14 son las de **esta** simulación, no una estimación para la finca.
 
@@ -397,8 +430,10 @@ avisos por correo, al técnico. Ninguno actúa sobre la finca.
 *Tabla 6.17. Ficha del modelo M7, asistente gobernado. Fuente: `python/asistente.py`, `python/evaluar_asistente.py`
 y `python/resultados/asistente.md`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-007 (M7) · reglas v1.0, congeladas antes de escribir el conjunto ciego. Desde el kit 7.2, espera al modelo de lenguaje 8 s como mucho |
+| Nivel | Fuera de los tres niveles de la guía: no representa la finca, traduce preguntas para el gemelo. Reglas, o un modelo de lenguaje si se activa |
 | Propósito | Responder en castellano preguntas sobre la finca, sin actuar (CAP-08). Usuarios: U1 y U4 |
 | Tipo | Patrón de la S12: un traductor convierte la pregunta en un filtro con esquema cerrado (reglas o, si se activa, un modelo de lenguaje compatible con la API de OpenAI) y el gemelo calcula la respuesta con un motor determinista |
 | Entradas | La pregunta (texto). Para calcular: el historial, las previsiones, los KPI y los escenarios del gemelo |
@@ -409,14 +444,18 @@ y `python/resultados/asistente.md`.*
 | Rango nominal | Cualquier pregunta. Lo que no cabe en el esquema recibe «no lo sé» o la acción nula |
 | Calibración | Reglas escritas con el conjunto de desarrollo y congeladas (v1.0) antes de escribir el conjunto ciego |
 | Validación | Métrica F0,5, porque una cifra falsa es peor que un «no lo he entendido». Conjunto ciego: precisión 86 %, recobrado 75 %, **F0,5 = 0,83**. El de desarrollo da 1,00, pero es optimista. Nueve salidas defectuosas de un modelo de lenguaje quedan controladas |
-| Gobernanza | Solo lee: no tiene ninguna función de escritura. Al modelo de lenguaje no le llega ningún dato de la finca (REQ-36, PRU-24). Cada interacción queda en `registro/asistente.jsonl`, encadenada con SHA-256 |
+| Gobernanza | Solo lee: no tiene ninguna función de escritura. Al modelo de lenguaje no le llega ningún dato de la finca (REQ-0036, PRU-24). Cada interacción queda en `registro/asistente.jsonl`, encadenada con SHA-256 |
 | Límites | Seis fallos en el conjunto ciego; por ejemplo, «¿es fiable la previsión del arándano?» se traduce a la previsión y no a la habilidad. Con un modelo de lenguaje real solo se ha probado a mano (8-dic, Ollama con qwen2.5:3b, §8.4.7): de 5 preguntas tradujo 3, una mal, y su negativa a regar es genérica. Sin evaluar con el conjunto ciego |
+| Ejecución | En línea, a petición (una pregunta), en el servicio del gemelo. Con reglas, la respuesta llega en 0,02 a 0,07 s; con un modelo de lenguaje, en 8 s como mucho |
+| Revalidación | Al cambiar las reglas o al activar otro modelo de lenguaje: repetir el conjunto ciego (PRU-12) |
 
 *Tabla 6.18. Ficha del modelo M8, decisor de avisos por correo. Fuente: `python/avisos_correo.py`,
 `pruebas/test_avisos_correo.py` y `docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`.*
 
-| Campo | Valor |
+| Campo | Contenido |
 |---|---|
+| Identificador y versión | MOD-008 (M8) · v1: `python/avisos_correo.py` del kit 7.2 (7-dic-2026) |
+| Nivel | 2, de sistema: decide sobre los avisos de toda la finca y el estado del gemelo. De diagnóstico: reglas |
 | Propósito | Que el técnico (U2) se entere de las averías que alguien tiene que ir a arreglar sin mirar una pantalla (CAP-04) |
 | Tipo | Reglas con un presupuesto de alarmas [9], en un servicio aparte del gemelo |
 | Entradas | Los avisos (`finca/alerta/#`), el estado del gemelo con su testamento (`finca/gemelo/estado`) y el origen de los datos (`finca/origen`) |
@@ -426,4 +465,26 @@ y `python/resultados/asistente.md`.*
 | Rango validado | La demo de la exposición (agosto, finca simulada y gemelo parado), con un servidor de correo de prueba; y la demo de agosto con Gmail de verdad |
 | Calibración | No se ajusta a datos: el tope y el reaviso son decisiones de diseño para que lleguen pocos correos (D-24) |
 | Validación | 15 pruebas automáticas. Ensayo del 7-dic: 2 correos en 92 s, «Sonda caída» a los 8 s y «Gemelo caído» 0,1 s después de pararlo; ninguno durante la finca simulada, y la red caída no se manda. Con Gmail de verdad, el 8-dic en el portátil del autor y con Docker, llegó «Sonda caída en el sector 3» (PRU-38, figura 8.3) |
-| Límites | Falta pasar `verificar.py` con la 7.2 en Docker. Si la red bloquea el correo saliente, no sale, y la página lo dice |
+| Límites | Comprobado con `verificar.py` en Docker el 8-dic, en el portátil del autor (64 de 64, con el bloque del correo). Si la red bloquea el correo saliente, no sale, y la página lo dice |
+| Ejecución | En línea, por eventos: con cada aviso y cada cambio del estado del gemelo, en su propio contenedor (`avisos`) |
+| Revalidación | Si cambian los tipos de aviso o el tope de 2 correos por hora: repetir PRU-36 y PRU-37 |
+
+## 6.13 Ficha M5 · PINN
+
+*Tabla 6.19. Ficha del modelo M5, la PINN que rellena huecos. Fuente: `python/modelos.py` (`entrenar_pinn`),
+`python/probar_pinn.py` y `python/resultados/resumen.md`.*
+
+| Campo | Contenido |
+|---|---|
+| Identificador y versión | MOD-005 (M5) · v1: la red del ensayo PRU-08 (22-nov-2026) |
+| Nivel | 3, de equipo: el suelo del arándano (S5). De comportamiento |
+| Propósito y servicio | Rellenar huecos de la serie de humedad mejor que una recta (CAP-03, relleno de datos). No está en ningún servicio en línea |
+| Tipo | Red neuronal informada por la física (PINN) [6]: aprende de los datos y cumple a la vez una ecuación |
+| Entradas | La serie de humedad con huecos (%) y la ET0 (mm/h) |
+| Salidas | La humedad en los huecos (%) |
+| Lógica de operación | Una red θ(t) que pasa por las medidas y, donde no hay datos, cumple la ecuación de secado de M3 |
+| Rangos | Validado: un hueco de 72 h en el secado de S5, en septiembre de 2025, sin riego. Nominal: huecos de secado del arándano. Fuera de eso no se ha probado |
+| Calibración | 3 capas de 64 neuronas con rasgos de Fourier, 3000 iteraciones y peso de la física λ = 0,1; aprende además los coeficientes c1 y c2 |
+| Validación | Se esconden 72 h del secado de S5 y cada método las reconstruye: PINN 1,21 pp, balance 2,00, SINDy 2,57 e interpolación lineal 2,62 (PRU-08). Con λ = 1 el error sube a 1,70 |
+| Ejecución | Fuera de línea: entrenarla tarda minutos y necesita PyTorch (D-08) |
+| Revalidación | Con otro hueco o con otra serie: hoy solo se ha probado con una serie y un hueco |

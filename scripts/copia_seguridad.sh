@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copia de seguridad del gemelo (REQ-30): InfluxDB (todo el servidor), Node-RED (/data), Grafana
+# Copia de seguridad del gemelo (REQ-0030): InfluxDB (todo el servidor), Node-RED (/data), Grafana
 # (grafana.db: lo que se haya cambiado a mano) y el registro del asistente. Con los contenedores en marcha.
 #   sh scripts/copia_seguridad.sh            → copias/AAAA-MM-DD_HHMM/
 # Restaurar: sh scripts/restaurar.sh copias/AAAA-MM-DD_HHMM

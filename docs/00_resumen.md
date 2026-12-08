@@ -33,7 +33,7 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 
 ## Cuatro decisiones y lo que se descartó
 
-| Decisión | Se descartó | Por qué (cifras en §3.6) |
+| Decisión | Se descartó | Por qué (cifras en §3.3.2) |
 |---|---|---|
 | Recomendar con una persona en el lazo | Regar automáticamente | Ningún modelo sabe cuánto sube la humedad con un riego. Un riego equivocado cuesta más que un aviso tardío. El riego automático se enseña solo sobre una finca simulada (§6.11) |
 | Física y ecuación descubierta (SINDy), un modelo por sector | Aprendizaje automático puro | A 72 h el modelo puro falla por 22,6 pp en el arándano; SINDy, por 0,74 |
@@ -89,7 +89,7 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   modelo no conoce el riego. El indicador lo marca y el asistente lo dice.
 - **En el calabacín la previsión no mejora a la persistencia** (habilidad 0,06). No se decide con ella.
 - **El arándano genera 3 avisos de residuo al día**, demasiados para atenderlos.
-- **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-33, no cumplido).
+- **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-0033, no cumplido).
 - **El CONOPS no se ha contrastado** con nadie ajeno al proyecto.
 
 Cada límite tiene su siguiente paso en la tabla 8.11. El primero de todos: reconstruir el riego desde la
@@ -109,14 +109,14 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Sin contrastar con alguien ajeno (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos: 31 cumplen, 8 en parte y 1 no |
-| 3. Arquitectura y diseño | A3 | Hecho: 23 decisiones con su alternativa descartada |
-| 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 31 cumplen, 8 en parte y 1 no |
+| 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
+| 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
-| 6. Modelos | A6 | Hecho: 8 fichas (la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
+| 6. Modelos | A6 | Hecho: 8 fichas con los campos de la guía (su tabla 10.3; la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
 | 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2) |
 | 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8-dic), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, límites y plan |
-| 9. Glosario y bibliografía | A9 | Hecho |
+| 9. Glosario y bibliografía | A9 | Hecho. El PDF, con el formato de la plantilla de documentos de la UIE |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
 
 *Tabla 0.2. Condiciones mínimas de la rúbrica y dónde está su evidencia.*
@@ -127,4 +127,4 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
 | Despliegue reproducible en otra máquina | §7.7, §7.9 y §8.4.6 | ✔ Con Docker en el PC Windows del autor (3-dic, versión 6: `verificar.py`, 53 de 53; 6-dic, versión 7: `--simulacion`, 61 de 61) y en el portátil de la exposición (8-dic, versión 7.2: `--con-fallo`, 64 de 64) (`docs/evidencias/`) |
-| Decisiones documentadas y trazadas | §3.6 y capítulo 2 | ✔ |
+| Decisiones documentadas y trazadas | §3.3.2 y capítulo 2 | ✔ |

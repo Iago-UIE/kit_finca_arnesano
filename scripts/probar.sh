@@ -1,5 +1,5 @@
 #!/bin/sh
-# Todas las pruebas automáticas que no necesitan Docker, con una orden (REQ-31).
+# Todas las pruebas automáticas que no necesitan Docker, con una orden (REQ-0031).
 #   sh scripts/probar.sh            pruebas básicas: Python, flujo de Node-RED, arranque y trazabilidad
 #   sh scripts/probar.sh --todo     además la maqueta 3D, su exportación glTF y las consultas de Grafana (hace npm install)
 # La cadena en marcha (Docker) se comprueba aparte: docker compose exec gemelo python verificar.py
