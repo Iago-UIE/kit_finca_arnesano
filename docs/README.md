@@ -18,7 +18,7 @@ criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/con
 | [8. Verificación y sostenimiento](08_verificacion.md) | A8 · 3 % | Hecho: matriz, ensayos del 3 y del 4-dic (el último, con la finca simulada), el fallo del cambio de demo (6-dic), límites y plan de sostenimiento |
 | [9. Glosario y bibliografía](09_glosario_bibliografia.md) | A9 · 3 % | Hecho. Faltan los autores y el DOI del dataset (no publicados en su README) |
 | [10. Uso de inteligencia artificial](10_uso_ia.md) | — | Borrador para la plantilla del campus |
-| [Guion de la exposición](guion_exposicion.md) | B1 a B5 | 8 minutos y siete diapositivas de reserva. No entra en el PDF |
+| [Guion de la exposición](guion_exposicion.md) | B1 a B5 | 8 minutos con la finca simulada como eje de la demo: ocho diapositivas, diez de reserva y una chuleta de conceptos y preguntas. No entra en el PDF |
 
 ## Cómo se mantiene
 
@@ -30,8 +30,8 @@ criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/con
 - **Pruebas**: `sh scripts/probar.sh` (capítulo 7). **Cadena en marcha**: `python verificar.py` (§7.9).
 - **Evidencias**: en `evidencias/`. Las salidas de `verificar.py` con Docker en el PC del autor (3-dic, versión 6;
   6-dic, versión 7), las pruebas del propio programa hechas sin Docker (4-dic, versiones 6.1 y 7), la finca
-  simulada entera por la cadena real, comparada con su grabación (4-dic), y el cambio de demo sin «⏹ Parar»
-  antes y después de corregirlo (6-dic).
+  simulada entera por la cadena real, comparada con su grabación (4-dic), el cambio de demo sin «⏹ Parar»
+  antes y después de corregirlo (6-dic) y el ensayo sin Docker de la demo de la exposición con la 7.1 (6-dic).
 - **Finca simulada** (§6.11): se regenera con `python python/finca_simulada.py`. No son datos de la finca, y
   en cada tabla y figura que sale de ella se dice.
 - **Convención**: «✔ comprobado» es que se ejecutó y se vio el resultado; «sin ejecutar», que está escrito y

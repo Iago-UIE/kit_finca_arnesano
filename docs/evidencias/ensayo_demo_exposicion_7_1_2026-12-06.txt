@@ -1,0 +1,43 @@
+Ensayo de la demo de la exposición de 8 minutos (guion de la presentación, 6-dic-2026), sin Docker
+Versión del kit: 7.1; flujo de Node-RED del kit (huella e2ee960717d7492c…)
+Cadena: Mosquitto 2 con mosquitto.conf del kit, Node-RED 4.1 con node-red/arrancar.sh, servicio del gemelo (python/gemelo_servicio.py) y un sumidero en el lugar de InfluxDB.
+Secuencia: ⏹ Parar; ▶ Demo: agosto y 30 s; ▶ Demo: riego automático (simulación) sin Parar y 40 s; SIGTERM al servicio del gemelo (lo mismo que «docker compose stop gemelo»), 10 s, y arrancarlo otra vez; 12 s.
+Fecha y hora: 2026-12-06 22:38 CET
+
+== 1. «▶ Demo: agosto» (segundos desde la pulsación) ==
+    0.0 s  finca/origen → registro
+    1.2 s  finca/alerta/regar/sector1               Regar: humedad 25 % por debajo del umbral de riego (40 %) y la válvula está cerr
+    1.2 s  finca/alerta/regar/sector2               Regar: humedad 21 % por debajo del umbral de riego (40 %) y la válvula está cerr
+    1.2 s  finca/alerta/regar/sector4               Regar: humedad 77 % por debajo del umbral de riego (80 %) y la válvula está cerr
+    8.0 s  finca/alerta/sonda_caida/sector3         La sonda marca 0 % desde hace 6 h: probablemente está averiada o desconectada
+    8.8 s  finca/alerta/gemelo_sube_1h/sector4      En la última hora la humedad ha subido 6.01 pp más de lo que prevé el gemelo: ¿u
+    8.8 s  finca/alerta/gemelo_sube_1h/sector5      En la última hora la humedad ha subido 15.11 pp más de lo que prevé el gemelo: ¿
+   15.2 s  finca/alerta/gemelo_sube_1h/sector5      En la última hora la humedad ha subido 7.35 pp más de lo que prevé el gemelo: ¿u
+   18.6 s  finca/alerta/red_caida/todos             5 sectores sin datos a la vez (sector1, sector2, sector3, sector4, sector5): pro
+   25.5 s  finca/alerta/red_recuperada/todos        Vuelven a llegar datos de 5 sectores (sector1, sector2, sector3, sector4, sector
+   25.9 s  finca/alerta/regar/sector4               Regar: humedad 68 % por debajo del umbral de riego (80 %) y la válvula está cerr
+
+== 2. «▶ Demo: riego automático (simulación)» ==
+    0.0 s  finca/origen → simulacion
+    0.6 s  finca/alerta/regar/sector1
+    0.6 s  finca/alerta/regar/sector2
+    0.6 s  finca/alerta/regar/sector3
+    0.6 s  finca/alerta/regar/sector4
+    1.6 s  válvula abierta en sector1 (finca 2025-07-25 07:10)
+    1.6 s  válvula abierta en sector2 (finca 2025-07-25 07:10)
+    1.6 s  válvula abierta en sector3 (finca 2025-07-25 07:10)
+    1.6 s  válvula abierta en sector4 (finca 2025-07-25 07:10)
+    4.2 s  los cinco sectores en «Óptimo» (finca 2025-07-25 09:20)
+   31.6 s  finca/alerta/regar/sector5
+   31.8 s  válvula abierta en sector5 (finca 2025-07-26 08:20)
+  lecturas de suelo de agosto colándose tras el cambio: 0
+
+== 3. Parar el gemelo y arrancarlo ==
+    0.0 s desde parar  finca/gemelo/estado → en_marcha False · origen None
+   10.1 s desde parar  finca/gemelo/estado → en_marcha True · origen registro
+   10.1 s desde parar  finca/gemelo/estado → en_marcha True · origen simulacion
+  con el gemelo parado (10 s): 245 lecturas de suelo, 0 avisos de Node-RED, 249 estados, 0 salidas del gemelo
+  primera salida del gemelo tras arrancar: 0.4 s (290 en 12 s)
+  últimas líneas del registro del gemelo con «origen»:
+    Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía
+    Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía
