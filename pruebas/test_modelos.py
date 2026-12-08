@@ -155,6 +155,36 @@ def test_pru11_mas_litros_retrasan_el_umbral_y_el_arandano_reconoce_que_no_sabe_
     assert g5.escenario("riego_ahora", litros=20)["limitacion"] == "no_conoce_el_riego"
 
 
+# ------------------------------------------------------------------------------------------------ PRU-29
+def test_pru29_justo_en_el_umbral_todavia_no_toca_regar():
+    """«Regar por debajo de» es estricto en todo el sistema: justo en el umbral, las horas hasta el riego no son 0."""
+    assert GemeloSector.horas_hasta([82.0, 81.0, 80.0, 79.5], 80) == 3
+    assert GemeloSector.horas_hasta([80.0, 80.0, 80.0], 80) is None
+    assert GemeloSector.horas_hasta([79.9, 85.0], 80) == 0
+    g = _gemelo(4, humedad=80.0)                                         # el calabacín, justo en su umbral (80 %)
+    en_el_umbral = g.lectura(g.ts + timedelta(minutes=10), 80.0)
+    assert en_el_umbral["umbral_riego"] == 80
+    assert en_el_umbral["horas_hasta_riego"] != 0
+    por_debajo = g.lectura(g.ts + timedelta(minutes=10), 79.0)
+    assert por_debajo["pico"] is False
+    assert por_debajo["horas_hasta_riego"] == 0
+    assert "Umbral de riego ya" in g.escenario("sin_riego", horas=72)["resumen"]
+
+
+# ------------------------------------------------------------------------------------------------ PRU-26
+def test_pru26_verificar_reconoce_una_fila_de_decision_que_se_contradice():
+    """Las dos filas incoherentes que salieron en la primera comprobación con Docker (3-dic-2026), y las que valen."""
+    from verificar import incoherencias
+    assert incoherencias({"sector": "sector5", "estado": "2", "accion": "4", "edad": "10", "caducado": "0"})   # Óptimo y «regar ya»
+    assert incoherencias({"sector": "sector1", "estado": "6", "accion": "3", "edad": "10", "caducado": "0"})   # «Sin datos» con dato de hace 10 min
+    assert incoherencias({"sector": "sector3", "estado": "5", "accion": "4", "edad": "10", "caducado": "0"})   # sonda caída y «regar ya»
+    assert incoherencias({"sector": "sector2", "estado": "1", "accion": "4", "edad": "50", "caducado": "1"})   # caducado y propone regar
+    assert incoherencias({"sector": "sector4", "estado": "1", "accion": "4", "edad": "10", "caducado": "0"}) == []
+    assert incoherencias({"sector": "sector2", "estado": "6", "accion": "3", "edad": "140", "caducado": "1"}) == []
+    assert incoherencias({"sector": "sector3", "estado": "5", "accion": "3", "edad": "10", "caducado": "0"}) == []
+    assert incoherencias({"sector": "sector1", "estado": "6", "accion": "3", "edad": "", "caducado": ""}) == []   # sin KPI todavía
+
+
 # ------------------------------------------------------------------------------------------------ PRU-13
 def test_pru13_el_registro_detecta_una_fila_alterada(tmp_path):
     ruta = tmp_path / "asistente.jsonl"

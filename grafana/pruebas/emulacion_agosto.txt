@@ -1,0 +1,122 @@
+Salida de grafana/pruebas/emular_tabla.py (PRU-30), 4-dic-2026.
+Primero, con la grabación de la v6 (gemelo con el umbral «menor o igual», ya corregido); después, con la de la v6.1.
+La grabación de la v6 no va en el kit: se regenera con el código de esa versión.
+
+================ grabación de la v6 ================
+PRU-30 · tabla «Qué hacer» emulada sobre grabacion_v6.jsonl: 5472 filas de 10 min
+
+Filas en las que la tabla se contradice (estado, acción y edad del dato), por sector:
+  sector    regla v6          regla v6.1
+  sector1    3672 ( 67.1 %)       0 (  0.0 %)
+  sector2    3606 ( 65.9 %)       0 (  0.0 %)
+  sector3       0 (  0.0 %)       0 (  0.0 %)
+  sector4     797 ( 14.6 %)     789 ( 14.4 %)
+  sector5       3 (  0.1 %)       0 (  0.0 %)
+
+Filas que dicen «Sin datos» de un sector cuya última lectura tiene 30 min o menos:
+  sector1    3681 ( 67.3 %)       0 (  0.0 %)
+  sector2    3613 ( 66.0 %)       0 (  0.0 %)
+  sector3    3611 ( 66.0 %)       0 (  0.0 %)
+  sector4       1 (  0.0 %)       0 (  0.0 %)
+  sector5       2 (  0.0 %)       0 (  0.0 %)
+
+Qué enseña la tabla (porcentaje de las filas), regla v6 → regla v6.1:
+  sector1 · Estrés      · regar ya                                     25.8 % →  81.9 %
+  sector1 · Estrés      · revisar la sonda: no decidir con este dato    2.9 % →   3.8 %
+  sector1 · Peligro     · regar ya                                      0.2 % →  11.3 %
+  sector1 · Sin datos   · revisar la sonda: no decidir con este dato   71.0 % →   3.0 %
+  sector2 · Estrés      · regar ya                                     26.7 % →  31.0 %
+  sector2 · Estrés      · revisar la sonda: no decidir con este dato    2.8 % →   2.8 %
+  sector2 · Peligro     · regar ya                                      1.2 % →  62.7 %
+  sector2 · Peligro     · revisar la sonda: no decidir con este dato    0.0 % →   2.4 %
+  sector2 · Sin datos   · revisar la sonda: no decidir con este dato   69.4 % →   1.0 %
+  sector3 · Peligro     · regar ya                                      0.7 % →   0.7 %
+  sector3 · Sin datos   · revisar la sonda: no decidir con este dato   69.4 % →   1.0 %
+  sector3 · Sonda caída · revisar la sonda: no decidir con este dato   29.9 % →  98.3 %
+  sector4 · Estrés      · nada que hacer                                0.3 % →   0.7 %
+  sector4 · Estrés      · regar en las próximas 6 h                     0.1 % →   0.0 %
+  sector4 · Estrés      · regar ya                                     41.7 % →  41.3 %
+  sector4 · Estrés      · revisar la sonda: no decidir con este dato    0.7 % →   0.7 %
+  sector4 · Exceso      · no regar: sobra agua                          1.6 % →   1.6 %
+  sector4 · Exceso      · regar ya                                      0.1 % →   0.0 %
+  sector4 · Saturación  · no regar: sobra agua                          0.1 % →   0.1 %
+  sector4 · Sin datos   · revisar la sonda: no decidir con este dato    0.1 % →   0.0 %
+  sector4 · Óptimo      · nada que hacer                               27.1 % →  27.2 %
+  sector4 · Óptimo      · regar en las próximas 6 h                    11.3 % →  11.3 %
+  sector4 · Óptimo      · regar ya                                     14.5 % →  14.4 %
+  sector4 · Óptimo      · revisar la sonda: no decidir con este dato    2.6 % →   2.6 %
+  sector5 · Estrés      · nada que hacer                               56.2 % →  56.2 %
+  sector5 · Estrés      · regar en las próximas 6 h                     3.3 % →   3.3 %
+  sector5 · Estrés      · regar ya                                      0.1 % →   0.1 %
+  sector5 · Estrés      · revisar la sonda: no decidir con este dato    2.1 % →   2.1 %
+  sector5 · Exceso      · no regar: sobra agua                          0.3 % →   0.3 %
+  sector5 · Saturación  · no regar: sobra agua                          9.5 % →  11.8 %
+  sector5 · Saturación  · regar en las próximas 6 h                     2.3 % →   0.0 %
+  sector5 · Saturación  · regar ya                                      0.1 % →   0.0 %
+  sector5 · Saturación  · revisar la sonda: no decidir con este dato    0.5 % →   0.5 %
+  sector5 · Sin datos   · revisar la sonda: no decidir con este dato    0.6 % →   0.5 %
+  sector5 · Óptimo      · nada que hacer                               21.3 % →  21.3 %
+  sector5 · Óptimo      · regar en las próximas 6 h                     1.2 % →   1.2 %
+  sector5 · Óptimo      · revisar la sonda: no decidir con este dato    2.7 % →   2.7 %
+
+PRU-30: la regla v6.1 se contradice en 789 filas
+(código de salida 1)
+
+================ grabación de la v6.1 ================
+PRU-30 · tabla «Qué hacer» emulada sobre grabacion.jsonl: 5472 filas de 10 min
+
+Filas en las que la tabla se contradice (estado, acción y edad del dato), por sector:
+  sector    regla v6          regla v6.1
+  sector1    3672 ( 67.1 %)       0 (  0.0 %)
+  sector2    3606 ( 65.9 %)       0 (  0.0 %)
+  sector3       0 (  0.0 %)       0 (  0.0 %)
+  sector4       8 (  0.1 %)       0 (  0.0 %)
+  sector5       1 (  0.0 %)       0 (  0.0 %)
+
+Filas que dicen «Sin datos» de un sector cuya última lectura tiene 30 min o menos:
+  sector1    3681 ( 67.3 %)       0 (  0.0 %)
+  sector2    3613 ( 66.0 %)       0 (  0.0 %)
+  sector3    3611 ( 66.0 %)       0 (  0.0 %)
+  sector4       1 (  0.0 %)       0 (  0.0 %)
+  sector5       2 (  0.0 %)       0 (  0.0 %)
+
+Qué enseña la tabla (porcentaje de las filas), regla v6 → regla v6.1:
+  sector1 · Estrés      · regar ya                                     25.8 % →  81.9 %
+  sector1 · Estrés      · revisar la sonda: no decidir con este dato    2.9 % →   3.8 %
+  sector1 · Peligro     · regar ya                                      0.2 % →  11.3 %
+  sector1 · Sin datos   · revisar la sonda: no decidir con este dato   71.0 % →   3.0 %
+  sector2 · Estrés      · regar ya                                     26.7 % →  31.0 %
+  sector2 · Estrés      · revisar la sonda: no decidir con este dato    2.8 % →   2.8 %
+  sector2 · Peligro     · regar ya                                      1.2 % →  62.7 %
+  sector2 · Peligro     · revisar la sonda: no decidir con este dato    0.0 % →   2.4 %
+  sector2 · Sin datos   · revisar la sonda: no decidir con este dato   69.4 % →   1.0 %
+  sector3 · Peligro     · regar ya                                      0.7 % →   0.7 %
+  sector3 · Sin datos   · revisar la sonda: no decidir con este dato   69.4 % →   1.0 %
+  sector3 · Sonda caída · revisar la sonda: no decidir con este dato   29.9 % →  98.3 %
+  sector4 · Estrés      · nada que hacer                                0.3 % →   0.7 %
+  sector4 · Estrés      · regar en las próximas 6 h                     0.2 % →   0.0 %
+  sector4 · Estrés      · regar ya                                     41.6 % →  41.3 %
+  sector4 · Estrés      · revisar la sonda: no decidir con este dato    0.7 % →   0.7 %
+  sector4 · Exceso      · no regar: sobra agua                          1.6 % →   1.6 %
+  sector4 · Exceso      · regar ya                                      0.1 % →   0.0 %
+  sector4 · Saturación  · no regar: sobra agua                          0.1 % →   0.1 %
+  sector4 · Sin datos   · revisar la sonda: no decidir con este dato    0.1 % →   0.0 %
+  sector4 · Óptimo      · nada que hacer                               27.1 % →  27.2 %
+  sector4 · Óptimo      · regar en las próximas 6 h                    25.7 % →  25.7 %
+  sector4 · Óptimo      · regar ya                                      0.1 % →   0.0 %
+  sector4 · Óptimo      · revisar la sonda: no decidir con este dato    2.6 % →   2.6 %
+  sector5 · Estrés      · nada que hacer                               56.2 % →  56.2 %
+  sector5 · Estrés      · regar en las próximas 6 h                     3.4 % →   3.3 %
+  sector5 · Estrés      · regar ya                                      0.1 % →   0.1 %
+  sector5 · Estrés      · revisar la sonda: no decidir con este dato    2.1 % →   2.1 %
+  sector5 · Exceso      · no regar: sobra agua                          0.3 % →   0.3 %
+  sector5 · Saturación  · no regar: sobra agua                          9.5 % →  11.8 %
+  sector5 · Saturación  · regar en las próximas 6 h                     2.3 % →   0.0 %
+  sector5 · Saturación  · revisar la sonda: no decidir con este dato    0.5 % →   0.5 %
+  sector5 · Sin datos   · revisar la sonda: no decidir con este dato    0.6 % →   0.5 %
+  sector5 · Óptimo      · nada que hacer                               21.3 % →  21.3 %
+  sector5 · Óptimo      · regar en las próximas 6 h                     1.2 % →   1.2 %
+  sector5 · Óptimo      · revisar la sonda: no decidir con este dato    2.7 % →   2.7 %
+
+PRU-30: la regla v6.1 no se contradice en ninguna fila
+(código de salida 0)

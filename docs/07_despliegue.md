@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A7 · Repositorio, fichero de orquestación y procedimientos | 1.1 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A7 · Repositorio, fichero de orquestación y procedimientos | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 7.1 Qué hay en el repositorio
 
@@ -28,8 +28,8 @@ columna, el ensayo del 3-dic-2026 (§8.4).*
 |---|---|---|---|
 | Mosquitto | `eclipse-mosquitto:2` | Solo la mayor | 2.0.18 |
 | Node-RED | `nodered/node-red:4.1` + `node-red-contrib-influxdb@0.7.0` | Sí | 4.1.18 y 0.7.0 |
-| InfluxDB | `influxdb:2.7` | Sí | Sin ejecutar |
-| Grafana | `grafana/grafana:latest` | **No** (§8.6) | Sin ejecutar |
+| InfluxDB | `influxdb:2.7` | Sí | Sin Docker no se pudo. Con Docker, el 3-dic en el PC del autor: la de esa imagen (la versión menor no se anotó) |
+| Grafana | `grafana/grafana:latest` | **No** (§8.6) | Igual: la que `latest` trajo ese día, sin anotar |
 | Servicio del gemelo | `python:3.12-slim`, NumPy, paho-mqtt ≥ 2.0, tzdata | La de Python | Python 3.13, paho-mqtt 2.2.0 |
 | Maqueta 3D | three 0.170.0, empaquetada en el HTML | Sí | 0.170.0 |
 | Modelos | `gemelo.json` del 22-nov-2026; bandas recalculadas el 3-dic-2026 | En el repositorio | Los mismos |
@@ -50,7 +50,7 @@ además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita
 | Para qué | Entrenar y evaluar modelos, cambiar el flujo o la maqueta, pasar las pruebas | Servir el gemelo: datos, modelos, avisos, paneles y asistente |
 | Modelos | `python entrenar_gemelo.py` reescribe `modelos/gemelo.json` y `resultados/` | El servicio lee `modelos/gemelo.json` al arrancar (solo lectura) |
 | Datos | El CSV y los resultados de evaluación | Volúmenes de InfluxDB, Node-RED y Grafana |
-| Comprobación | `sh scripts/probar.sh` (50 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
+| Comprobación | `sh scripts/probar.sh` (52 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
 
 **Paso de un modelo de desarrollo a producción.** Se reentrena en desarrollo. Antes de pasarlo hay que
 comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeorar la del modelo desplegado
@@ -130,9 +130,10 @@ Docker Desktop. Los cinco contenedores quedaron en marcha y el gemelo conectó a
 3. Los puertos estaban ocupados por el laboratorio de Helsinki. Solución: nombre de proyecto fijo y aviso en
    el README.
 
-> **Sin evidencia archivada.** De aquel despliegue no se guardó ninguna captura, y la versión de la entrega no
-> se ha levantado con Docker. `verificar.py` (§7.9) deja esa evidencia escrita: hay que ejecutarlo y guardar su
-> salida junto con una captura de `docker compose ps`.
+> **Evidencia.** Del despliegue del 23-nov no se guardó ninguna captura. El del 3-dic sí la tiene: la versión 6
+> se levantó con Docker en ese mismo PC y `verificar.py` pasó 53 de 53. Su salida está en
+> `docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt` (§7.9 y §8.4.1). Faltan una captura de
+> `docker compose ps` y repetir la comprobación con la versión 6.1.
 
 ## 7.8 Demostración de extremo a extremo con fallos provocados
 
@@ -148,7 +149,7 @@ medidos al ejecutarlo el 3-dic-2026 están en la tabla 8.4.*
 | 1 | ▶ Demo: agosto (Node-RED, pestaña 1) | La maqueta en directo y los paneles se mueven; los estados cambian en la vista para quien decide |
 | 2 | Preguntar al asistente «¿cuándo tengo que regar el calabacín?» | Respuesta con las horas hasta el umbral, la evidencia y la confianza |
 | 3 | ⚡ Sonda S4 desconectada | En ~3 s, `sin_datos` de S4; la vista para quien decide pasa S4 a «Revisar la sonda: no decidir con este dato»; S4 en gris en la maqueta. Si en ese momento hay un corte real de varios sectores, el aviso llega 30 min de finca después de que vuelva la red |
-| 4 | ⚡ Se cae la red | Un único `red_caida`; datos caducados; luz roja en la antena de la maqueta |
+| 4 | ⚡ Se cae la red, o esperar al corte real del segundo 18 (tabla 7.7) | Un único `red_caida`; datos caducados; luz roja en la antena de la maqueta |
 | 5 | ✔ Quitar los fallos | `datos_recuperados` y `red_recuperada` con la fila siguiente |
 | 6 | ⚡ Pulso sin registrar en S5 | Aviso del gemelo de subida en 1 h en S5: «agua que nadie ha apuntado» |
 | 7 | `docker compose stop gemelo` | El panel R4 y la maqueta pasan a «gemelo caído» por el testamento MQTT; Node-RED sigue validando y avisando; el asistente dice que el servicio no responde |
@@ -156,6 +157,28 @@ medidos al ejecutarlo el 3-dic-2026 están en la tabla 8.4.*
 
 Los pasos 3 a 6 tienen su parte automática en `pruebas/flujo.test.js`, que comprueba la misma lógica sin
 Docker. Si algo falla en directo, la maqueta reproduce agosto sin conexión como respaldo.
+
+**Para repetir el guion** con una demo en marcha, primero ⏹ Parar y después ▶ Demo: agosto. Si se pulsa ▶ dos
+veces seguidas, la segunda reproducción se pone a la cola de la primera y no empieza hasta que esa acaba (18
+minutos). La reproducción no vuelve a empezar sola al terminar.
+
+**Los datos traen sus propios cortes de red, y los dos primeros caen al principio de la demo.** Contando desde
+que se pulsa ▶:
+
+*Tabla 7.7. Cortes reales de los datos al principio de la demo. Fuente: grabación de referencia y ensayo en vivo
+del 4-dic-2026 (§8.4.2).*
+
+| Segundo de la demo | Qué pasa | Fecha real |
+|---|---|---|
+| 0:15 | Dejan de llegar lecturas de los 5 sectores | 25-jul-2025, 12:50 |
+| 0:18 | Salta solo el aviso `red_caida`; la maqueta pone los sectores en «Sin datos» y el dato como caducado | 14:50 |
+| 0:25 | Vuelven las lecturas: `red_recuperada` | 20:30 |
+| 0:43 a 0:51 | Segundo corte, igual: aviso a los 0:46 | 26-jul-2025, de 11:50 a 17:50 |
+| 0:52 a 3:10 | Sin cortes ni avisos de sondas: el mejor tramo para los botones ⚡ | 26 a 31-jul |
+
+Ese primer corte sirve como paso 4 sin pulsar nada: es un fallo real y el sistema responde igual. Si se pulsa
+«⚡ Se cae la red» mientras dura un corte real, no cambia nada (el aviso ya ha saltado), y «✔ Quitar los
+fallos» no trae lecturas hasta que el corte real termina.
 
 ## 7.9 Comprobar la cadena desplegada
 
@@ -167,23 +190,30 @@ docker compose exec gemelo python verificar.py                 # unos 30 s
 docker compose exec gemelo python verificar.py --con-fallo     # además provoca una caída de red y mira que se avise
 ```
 
-*Tabla 7.7. Qué comprueba `verificar.py` y qué se ha ejecutado de él. Fuente: ejecución del 3-dic-2026 sin
-Docker (§8.4).*
+*Tabla 7.8. Qué comprueba `verificar.py` y qué se ha ejecutado de él. Fuente: ejecución del 3-dic-2026 sin
+Docker (§8.4) y, el mismo día a las 22:11, con Docker y la versión 6 en el PC del autor (§8.4.1).*
 
 | Bloque | Qué comprueba | Estado |
 |---|---|---|
 | 1. Broker | Conexión por MQTT | ✔ Comprobado |
-| 2. Sensores | Llegan la meteorología, el riego de los 5 sectores y el suelo; el reloj de la finca avanza; cada lectura trae su hora | ✔ Comprobado |
+| 2. Sensores | Llegan la meteorología, el riego de los 5 sectores y el suelo; el reloj de la finca avanza; cada lectura trae su hora. Si la demo no estaba en marcha, la arranca; si pasa por un corte real de los datos, la para y la vuelve a empezar (desde la 6.1) | ✔ Comprobado |
 | 3. Sombra digital | Node-RED responde, tiene las 5 pestañas y las funciones del flujo actual, y publica el estado de cada sector | ✔ Comprobado |
 | 4. Gemelo | Servicio en marcha, valor esperado coherente, previsión y KPI | ✔ Comprobado |
 | 5. Órdenes | El gemelo contesta a un escenario | ✔ Comprobado |
 | 6. Asistente | Responde a una pregunta y se niega a regar | ✔ Comprobado |
-| 7. Avisos | Con `--con-fallo`: `red_caida` con QoS 1 y `red_recuperada` | ✔ Comprobado (2,5 s y 0,4 s) |
-| 8. InfluxDB | Acepta el token y hay puntos recientes de cada medida | **Sin ejecutar** |
-| 9. Grafana | Los dos paneles están cargados y sus 19 consultas se ejecutan sin error | **Sin ejecutar** |
+| 7. Avisos | Con `--con-fallo`: `red_caida` con QoS 1 y `red_recuperada`. Antes de provocar el fallo espera a que estén llegando lecturas, por si hay un corte real (desde la 6.1) | ✔ Comprobado (2,5 s y 0,4 s) |
+| 8. InfluxDB | Acepta el token y hay puntos recientes de cada medida | ✔ Comprobado con Docker (PC del autor) |
+| 9. Grafana | Los dos paneles están cargados y sus 19 consultas se ejecutan sin error | ✔ Comprobado con Docker (PC del autor) |
+| 4 y 9, desde la versión 6.1 | El servicio en marcha y el panel de decisión cargado en Grafana son los de esta versión del kit | **Sin ejecutar con Docker**. Sin Docker pasan las dos; la del panel, contra un servidor de pega (`docs/evidencias/verificar_v61_sin_docker_2026-12-04.txt`) |
+| 9. Grafana, desde la versión 6.1 | Ninguna fila de la tabla «Qué hacer» se contradice: estado, acción y edad del dato. Si algo no cuadra, lo mira otra vez 1,5 s después para separar una lectura a medio llegar de un fallo | **Sin ejecutar con Docker**. Su prueba unitaria pasa con las dos filas malas del 3-dic. Contra el servidor de pega, falla con una tabla mala y pasa con una buena |
 
 El resultado se guarda en `registro/verificacion_AAAA-MM-DD_HHMM.txt`. Ese fichero es la evidencia del
-despliegue (PRU-15 y PRU-26).
+despliegue (PRU-15 y PRU-26). El del 3-dic, con sus 53 comprobaciones, está copiado en
+`docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`. Con la versión 6.1 son 56: se añaden que la tabla no se contradiga y que el servicio en marcha y el panel
+cargado en Grafana sean los de esta versión (para no dar por buena una carpeta nueva con los contenedores viejos).
+
+**Una comprobación que pasa no basta si mira poco.** Las 53 del 3-dic pasaron con la tabla «Qué hacer»
+equivocada, porque solo se miraba que la consulta devolviera filas. Lo cuenta §8.4.1.
 
 ## 7.10 Control de versiones y registro de cambios
 
@@ -191,7 +221,7 @@ El proyecto se ha entregado como una carpeta versionada por fecha, **sin histori
 frente a la rúbrica (criterio A7) y se declara: el repositorio se crea con la versión de la entrega y no se
 reconstruye un historial que no existió.
 
-*Tabla 7.8. Versiones del kit. Fuente: los ficheros entregados en cada fecha.*
+*Tabla 7.9. Versiones del kit. Fuente: los ficheros entregados en cada fecha.*
 
 | Versión | Fecha | Qué cambió |
 |---|---|---|
@@ -200,3 +230,4 @@ reconstruye un historial que no existió.
 | 4 | 25-nov-2026 | Maqueta 3D con grabación y directo; vista para quien decide en Grafana |
 | 5 | 27-nov-2026 | CONOPS, 33 requisitos con trazabilidad, pruebas automáticas, fallos provocados, guiones de copia |
 | 6 | 3-dic-2026 | Ensayo de la cadena real y sus correcciones (vigilante, rearme del residuo, sonda congelada); lago de datos; mensajes repetidos; QoS 1 en las órdenes; reconexión de la maqueta; maqueta en glTF; `verificar.py`; comprobación del riego con la telemetría en bruto; capítulos 3 a 6, 8 y 9 |
+| 6.1 | 4-dic-2026 | Tras la primera comprobación con Docker: la tabla «Qué hacer» confirma con los datos los fallos de sonda; umbral de riego estricto en el gemelo; `verificar.py` comprueba que la tabla no se contradiga y reconoce los cortes reales de los datos; pruebas PRU-29 y PRU-30. No cambia el flujo de Node-RED |

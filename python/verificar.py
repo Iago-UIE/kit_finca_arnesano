@@ -26,6 +26,8 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+from version import VERSION
+
 SIN_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 MEDIDAS = ("crudo", "suelo", "riego", "meteo", "gemelo", "kpi")   # las que deben tener puntos recientes con la demo en marcha
 ESTADOS = {0: "Peligro", 1: "Estrés", 2: "Óptimo", 3: "Exceso", 4: "Saturación", 5: "Sonda caída", 6: "Sin datos"}
@@ -66,6 +68,16 @@ def http(url, datos=None, cabeceras=None, timeout=10, metodo=None):
         return e.code, e.read().decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, TimeoutError) as e:
         return 0, str(getattr(e, "reason", e))
+
+
+def http_con_espera(url, vale, segundos=40, **kw):
+    """Como http(), pero si el servicio aún está arrancando (recién reiniciado) lo vuelve a intentar un rato."""
+    fin = time.time() + segundos
+    while True:
+        codigo, texto = http(url, **kw)
+        if vale(codigo, texto) or time.time() >= fin:
+            return codigo, texto
+        time.sleep(3)
 
 
 class Escucha:
@@ -140,6 +152,48 @@ def consulta_flux(influx, token, org, flux):
     return filas, None
 
 
+def esperar_lecturas(E, segundos=25):
+    """Espera a que estén llegando lecturas de suelo de 3 sectores o más (en el último segundo: 5 filas de demo).
+
+    Devuelve los segundos que ha esperado, o None si no han llegado. Tras la primera lectura deja medio segundo
+    (dos o tres filas) para que el vigilante de Node-RED dé la red por recuperada."""
+    t0 = time.time()
+    while time.time() - t0 < segundos:
+        ahora = time.time()
+        recientes = {m[1].split("/")[1] for m in E.todos(lambda t, p: t.endswith("/suelo")) if ahora - m[0] <= 1.0 and not m[3]}
+        if len(recientes) >= 3:
+            esperado = time.time() - t0
+            if esperado > 1:
+                time.sleep(0.5)
+            return esperado
+        time.sleep(0.25)
+    return None
+
+
+def incoherencias(fila):
+    """Lo que no puede salir junto en una fila de la tabla «Qué hacer». Devuelve frases (lista vacía = fila coherente).
+
+    Sale de la primera comprobación con Docker (3-dic-2026): la tabla decía «Sin datos» de un sector cuyo último
+    dato tenía 10 min, y «Óptimo» junto a «regar ya». Ninguna de las 53 comprobaciones de entonces lo miraba.
+    """
+    def n(k):
+        try:
+            return float(fila.get(k))
+        except (TypeError, ValueError):
+            return None
+    estado, accion, edad, caducado = n("estado"), n("accion"), n("edad"), n("caducado")
+    mal = []
+    if estado in (2, 3, 4) and accion == 4:
+        mal.append(f"dice «{ESTADOS[estado]}» y a la vez «regar ya»")
+    if estado in (5, 6) and accion != 3:
+        mal.append(f"dice «{ESTADOS[estado]}» y no manda revisar la sonda")
+    if caducado == 1 and accion != 3:
+        mal.append("el dato está caducado y aun así propone una acción")
+    if estado == 6 and caducado == 0 and edad is not None and edad <= 30:
+        mal.append(f"dice «Sin datos» y su último dato tiene {edad:.0f} min")
+    return mal
+
+
 def con_rango(flux, sector="sector4"):
     """Lo que hace Grafana antes de mandar la consulta: pone el rango de tiempo (v) y las variables."""
     flux = flux.replace("${sector}", sector)
@@ -210,6 +264,17 @@ def main():
         I.punto(bool(m2), "el reloj de la finca avanza", f"{m[2].get('ts')} → {m2[2].get('ts')}" if m2 else "siempre la misma hora")
         time.sleep(4)                                   # 4 s de reproducción: unas 20 filas (más de 3 h de datos)
         suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"))}
+        if len(suelo) < 3:
+            # La demo ya estaba en marcha y pasa por un corte real de los datos: en la grabación hay siete tramos de
+            # 4 s o más con menos de 3 sectores (el más largo dura 14 s de demo; el primero empieza a los 16 s).
+            # Se vuelve a empezar desde el principio, donde hay 15 s seguidos de datos, y se mira otra vez.
+            http(f"{nodered}/inject/inject004", b"", metodo="POST")        # ⏹ Parar: vacía la cola de la reproducción en curso
+            time.sleep(1)
+            codigo, _ = http(f"{nodered}/inject/inject002", b"", metodo="POST")
+            I.aviso(f"la demo pasaba por un corte real de los datos ({m2[2].get('ts') if m2 else m[2].get('ts')}): la he parado y vuelto a empezar desde el principio (HTTP {codigo})")
+            i0 = E.marca()
+            time.sleep(6)
+            suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"), i0)}
         riego = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/riego"))}
         I.punto(len(riego) == 5, "llega el riego de los 5 sectores", ", ".join(sorted(riego)))
         I.punto(len(suelo) >= 3, "llegan lecturas de suelo", f"{len(suelo)} sectores en 4 s: {', '.join(sorted(suelo)) or 'ninguno'}"
@@ -237,6 +302,9 @@ def main():
     est = E.esperar(lambda t, p: t == "finca/gemelo/estado" and isinstance(p, dict), 0, 3)
     I.punto(bool(est) and est[2].get("en_marcha") is not False, "el servicio dice que está en marcha (mensaje retenido)",
             "sin mensaje de estado" if not est else ("en_marcha: false → está caído" if est[2].get("en_marcha") is False else ""))
+    en_marcha = (est[2].get("version") if est else None) or "anterior a la 6.1"
+    I.punto(en_marcha == VERSION, f"el servicio en marcha es el de esta versión del kit ({VERSION})",
+            "" if en_marcha == VERSION else f"el que está en marcha es de la versión {en_marcha}: reinícialo con  docker compose restart gemelo")
     sal = {t.split("/")[2]: p for _t, t, p, r, q in E.todos(lambda t, p: t.startswith("finca/gemelo/sector") and isinstance(p, dict))}
     if not I.punto(len(sal) >= 2, "publica el valor esperado y el residuo de cada lectura", f"{len(sal)} sectores: {', '.join(sorted(sal))}"):
         I.aviso("si el servicio acaba de arrancar, necesita unos segundos de datos")
@@ -272,6 +340,13 @@ def main():
     al = E.todos(lambda t, p: t.startswith("finca/alerta/"))
     I.aviso(f"{len(al)} avisos desde que empezó la comprobación" + (": " + ", ".join(sorted({t.split('/')[2] for _t, t, p, r, q in al})) if al else " (es normal si la demo va por un rato tranquilo)"))
     if a.con_fallo:
+        # Si la demo pasa justo ahora por un corte real, el aviso de red caída ya ha saltado solo y el fallo provocado
+        # no añadiría ninguno: se espera a que vuelvan las lecturas (el corte más largo dura 14 s de demo).
+        espera = esperar_lecturas(E)
+        if espera is None:
+            I.aviso("no llegan lecturas de suelo desde hace 25 s: el fallo se provoca igual, pero el aviso puede haber saltado antes")
+        elif espera > 1:
+            I.aviso(f"la demo pasaba por un corte real de los datos: he esperado {espera:.0f} s a que volvieran las lecturas antes de provocar el fallo")
         i = E.marca(); t0 = time.time()
         http(f"{nodered}/inject/falloRed", b"", metodo="POST")
         r = E.esperar(lambda t, p: t == "finca/alerta/red_caida/todos", i, 20)
@@ -286,8 +361,9 @@ def main():
 
     # ------------------------------------------------------------------ 8 · InfluxDB
     I.bloque("8. InfluxDB")
-    codigo, texto = http(f"{influx}/health")
-    hay_influx = I.punto(codigo == 200 and '"pass"' in texto.replace(" ", ""), f"responde en {influx}", f"HTTP {codigo}" if codigo else texto)
+    sano = lambda c, x: c == 200 and '"pass"' in x.replace(" ", "")      # noqa: E731
+    codigo, texto = http_con_espera(f"{influx}/health", sano)
+    hay_influx = I.punto(sano(codigo, texto), f"responde en {influx}", f"HTTP {codigo}" if codigo else texto)
     if hay_influx:
         filas, err = consulta_flux(influx, a.token, a.org, 'from(bucket: "finca") |> range(start: -5m) |> count() '
                                    '|> group(columns: ["_measurement"]) |> sum() |> keep(columns: ["_measurement", "_value"])')
@@ -309,7 +385,7 @@ def main():
     # ------------------------------------------------------------------ 9 · Grafana y sus consultas
     I.bloque("9. Grafana y las consultas de sus paneles")
     cab = {"Authorization": "Basic " + base64.b64encode(a.grafana_usuario.encode()).decode()}
-    codigo, texto = http(f"{grafana}/api/health")
+    codigo, texto = http_con_espera(f"{grafana}/api/health", lambda c, x: c == 200)
     hay_grafana = I.punto(codigo == 200, f"responde en {grafana}", f"HTTP {codigo}" if codigo else texto)
     tableros = {}
     for uid, nombre in (("finca-gemelo", "panel técnico"), ("finca-decision", "vista para quien decide")):
@@ -323,6 +399,12 @@ def main():
             ruta = Path(__file__).resolve().parents[1] / "grafana" / "dashboards" / ("gemelo_finca.json" if uid == "finca-gemelo" else "vista_decision.json")
             if ruta.exists():
                 tableros[uid] = json.loads(ruta.read_text(encoding="utf-8"))
+    decision = next((o.get("query", "") for pn in tableros.get("finca-decision", {}).get("panels", [])
+                     if pn.get("title", "").startswith("Qué hacer") for o in pn.get("targets", []) if o.get("refId") == "A"), "")
+    if decision:                                        # ¿el panel cargado es el corregido? (confirma «Sin datos» con los datos)
+        I.punto("t_sin" in decision and "salto" in decision, f"el panel de decisión cargado es el de esta versión del kit ({VERSION})",
+                "" if "t_sin" in decision else "Grafana tiene cargado el panel antiguo: comprueba que Docker arranca desde la carpeta nueva; "
+                                                "Grafana lo recarga en 30 s, o  docker compose restart grafana")
     if hay_influx and tableros:
         for uid, tablero in tableros.items():
             for panel in tablero.get("panels", []):
@@ -343,6 +425,17 @@ def main():
                             accion = ACCIONES.get(n("accion"), "?")
                             I.decir(f"       {f.get('sector')}: {estado} · {accion} · humedad {f.get('humedad') or '—'} % · "
                                     f"edad del dato {f.get('edad') or '—'} min" + (" · CADUCADO" if n("caducado") == 1 else ""))
+                        mal = {f.get("sector"): incoherencias(f) for f in filas}
+                        mal = {s: m for s, m in mal.items() if m}
+                        if mal:                        # ¿una lectura a medio llegar o algo que se queda? Se mira otra vez
+                            time.sleep(1.5)
+                            otra, _ = consulta_flux(influx, a.token, a.org, con_rango(obj["query"]))
+                            sigue = {f.get("sector"): incoherencias(f) for f in otra}
+                            for s in sorted(s for s in mal if not sigue.get(s)):
+                                I.aviso(f"{s}: {'; '.join(mal[s])}, pero se corrige solo en la lectura siguiente")
+                            mal = {s: m for s, m in mal.items() if sigue.get(s)}
+                        I.punto(not mal, "la tabla «Qué hacer» no se contradice (estado, acción y edad del dato)",
+                                "; ".join(f"{s} {'; '.join(m)}" for s, m in sorted(mal.items())) if mal else f"{len(filas)} sectores")
     elif not tableros:
         I.aviso("sin Grafana ni los JSON de los paneles a mano: no se han comprobado sus consultas")
     return terminar(I, a)

@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A3 · Documento de diseño | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A3 · Documento de diseño | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 Este capítulo explica cómo está hecho el gemelo y, sobre todo, **por qué está hecho así**: cada decisión de
 diseño lleva la alternativa que se descartó y el motivo (§3.6). Lo que aquí se describe es lo que hay en el
@@ -146,6 +146,7 @@ de `python/resultados/` y del capítulo 8.*
 | D-15 | **Versiones fijadas** y Node-RED con su flujo dentro de la imagen | `latest` e importar el flujo a mano | El 23-nov el despliegue falló por las dos cosas (§7.7) |
 | D-16 | Cada aviso salta **una vez por episodio**, tras 3 lecturas, y se rearma con histéresis | Avisar en cada lectura fuera de umbral | Carga de alarmas [9]: en agosto, solo la regla de regar saltaría 12 098 veces en vez de 43 |
 | D-17 | Una lectura inválida **se guarda marcada**; no se borra ni se rellena | Borrarla o repetir el último valor | Un hueco borrado no se distingue de una sonda parada. Un valor repetido es un dato que nadie midió (S04) |
+| D-18 | En la vista para quien decide, **el aviso dice cuándo empezó un fallo y los datos dicen si sigue**: «Sin datos» dura hasta la primera lectura posterior al aviso | Fiarse del último aviso de cada sector (así estaba hasta el 3-dic) | La vuelta de una sonda puede ir dentro de un aviso de red y no traer aviso propio. Con la regla antigua, S1 salía «Sin datos» en el 71 % de agosto con lecturas recientes (§8.4.1) |
 
 ## 3.7 Qué vive en el borde y qué podría vivir en la nube
 
@@ -188,8 +189,8 @@ ningún conducto que escriba en el campo.** El detalle y lo que falta están en 
    copia.
 2. La grabación de la maqueta se genera con las funciones del flujo y con el núcleo del servicio. El 3-dic se
    reprodujo agosto entero por la cadena real y los mensajes fueron idénticos, uno a uno, a los de esa grabación
-   (§8.4).
+   (§8.4). El 4-dic, con el broker sin espera de TCP, lo fueron salvo la hora de 10 avisos (§8.4.2).
 3. `python/verificar.py` recorre la cadena desplegada: broker, sensores, sombra digital, gemelo, órdenes,
-   asistente, avisos, InfluxDB y las 19 consultas de Grafana.
+   asistente, avisos, InfluxDB y las 19 consultas de Grafana, y mira que la tabla de decisión no se contradiga.
 4. La trazabilidad (capítulo 2) enlaza cada componente de la tabla 3.3 con sus requisitos y sus pruebas, y
    `trazabilidad.py --comprobar` falla si queda un hueco.

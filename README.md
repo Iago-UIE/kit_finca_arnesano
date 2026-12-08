@@ -133,8 +133,29 @@ kit-finca/
    ```
 
    Repasa el broker, los sensores, la sombra digital, el gemelo, las órdenes, el asistente, los avisos (provoca
-   una caída de red y mira que se avise), InfluxDB y las 19 consultas de Grafana. Dice qué funciona y qué no, y
-   deja el resultado en `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del despliegue.
+   una caída de red y mira que se avise), InfluxDB, las 19 consultas de Grafana y que la tabla «Qué hacer» no se
+   contradiga: 56 comprobaciones. Dice qué funciona y qué no, y deja el resultado en
+   `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del despliegue. **No es la simulación**:
+   termina sola (ver *Si no ves nada moverse*).
+
+### Si no ves nada moverse
+
+- **`verificar.py` no es la simulación.** Es una comprobación: tarda medio minuto, escribe su lista de ✔ y
+  termina. Que «se pare» es lo normal. Si todo son ✔, el sistema funciona.
+- **La simulación es la reproducción de agosto y dura 18 minutos.** Empieza al pulsar **▶ Demo: agosto** (paso 4;
+  `verificar.py` también la arranca si no llegaban datos) y, cuando llega al 1 de septiembre, se acaba. No vuelve
+  a empezar sola.
+- **Se ve en el navegador, no en la consola**, y mientras dura: la vista para quien decide de Grafana enseña la
+  última hora y el panel técnico, los últimos 30 minutos. Si miras más tarde, saldrán vacíos («No data»): pulsa
+  otra vez **▶ Demo: agosto** (si la anterior sigue en marcha, antes **⏹ Parar**).
+- Orden para verla: 1) <http://localhost:1880>, pestaña 1, cuadradito de **▶ Demo: agosto**; 2)
+  <http://localhost:3000> → *Dashboards* → *Finca Arnesano* → **Finca de Arnesano · vista para quien decide**;
+  3) `visor/gemelo_3d.html` con doble clic → **En directo**.
+- **A los 15 s de empezar, la humedad deja de moverse y salta «Red caída».** No se ha roto nada: es un corte real
+  de los datos (el 25-jul-2025 la finca estuvo sin lecturas de 12:50 a 20:20). A los 25 s vuelve solo. Hay otro
+  a los 46 s. Los tiempos están en *Lo que sale en la demo de agosto*.
+- **Sin Docker** también hay simulación: `visor/gemelo_3d.html` trae grabado agosto entero (botón ▶ o barra
+  espaciadora).
 
 ### Si Node-RED sale vacío
 
@@ -165,6 +186,14 @@ docker compose restart mosquitto gemelo
 
 Las tres primeras órdenes hacen que Node-RED cargue el flujo nuevo (borran solo el volumen de Node-RED). La
 cuarta hace que Mosquitto lea su configuración nueva y que el servicio cargue los modelos y el código nuevos.
+
+**Si vienes de la versión 6** (3-dic), el flujo de Node-RED no ha cambiado y basta con esto, en la carpeta nueva:
+
+```
+docker compose up -d --build
+docker compose restart gemelo grafana
+docker compose exec gemelo python verificar.py --con-fallo
+```
 Para saber si el flujo cargado es el actual: `docker compose exec gemelo python verificar.py` lo dice en el
 bloque 3.
 
@@ -176,7 +205,9 @@ bloque 3.
 | ▶ Temporada completa | 9-feb → 27-sep-2025 | 33 259 | 100 ms/fila | ~55 min | la original del dataset |
 
 - Para cambiar la velocidad o las fechas: doble clic en el botón y edita `ms_por_fila`, `desde` y `hasta`.
-- **⏹ Parar** vacía la cola del nodo *Ritmo* y la reproducción se detiene.
+- **⏹ Parar** vacía la cola del nodo *Ritmo* y la reproducción se detiene. Para volver a empezar una demo que
+  está en marcha, pulsa primero **⏹ Parar** y después **▶ Demo: agosto**: si pulsas ▶ dos veces seguidas, la
+  segunda reproducción se pone a la cola de la primera y no empieza hasta que esa acaba.
 - Con `"hora_original": false` cada punto se guarda con la hora actual: en Grafana usa *Last 30 minutes* y
   refresco de 5 s. Con `true` se guarda la fecha real de 2025: en Grafana elige el rango 9-feb-2025 → 28-sep-2025.
   En ese modo la regla de alerta de Grafana (que mira los últimos 5 minutos) no salta: es para analizar la temporada.
@@ -272,7 +303,25 @@ entrenamiento y sale ±5,0 pp en el calabacín). Por qué hacen falta las dos es
 | `gemelo_sube_1h` / `gemelo_baja_1h` | 182 | 58 en el calabacín y 124 en el arándano: los riegos que no están en el registro |
 
 En total, 269 avisos. El 3-dic-2026 se reprodujo agosto entero por el broker, Node-RED y el servicio del gemelo
-y salieron los mismos 269, idénticos a los de la grabación (`docs/08_verificacion.md`, tabla 8.5).
+y salieron los mismos 269, idénticos a los de la grabación (`docs/08_verificacion.md`, tabla 8.5). Repetido el
+4-dic con `set_tcp_nodelay true` en el broker, salen los mismos 269, pero 10 avisos de vuelta del vigilante
+llevan la hora de la lectura anterior (§8.4.2): en vivo, la hora de esos avisos puede variar en 10 minutos.
+
+**Los dos primeros cortes de red caen al principio de la demo.** Contando desde que pulsas ▶:
+
+| Segundo | Qué pasa | Fecha real |
+|---|---|---|
+| 0:15 | Dejan de llegar lecturas de los 5 sectores | 25-jul-2025, 12:50 |
+| 0:18 | Salta solo `red_caida`; la maqueta pone los sectores en «Sin datos» y el dato como caducado (`capturas/vivo/corte_real_25jul.png`) | 14:50 |
+| 0:25 | Vuelven las lecturas: `red_recuperada` | 20:30 |
+| 0:43 a 0:51 | Segundo corte, igual: aviso a los 0:46 | 26-jul-2025, de 11:50 a 17:50 |
+| 0:52 a 3:10 | Sin cortes ni avisos de sondas: el mejor tramo para los botones ⚡ | 26 a 31-jul |
+
+El primer corte vale como demostración sin pulsar nada: es un fallo real y el sistema responde igual que con el
+botón. Si pulsas «⚡ Se cae la red» mientras dura un corte real no cambia nada (el aviso ya ha saltado), y
+«✔ Quitar los fallos» no trae lecturas hasta que el corte real termina. `verificar.py` lo tiene en cuenta: si
+empieza dentro de un corte, para la demo y la vuelve a empezar, y antes de provocar su fallo espera a que estén
+llegando lecturas.
 
 Qué se puede contar con esto en la presentación:
 
@@ -321,11 +370,23 @@ edad del dato junto al valor.
 | Litros de riego en el registro | minutos de válvula × caudal nominal, por sector (no hay caudalímetro). Al registro le faltan los riegos de menos de 15 min: casi todos los del arándano |
 
 «Qué hacer» se decide en la consulta, por este orden: sonda caída, sin datos o dato caducado → *revisar la sonda*
-(no se decide con ese sector); peligro o humedad ya bajo el umbral de riego → *regar ya*; el gemelo prevé llegar al
-umbral en 6 h o menos → *regar en las próximas 6 h*; exceso o saturación → *no regar*; si no, *nada que hacer*.
-Las consultas Flux se han comprobado con el analizador oficial de Flux (sintaxis y tipos), y todos los campos
-que usan existen en lo que Node-RED escribe. **No se han ejecutado contra InfluxDB con esta versión**:
-`verificar.py` las ejecuta todas y dice cuál falla. Para cambiar la vista,
+(no se decide con ese sector); peligro o humedad ya bajo el umbral de riego → *regar ya*; el gemelo prevé quedar
+bajo el umbral en 6 h o menos → *regar en las próximas 6 h*; exceso o saturación → *no regar*; si no, *nada que
+hacer*. Tres detalles que se corrigieron el 4-dic, después de la primera comprobación con Docker:
+
+- **El aviso dice cuándo empezó un fallo y los datos dicen si sigue.** «Sin datos» dura hasta que llega una
+  lectura posterior al aviso; «Sonda caída», mientras la sonda siga en 0 %. Antes mandaba el último aviso de
+  cada sector, y cuando la vuelta de una sonda venía dentro de un aviso de red («vuelven a llegar datos de 5
+  sectores») el «Sin datos» ya no se quitaba: S1 lo arrastraba el 71 % de la demo.
+- **Justo en el umbral todavía no toca regar** (el dataset dice «regar por debajo de»). El gemelo daba 0 horas
+  con la humedad igual al umbral y el calabacín salía «Óptimo» y «regar ya» a la vez.
+- **Un salto sin confirmar no decide.** Si la última lectura salta, el gemelo espera a la siguiente; mientras,
+  la tabla deja la previsión en blanco (—).
+
+Las consultas Flux pasan el analizador oficial de Flux (sintaxis y tipos). Las de la versión 6 se ejecutaron
+contra InfluxDB el 3-dic en el PC del autor. **La tabla corregida no se ha ejecutado aún contra InfluxDB**: su
+regla está emulada sobre agosto entero (`grafana/pruebas/emular_tabla.py`) y `verificar.py` comprueba, al
+ejecutarla, que ninguna fila se contradiga. Para cambiar la vista,
 edita `grafana/generar_vista_decision.py` y ejecútalo (`python grafana/generar_vista_decision.py`): Grafana la
 recarga sola en 30 s. Los dos paneles se enlazan entre sí (arriba a la derecha).
 
@@ -493,6 +554,10 @@ humedad con la **edad del dato** al lado (R1-R3: «al día», «hace 40 min · c
 horas hasta regar, gráfica de 48 h (medida, esperada, umbral de riego, riego y avisos; con cursor y tabla), los tres
 KPI con su umbral y los últimos avisos. Barra espaciadora: reproducir/pausar; ← →: diez minutos (con Mayús, una hora).
 La dirección guarda el momento y el sector (`#paso=2779&sector=4`): sirve para preparar la presentación.
+
+Con el dato caducado o el sector «Sin datos», el panel sigue enseñando «Regar en» y «Dentro de 24 h»: es la
+previsión del gemelo calculada desde el último dato bueno, no una recomendación. La que recomienda es la vista
+para quien decide de Grafana, y en ese caso dice «revisar la sonda: no decidir con este dato».
 
 **Volver a generarlo** (por ejemplo, si cambias el flujo o reentrenas el gemelo):
 
@@ -807,7 +872,7 @@ objetos, acciones) cumplen el invariante, y con el proveedor caído el asistente
 | `finca/meteo` | `ts` (hora local), `temp` °C, `hr` %, `lluvia` mm/h, `viento` km/h a 10 m, `radiacion` W/m², `presion` hPa | sin huecos (ERA5) | 10 min | 0 / no | reproductor → sombra, gemelo (ET0) |
 | `finca/sectorN/suelo` | `humedad` % (escala 0-100 de la sonda, entera), `ec` µS/cm, `ph` | humedad 0-100 (fuera: cuarentena; 0 % 6 h: sonda caída), ec 0-5000, pH 3-9 | 10 min | 0 / no | sonda → sombra, gemelo |
 | `finca/sectorN/riego` | `minutos` de válvula abierta en los 10 min, `litros`, `valvula` 0/1 | minutos 0-10, litros ≥ 0 | 10 min | 0 / no | actuador → reglas, gemelo |
-| `finca/gemelo/sectorN` | `medida`, `fao`, `sindy` %, `residuo`, `residuo_1h` pp, `b` 1/mm, `et0` mm/h, `prevision_24h` %, `horas_hasta_riego` h (null: > 72 h) | — | con cada humedad válida | 0 / no | gemelo → pestaña 4, InfluxDB |
+| `finca/gemelo/sectorN` | `medida`, `fao`, `sindy` %, `residuo`, `residuo_1h` pp, `b` 1/mm, `et0` mm/h, `prevision_24h` %, `horas_hasta_riego` h (0: ya por debajo del umbral; null: > 72 h) | — | con cada humedad válida | 0 / no | gemelo → pestaña 4, InfluxDB |
 | `finca/gemelo/kpi/sectorN` | los 3 KPI, `ultima_lectura`, `edad_dato_min`, `caducado` | definiciones de arriba | 1 por hora de datos | 0 / no | gemelo → pestaña 4, Grafana, asistente |
 | `finca/alerta/<tipo>/sectorN` | `tipo`, `nivel`, `mensaje`, `humedad`, `ts` | tipos de la tabla de alertas | al saltar | **1** / no | Node-RED → persona, asistente |
 | `finca/cmd/asistente` → `finca/asistente/respuesta` | pregunta (≤ 500 caracteres) → filtros, origen, respuesta, evidencia, confianza | esquema v1.0 | a petición | 1 / no | página o botones → gemelo → página, InfluxDB, registro |
@@ -842,13 +907,17 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **InfluxDB, Grafana y el despliegue con Docker no se han ejecutado con esta versión.** Lo comprobado el
-  3-dic es la cadena broker → Node-RED → gemelo, lo que Node-RED escribe y la validez de las consultas. La orden
-  `docker compose exec gemelo python verificar.py --con-fallo` cierra ese hueco y deja la evidencia escrita.
+- **La tabla «Qué hacer» corregida (versión 6.1) no se ha ejecutado contra InfluxDB.** La versión 6 se levantó
+  con Docker el 3-dic en el PC del autor y `verificar.py` pasó 53 de 53
+  (`docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`), pero su salida enseñó que esa tabla se
+  contradecía. La corrección pasa el analizador de Flux y la emulación de agosto, y el propio `verificar.py`
+  se probó sin Docker en cinco casos (`docs/evidencias/verificar_v61_sin_docker_2026-12-04.txt`). Repetir
+  `docker compose exec gemelo python verificar.py --con-fallo` lo cierra (56 comprobaciones).
+- Falta una captura de cada panel de Grafana con datos.
 - Los guiones de copia y restauración, el asistente con un modelo de lenguaje real y abrir el `.glb` en Blender.
 
 La lista completa de límites, con lo que significa cada uno y su siguiente paso, está en
-[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.7 y 8.8).
+[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.8 y 8.9). Lo que pasó el 3-dic, en §8.4.1.
 
 ### Lo que queda
 

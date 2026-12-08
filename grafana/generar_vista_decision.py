@@ -46,11 +46,18 @@ ultimo = (tables=<-, campo) => tables
     |> sort(columns: ["_time"])
     |> last()
     |> map(fn: (r) => ({sector: r.sector, _field: campo, _value: float(v: r._value)}))
+// Lo mismo, pero se queda con la hora del último punto (en nanosegundos) en vez de con su valor
+cuando = (tables=<-, campo) => tables
+    |> group(columns: ["sector"])
+    |> sort(columns: ["_time"])
+    |> last()
+    |> map(fn: (r) => ({sector: r.sector, _field: campo, _value: float(v: int(v: r._time))}))
 leer = (m, f) => from(bucket: "finca")
     |> range(start: desde, stop: hasta)
     |> filter(fn: (r) => r._measurement == m and r._field == f)
 
 humedad = leer(m: "suelo", f: "humedad") |> ultimo(campo: "humedad")
+t_hum = leer(m: "suelo", f: "humedad") |> cuando(campo: "t_hum")
 clase = leer(m: "suelo", f: "clase") |> ultimo(campo: "clase")
 estres = leer(m: "kpi", f: "horas_estres_24h") |> ultimo(campo: "estres")
 disp = leer(m: "kpi", f: "disponibilidad_24h") |> ultimo(campo: "disp")
@@ -58,15 +65,22 @@ hab = leer(m: "kpi", f: "habilidad_7d") |> ultimo(campo: "hab")
 caducado = leer(m: "kpi", f: "caducado") |> ultimo(campo: "caducado")
 edad = leer(m: "kpi", f: "edad_dato_min") |> ultimo(campo: "edad")
 
-// Fallo de la sonda: el último aviso de sonda o de datos, desde el principio (el de S3 sale una sola vez)
-fallo = from(bucket: "finca")
+// Fallos del aparato. El aviso dice cuándo empezó el fallo; que siga en pie lo deciden los datos (más abajo):
+// la vuelta de una sonda no siempre trae su propio aviso (puede venir dentro de «vuelven a llegar datos de 5
+// sectores») y un aviso de una sesión anterior no debe mandar sobre lo que llega ahora.
+// Se buscan desde el principio porque el de la sonda del S3 sale una sola vez.
+alertas = from(bucket: "finca")
     |> range(start: 0, stop: hasta)
     |> filter(fn: (r) => r._measurement == "alerta" and r._field == "mensaje")
-    |> filter(fn: (r) => r.tipo == "sonda_caida" or r.tipo == "sonda_recuperada" or r.tipo == "sin_datos" or r.tipo == "datos_recuperados")
+sonda = alertas
+    |> filter(fn: (r) => r.tipo == "sonda_caida" or r.tipo == "sonda_recuperada")
     |> group(columns: ["sector"])
     |> sort(columns: ["_time"])
     |> last()
-    |> map(fn: (r) => ({sector: r.sector, _field: "fallo", _value: if r.tipo == "sonda_caida" then 1.0 else if r.tipo == "sin_datos" then 2.0 else 0.0}))
+    |> map(fn: (r) => ({sector: r.sector, _field: "sonda", _value: if r.tipo == "sonda_caida" then 1.0 else 0.0}))
+t_sin = alertas
+    |> filter(fn: (r) => r.tipo == "sin_datos")
+    |> cuando(campo: "t_sin")
 
 // Gemelo: si no hay horas_hasta_riego en su último punto es que faltan más de 72 h (no se guarda el nulo)
 gem = from(bucket: "finca")
@@ -79,30 +93,42 @@ gem = from(bucket: "finca")
     |> last(column: "medida")
 regar = gem |> map(fn: (r) => ({sector: r.sector, _field: "regar", _value: if exists r.horas_hasta_riego then float(v: r.horas_hasta_riego) else 999.0}))
 en24 = gem |> filter(fn: (r) => exists r.prevision_24h) |> map(fn: (r) => ({sector: r.sector, _field: "en24", _value: float(v: r.prevision_24h)}))
+// pico = 1: la última lectura es un salto que el gemelo aún no ha dado por bueno (espera a la siguiente)
+pico = leer(m: "gemelo", f: "pico") |> ultimo(campo: "pico")
 
 relleno = array.from(rows: [
     {sector: "zz", _field: "humedad", _value: 0.0}, {sector: "zz", _field: "clase", _value: 0.0},
     {sector: "zz", _field: "estres", _value: 0.0}, {sector: "zz", _field: "disp", _value: 0.0},
     {sector: "zz", _field: "hab", _value: 0.0}, {sector: "zz", _field: "caducado", _value: 0.0},
-    {sector: "zz", _field: "edad", _value: 0.0}, {sector: "zz", _field: "fallo", _value: 0.0},
+    {sector: "zz", _field: "edad", _value: 0.0}, {sector: "zz", _field: "sonda", _value: 0.0},
+    {sector: "zz", _field: "t_sin", _value: 0.0}, {sector: "zz", _field: "t_hum", _value: 0.0},
+    {sector: "zz", _field: "pico", _value: 0.0},
     {sector: "zz", _field: "regar", _value: 0.0}, {sector: "zz", _field: "en24", _value: 0.0},
 ]) |> group(columns: ["sector"])
 
-tabla = union(tables: [relleno, humedad, clase, estres, disp, hab, caducado, edad, fallo, regar, en24])
+tabla = union(tables: [relleno, humedad, t_hum, clase, estres, disp, hab, caducado, edad, sonda, t_sin, pico, regar, en24])
     |> group()
     |> pivot(rowKey: ["sector"], columnKey: ["_field"], valueColumn: "_value")
     |> filter(fn: (r) => r.sector != "zz" and r.sector != "todos")
     |> map(fn: (r) => {
-        f = if exists r.fallo then r.fallo else 0.0
         cad = if exists r.caducado then r.caducado else 0.0
-        estado = if f == 1.0 then 5.0 else if f == 2.0 then 6.0 else if exists r.clase then r.clase else 6.0
-        horas = if exists r.regar then r.regar else 999.0
-        accion = if f > 0.0 or cad == 1.0 or estado == 6.0 then 3.0
+        hum = if exists r.humedad then r.humedad else -1.0
+        llego = if exists r.t_hum then r.t_hum else 0.0
+        aviso = if exists r.t_sin then r.t_sin else 0.0
+        // «Sin datos»: hubo aviso y no ha llegado ninguna lectura después
+        callada = aviso > 0.0 and aviso >= llego
+        // «Sonda caída»: hubo aviso y la sonda sigue marcando 0 %
+        caida = (if exists r.sonda then r.sonda else 0.0) == 1.0 and hum == 0.0
+        estado = if callada then 6.0 else if caida then 5.0 else if exists r.clase then r.clase else 6.0
+        // Salto sin confirmar: la previsión del gemelo es todavía la de antes del salto y no cuenta
+        salto = (if exists r.pico then r.pico else 0.0) == 1.0
+        horas = if salto then 999.0 else if exists r.regar then r.regar else 999.0
+        accion = if callada or caida or cad == 1.0 or estado == 6.0 then 3.0
             else if estado == 0.0 or horas == 0.0 then 4.0
             else if horas <= 6.0 then 1.0
             else if estado == 3.0 or estado == 4.0 then 2.0
             else 0.0
-        return {r with estado: estado, accion: accion}
+        return {r with estado: estado, accion: accion, regar: if salto then -1.0 else r.regar, en24: if salto then -1.0 else r.en24}
     })
 '''
 
@@ -230,10 +256,12 @@ def paneles():
     tabla = {
         "type": "table", "title": "Qué hacer en cada sector", "datasource": DS,
         "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
-        "description": "«Regar en»: horas hasta el umbral de riego si no se riega (previsión del gemelo). «Qué hacer»: "
-                       "revisar la sonda si está caída, sin datos o caducada; regar ya si está en peligro o bajo el umbral; "
-                       "regar en las próximas 6 h; no regar si sobra agua. R1: 30 min de edad máxima · R2: hora de la finca "
-                       "del último dato · R3: «CADUCADO» en rojo.",
+        "description": "«Regar en»: horas hasta quedar por debajo del umbral de riego si no se riega (previsión del gemelo). "
+                       "«Qué hacer»: revisar la sonda si está caída, sin datos o caducada; regar ya si está en peligro o bajo "
+                       "el umbral; regar en las próximas 6 h; no regar si sobra agua. «Sin datos» dura hasta que llega una "
+                       "lectura posterior al aviso, y «Sonda caída», mientras la sonda siga en 0 %. Si la última lectura es un "
+                       "salto que el gemelo aún no ha confirmado, la previsión se deja en blanco (—) hasta la siguiente. "
+                       "R1: 30 min de edad máxima · R2: hora de la finca del último dato · R3: «CADUCADO» en rojo.",
         "targets": [objetivo("A", Q_TABLA), objetivo("B", Q_ULTIMA)],
         "transformations": [
             {"id": "joinByField", "options": {"byField": "sector", "mode": "outer"}},
@@ -253,9 +281,11 @@ def paneles():
                 columna("humedad", "Humedad (%)", {"id": "decimals", "value": 0}),
                 columna("regar", "Regar en", {"id": "decimals", "value": 0}, {"id": "unit", "value": "h"},
                         {"id": "mappings", "value": [{"type": "value", "options": {
-                            "999": {"text": "más de 72 h", "index": 0}, "0": {"text": "ya", "index": 1}}}]},
+                            "999": {"text": "más de 72 h", "index": 0}, "0": {"text": "ya", "index": 1},
+                            "-1": {"text": "—", "color": "text", "index": 2}}}]},
                         TEXTO_COLOR, umbrales(("#2B6CB0", None), ("text", 6.01))),
-                columna("en24", "Dentro de 24 h (%)", {"id": "decimals", "value": 0}),
+                columna("en24", "Dentro de 24 h (%)", {"id": "decimals", "value": 0},
+                        {"id": "mappings", "value": [{"type": "value", "options": {"-1": {"text": "—", "index": 0}}}]}),
                 columna("estres", "Horas de estrés (24 h)", {"id": "decimals", "value": 0}, TEXTO_COLOR,
                         umbrales(("text", None), ("#B86A2E", 6))),
                 columna("disp", "Datos que llegan (24 h, %)", {"id": "decimals", "value": 0}, TEXTO_COLOR,

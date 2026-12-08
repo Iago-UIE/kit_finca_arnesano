@@ -110,8 +110,10 @@ class GemeloSector:
 
     @staticmethod
     def horas_hasta(tray, umbral):
+        """Primera hora en la que la trayectoria queda POR DEBAJO del umbral (estricto, como la regla del dataset
+        «regar por debajo de» y como la clase y la regla de riego de Node-RED). Justo en el umbral todavía no."""
         for i, v in enumerate(tray):
-            if v <= umbral:
+            if v < umbral:
                 return i
         return None
 
@@ -153,7 +155,7 @@ class GemeloSector:
         self.ts = ts
 
         tray = self.mirar_adelante(self.theta)
-        h_riego = 0 if self.theta <= self.inicio else self.horas_hasta(tray, self.inicio)
+        h_riego = self.horas_hasta(tray, self.inicio)      # 0 = ya está por debajo del umbral de riego
         return {
             "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
             "sector": f"sector{self.sector}",

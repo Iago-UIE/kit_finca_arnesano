@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A6 · Fichas de modelo y resultados de calibración y validación | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A6 · Fichas de modelo y resultados de calibración y validación | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 Código en `python/`. Resultados en `python/resultados/` (tablas, figuras y series). Modelos desplegados en
 `python/modelos/gemelo.json`.
@@ -79,7 +79,7 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Tipo | Caja gris: la ecuación la pone la física y los datos ajustan cuatro parámetros |
 | Ecuación | `dθ/dt = a·q·(1 − θ/100) − b·ET0·θ − k·max(θ − CC, 0) + c·P`, en pp/h |
 | Entradas | θ anterior (%), ET0 (mm/h), riego q (L/h, del registro), lluvia P (mm/h) |
-| Salidas | θ esperada, residuo, previsión a 24 h, horas hasta el umbral de riego (hasta 72 h) |
+| Salidas | θ esperada, residuo, previsión a 24 h, horas hasta quedar por debajo del umbral de riego (hasta 72 h; comparación estricta, como la regla del dataset) |
 | Parámetros | `a` respuesta al riego (pp/L), `b` respuesta a la ET0 (1/mm), `k` drenaje por encima de la capacidad de campo (1/h), `c` respuesta a la lluvia (pp/mm) |
 | Calibración | Mínimos cuadrados sobre el error de **simulación a 24 h** (no el de un paso), con los parámetros acotados a valores positivos |
 | Valores desplegados | S4: a = 0,489; b = 0,0066; k = 0,381; c ≈ 0. S5: a ≈ 0; b = 0,0708; c = 3,98. S1 y S2: todo ≈ 0 (no hay dinámica) |

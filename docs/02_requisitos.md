@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Fuente |
 |---|---|---|---|---|
-| A2 · Lista de requisitos y fichas REQ | 1.1 | 3-dic-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
+| A2 · Lista de requisitos y fichas REQ | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
 
 ## 2.1 Cómo se han obtenido
 
@@ -38,7 +38,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 23, Deseable 14 |
 | Método de verificación | Prueba 20, Análisis 6, Demostración 7, Inspección 4 |
-| Estado a 2026-12-03 | Cumple 28, Parcial 8, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-04 | Cumple 29, Parcial 7, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 13, Datos 5, Interfaz 4, Modelo 4, Seguridad 4, Despliegue 2, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -77,7 +77,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-26** | Vista para quien decide | Interfaz de usuario | Imprescindible | Demostración | CAP-09, CAP-06 | Parcial |
 | **REQ-27** | Maqueta 3D con datos | Interfaz de usuario | Deseable | Prueba | CAP-09 | Cumple |
 | **REQ-28** | Maqueta en formato estándar vinculada a los tags | Datos | Deseable | Prueba | CAP-09 | Cumple |
-| **REQ-29** | Despliegue con una orden | Despliegue | Imprescindible | Demostración | CAP-10 | Parcial |
+| **REQ-29** | Despliegue con una orden | Despliegue | Imprescindible | Demostración | CAP-10 | Cumple |
 | **REQ-30** | Operación documentada | Despliegue | Imprescindible | Demostración | CAP-10 | Parcial |
 | **REQ-31** | Pruebas automáticas con una orden | Mantenimiento | Deseable | Inspección | CAP-10 | Cumple |
 | **REQ-32** | Versiones fijadas y reproducibles | Mantenimiento | Imprescindible | Prueba | CAP-10 | Parcial |
@@ -117,7 +117,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-03** | CAP-01 | COMP-03 | PRU-02, PRU-01 | Cumple |
 | **REQ-04** | CAP-01, CAP-02 | COMP-03, COMP-05 | PRU-25, PRU-26 | Parcial |
 | **REQ-05** | CAP-02 | COMP-03 | PRU-03 | Cumple |
-| **REQ-06** | CAP-03 | COMP-06 | PRU-01, PRU-25 | Cumple |
+| **REQ-06** | CAP-03 | COMP-06 | PRU-01, PRU-25, PRU-29 | Cumple |
 | **REQ-07** | CAP-03 | COMP-07 | PRU-07 | Cumple |
 | **REQ-08** | CAP-03 | COMP-07 | PRU-06 | Cumple |
 | **REQ-09** | CAP-03 | COMP-07 | PRU-08 | Cumple |
@@ -137,10 +137,10 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-23** | CAP-08 | COMP-10 | PRU-12 | Cumple |
 | **REQ-24** | CAP-08 | COMP-10 | PRU-12 | Cumple |
 | **REQ-25** | CAP-08 | COMP-10 | PRU-13 | Cumple |
-| **REQ-26** | CAP-09, CAP-06 | COMP-11 | PRU-17, PRU-18, PRU-26 | Parcial |
+| **REQ-26** | CAP-09, CAP-06 | COMP-11 | PRU-17, PRU-18, PRU-26, PRU-30 | Parcial |
 | **REQ-27** | CAP-09 | COMP-12, COMP-02 | PRU-16 | Cumple |
 | **REQ-28** | CAP-09 | COMP-12 | PRU-21 | Cumple |
-| **REQ-29** | CAP-10 | COMP-13 | PRU-14, PRU-15, PRU-26 | Parcial |
+| **REQ-29** | CAP-10 | COMP-13 | PRU-14, PRU-15, PRU-26 | Cumple |
 | **REQ-30** | CAP-10 | COMP-13 | PRU-19 | Parcial |
 | **REQ-31** | CAP-10 | COMP-13 | PRU-20, PRU-02, PRU-06 | Cumple |
 | **REQ-32** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Parcial |
@@ -202,6 +202,8 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34 |
 | **PRU-27** | Riego en la telemetría en bruto frente al registro procesado | REQ-18 |
 | **PRU-28** | Caída del broker con la demo en marcha | REQ-37 |
+| **PRU-29** | Umbral de riego estricto en el gemelo: justo en el umbral todavía no toca regar | REQ-06 |
+| **PRU-30** | Regla de la tabla «Qué hacer» emulada sobre agosto entero | REQ-26 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -221,7 +223,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-01 Reproductor del CSV (simulador del activo); COMP-02 Broker MQTT |
 | Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación |
-| Estado y evidencia | **Cumple**. grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados. En vivo (3-dic): los mismos mensajes, idénticos uno a uno. |
+| Estado y evidencia | **Cumple**. grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados. En vivo (3-dic y 4-dic): los mismos mensajes de sensores, idénticos uno a uno. |
 
 #### REQ-02 · Reproducción configurable
 
@@ -260,7 +262,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora; CAP-02 Clasificar el estado agronómico de cada sector y guardar el histórico |
 | Componentes | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
 | Pruebas | PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. El 3-dic Node-RED escribió 88 009 puntos con el token, la organización y el bucket correctos y sin conflictos de tipo, contra un programa que habla la API de escritura de InfluxDB 2. Falta archivar la comprobación con InfluxDB real (verificar.py). |
+| Estado y evidencia | **Parcial**. En InfluxDB real (PC del autor, 3-dic, PRU-26): suelo, riego, meteo e invernadero reciben puntos y las consultas por sector devuelven los cinco. Falta ver calidad en InfluxDB real: en los 40 s de la comprobación no hubo ninguna lectura apartada (en agosto entero son 15, vistas contra la API de escritura, PRU-25). |
 
 #### REQ-05 · Clase agronómica
 
@@ -285,8 +287,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-03 Prever la humedad y las horas hasta el umbral de riego |
 | Componentes | COMP-06 Servicio del gemelo en línea |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación |
-| Estado y evidencia | **Cumple**. 19 977 salidas para 19 977 lecturas válidas. En vivo: 43 ms de mediana, 48 ms en el p95 y 128 ms como máximo. |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación; PRU-29 Umbral de riego estricto en el gemelo: justo en el umbral todavía no toca regar |
+| Estado y evidencia | **Cumple**. 19 977 salidas para 19 977 lecturas válidas. En vivo: 43 ms de mediana, 48 ms en el p95 y 128 ms como máximo. Las horas hasta el umbral son 0 solo por debajo del umbral, como en la regla de riego (corregido el 4-dic, PRU-29). |
 
 #### REQ-07 · Previsión mejor que la persistencia
 
@@ -468,7 +470,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-09 KPI y frescura del dato; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D |
 | Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo |
-| Estado y evidencia | **Parcial**. Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). Falta verlo en los paneles de Grafana. |
+| Estado y evidencia | **Parcial**. Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). En Grafana, las consultas de los paneles de frescura devolvieron datos el 3-dic en el PC del autor (PRU-26). Falta la captura del panel con un dato caducado. |
 
 #### REQ-21 · Estado del servicio y testamento
 
@@ -481,7 +483,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-06 Servicio del gemelo en línea; COMP-02 Broker MQTT; COMP-11 Paneles de Grafana |
 | Pruebas | PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
-| Estado y evidencia | **Parcial**. Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16) y Node-RED lo escribe en la medida servicio. Falta verlo en el panel de Grafana. |
+| Estado y evidencia | **Parcial**. Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16). En InfluxDB real el último estado guardado es «en marcha» y el panel de Grafana lo lee (PC del autor, PRU-26). Falta ver «caído» en ese panel. |
 
 #### REQ-22 · Escenarios «¿y si…?»
 
@@ -541,12 +543,12 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 |---|---|
 | Enunciado | Un panel mostrará una fila por sector con su estado, qué hacer, las horas hasta regar, los KPI con su umbral y la edad del dato. El color aparecerá solo cuando algo pida atención. |
 | Tipo · prioridad | Interfaz de usuario · Imprescindible |
-| Criterio de aceptación | Las consultas pasan el analizador de Flux y el panel se carga solo al arrancar. |
+| Criterio de aceptación | Las consultas pasan el analizador de Flux, el panel se carga solo al arrancar y ninguna fila de la tabla se contradice (estado, acción y edad del dato). La última condición se añadió el 4-dic, después del fallo. |
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-11 Paneles de Grafana |
-| Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. 19 consultas validadas con el analizador oficial, y todos sus campos existen en lo que Node-RED escribe. Falta verlo con datos en Grafana: verificar.py ejecuta las 19 contra InfluxDB. |
+| Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto; PRU-30 Regla de la tabla «Qué hacer» emulada sobre agosto entero |
+| Estado y evidencia | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba. |
 
 #### REQ-27 · Maqueta 3D con datos
 
@@ -585,7 +587,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov, sin captura archivada. La versión de la entrega no se ha levantado con Docker: verificar.py deja la evidencia. |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (5 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. |
 
 #### REQ-30 · Operación documentada
 
@@ -611,7 +613,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-20 Trazabilidad completa en los dos sentidos; PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-06 ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56 |
-| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 50 comprobaciones en 4 bloques; con --todo, además 19 consultas, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml. |
+| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 52 comprobaciones en 4 bloques; con --todo, además 19 consultas, la tabla de decisión emulada sobre agosto, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml. |
 
 #### REQ-32 · Versiones fijadas y reproducibles
 
@@ -650,7 +652,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
 | Pruebas | PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. Falta verlo en InfluxDB real. |
+| Estado y evidencia | **Parcial**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). Falta ver allí una lectura apartada, en crudo y en calidad a la vez. |
 
 #### REQ-35 · Mensajes repetidos
 

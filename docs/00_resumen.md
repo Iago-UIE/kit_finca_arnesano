@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -37,10 +37,14 @@ ese flujo hay cinco piezas en marcha:
 
 - **La cadena funciona de extremo a extremo.** El 3-dic se reprodujo agosto entero por el broker, Node-RED y el
   servicio del gemelo: 113 018 mensajes en 18 minutos, idénticos uno a uno a la grabación de referencia, con
-  269 avisos y ninguno repetido (§8.4).
+  269 avisos y ninguno repetido (§8.4). Repetido el 4-dic con el broker sin espera de TCP, 10 de esos avisos
+  salen una lectura antes que en la grabación (§8.4.2).
 - **Responde a los fallos.** Con una sonda desconectada o la red caída, avisa en 2,6 s de demo (130 min de
   finca). Si muere el servicio del gemelo, se ve en menos de 0,1 s. Si cae el broker, todo se reconecta solo en
-  5 s y el hueco se avisa (tabla 8.4).
+  5 s y el hueco se avisa (tabla 8.4). También responde a un fallo que nadie provoca: a los 18 s de la demo
+  salta el aviso de un corte real, el del 25-jul-2025, y a los 25 s vuelven los datos (§8.4.2).
+- **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor, `verificar.py` pasó sus 53
+  comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1).
 - **Un modelo está validado con datos que no vio.** En el arándano, la previsión a 24 h falla por 0,68 pp
   frente a 1,62 de «mañana igual que hoy» (habilidad 0,58), y a 72 h por 0,74 frente a 4,76 (§6.5).
 - **El gemelo encontró un fallo del dato y una fuente independiente lo confirmó.** Su residuo decía que en el
@@ -50,8 +54,11 @@ ese flujo hay cinco piezas en marcha:
 
 ## Lo que no funciona o no se ha comprobado
 
-- **InfluxDB y Grafana no se han ejecutado con esta versión**, ni el despliegue con Docker. Está comprobado lo
-  que Node-RED escribe y que las consultas son válidas, pero ningún panel se ha visto con datos (tabla 8.7).
+- **La vista para quien decide estaba mal, y su corrección no se ha visto aún en Grafana.** Esa primera
+  comprobación con Docker enseñó que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en
+  el 71 % de la demo para S1) y «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y
+  comprobados con el analizador de Flux y con una emulación de agosto entero, pero no ejecutados contra InfluxDB
+  (tablas 8.7 y 8.8).
 - **El gemelo no prevé el arándano cuando se riega.** En agosto su habilidad es −6,4, peor que no prever: el
   modelo no conoce el riego. El indicador lo marca y el asistente lo dice.
 - **En el calabacín la previsión no mejora a la persistencia** (habilidad 0,06). No se decide con ella.
@@ -59,7 +66,7 @@ ese flujo hay cinco piezas en marcha:
 - **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-33, no cumplido).
 - **El CONOPS no se ha contrastado** con nadie ajeno al proyecto.
 
-Cada límite tiene su siguiente paso en la tabla 8.8. El primero de todos: reconstruir el riego desde la
+Cada límite tiene su siguiente paso en la tabla 8.9. El primero de todos: reconstruir el riego desde la
 telemetría en bruto y volver a calibrar.
 
 ## Nivel de madurez
@@ -70,18 +77,18 @@ flujo de datos es una **sombra digital** con una persona en el lazo de retorno (
 
 ## Cómo está organizado el documento
 
-*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 3-dic-2026.*
+*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 4-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Sin contrastar con alguien ajeno (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 37 requisitos: 28 cumplen, 8 en parte y 1 no |
-| 3. Arquitectura y diseño | A3 | Hecho: 17 decisiones con su alternativa descartada |
+| 2. Requisitos y trazabilidad | A2 | 37 requisitos: 29 cumplen, 7 en parte y 1 no |
+| 3. Arquitectura y diseño | A3 | Hecho: 18 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 5 fichas, validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Sin historial de git; despliegue de esta versión sin ejecutar |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, límites y plan |
+| 7. Código y despliegue | A7 | Hecho. Sin historial de git. Desplegado con Docker el 3-dic en el PC del autor |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobación con Docker, límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
 
@@ -89,8 +96,8 @@ flujo de datos es una **sombra digital** con una persona en el lazo de retorno (
 
 | Condición mínima | Dónde | Estado |
 |---|---|---|
-| Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic, sin la base de datos real |
+| Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
-| Despliegue reproducible en otra máquina | §7.7 y §7.9 | En parte: hecho el 23-nov con una versión anterior y sin evidencia archivada |
+| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho el 3-dic con la versión 6 en el PC Windows del autor: `verificar.py`, 53 de 53 (`docs/evidencias/`). Sin repetir con la 6.1 |
 | Decisiones documentadas y trazadas | §3.6 y capítulo 2 | ✔ |

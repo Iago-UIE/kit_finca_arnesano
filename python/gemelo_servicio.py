@@ -37,6 +37,7 @@ from fao56 import ET0EnVivo
 from gemelo import GemeloSector
 from historial import Historial, a_fecha
 from kpis import CalculadorKPI
+from version import VERSION
 
 AQUI = Path(__file__).resolve().parent
 UMBRALES_S3 = {"pmp": 30, "madp": 60, "cc": 80, "sat": 90, "inicio": 60, "fin": 80}   # S3 no tiene gemelo
@@ -76,6 +77,7 @@ class Nucleo:
     def estado(self):
         return {
             "en_marcha": True,
+            "version": VERSION,
             "creado": self.info.get("creado"),
             "ecuacion_fao": self.info.get("ecuacion_fao"),
             "asistente": {"llm": self.asistente.llm.modelo if self.asistente.llm else None,

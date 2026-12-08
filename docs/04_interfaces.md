@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A4 · Especificación de interfaces y catálogo de tags | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A4 · Especificación de interfaces y catálogo de tags | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 4.1 Sistemas externos y su conector
 
@@ -75,7 +75,7 @@ Todos los mensajes llevan además `ts`, la hora de la medida.
 | … · `residuo`, `residuo_1h` | Medida menos esperada, a 10 min y a 1 h | pp | Igual | Servicio del gemelo |
 | … · `umbral_residuo`, `umbral_residuo_1h` | Banda de cada residuo | pp | Igual | `gemelo.json` |
 | … · `prevision_24h` | Humedad prevista dentro de 24 h si no se riega | % | Igual | Servicio del gemelo |
-| … · `horas_hasta_riego` | Horas hasta el umbral de riego si no se riega. Nulo: más de 72 h | h | Igual | Servicio del gemelo |
+| … · `horas_hasta_riego` | Horas hasta quedar **por debajo** del umbral de riego si no se riega. 0: ya está por debajo; justo en el umbral, todavía no. Nulo: más de 72 h | h | Igual | Servicio del gemelo |
 | … · `b`, `et0` | Coeficiente recalibrado y ET0 del momento | 1/mm, mm/h | Igual | Servicio del gemelo |
 | … · `pico`, `valida` | Marcas de calidad: salto suelto de más de 15 pp; lectura válida | sí o no | Igual | Servicio del gemelo |
 | `finca/gemelo/kpi/sectorN` · `horas_estres_24h`, `disponibilidad_24h`, `habilidad_7d` | Los tres KPI (definición en §6.7) | h, %, — | Una vez por hora de datos | Servicio del gemelo |
