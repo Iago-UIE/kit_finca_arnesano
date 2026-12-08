@@ -115,11 +115,11 @@ sh scripts/probar.sh            # o: powershell -ExecutionPolicy Bypass -File sc
 sh scripts/probar.sh --todo     # además la maqueta 3D, las consultas de Grafana y la grabación (npm install)
 ```
 
-*Tabla 7.5. Bloques de pruebas automáticas (6-dic-2026, versión 7.1: todas pasan).*
+*Tabla 7.5. Bloques de pruebas automáticas (8-dic-2026, versión 7.2: todas pasan; 99 comprobaciones).*
 
 | Bloque | Qué comprueba | Comprobaciones |
 |---|---|---|
-| `python -m pytest pruebas` | ET0 frente al FAO-56, regla de residuo, KPI, escenarios, registro encadenado, mensajes repetidos, lo que sale al modelo de lenguaje, la tabla de decisión y el umbral estricto; y la finca simulada: formato, controlador, enclavamientos y el gemelo de cada finca | 39 |
+| `python -m pytest pruebas` | ET0 frente al FAO-56, regla de residuo, KPI, escenarios, registro encadenado, mensajes repetidos, lo que sale al modelo de lenguaje, la tabla de decisión y el umbral estricto; la finca simulada: formato, controlador, enclavamientos y el gemelo de cada finca; los avisos por correo (desde la 7.2) y la espera al modelo de lenguaje | 55 |
 | `node --test pruebas/flujo.test.js` | Las funciones reales del flujo de Node-RED: lago, validación, clasificación, reglas, vigilante, alarma de residuo, fallos provocados, el origen de los datos (botón de la simulación, aviso retenido, fichero) y el cambio de demo sin «⏹ Parar» | 33 |
 | `sh pruebas/arranque_nodered.sh` | Carga del flujo en un volumen nuevo, actualización del de una versión anterior sin tocar (6, 6.1 o 7) y respeto de un flujo propio | 10 |
 | `trazabilidad.py --comprobar` | Ningún requisito sin capacidad, componente o prueba, y al revés | 1 |
@@ -145,8 +145,19 @@ Docker Desktop. Los cinco contenedores quedaron en marcha y el gemelo conectó a
 > `docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt` (§7.9 y §8.4.1). Faltan una captura de
 > `docker compose ps` y repetir la comprobación con la versión 7.
 
-**8-dic, versión 7.2.** Se levantó con Docker en el portátil del autor, el que se usará en la exposición. La demo
-de agosto mandó un correo real a su Gmail (§8.4.5, figura 8.3). Falta pasar `verificar.py` en ese portátil.
+**8-dic, versión 7.2, en el portátil de la exposición.** Se levantó con Docker y la demo de agosto mandó un correo
+real a su Gmail (§8.4.5, figura 8.3). Después, `verificar.py --con-fallo` encontró dos cosas que en el ordenador de
+desarrollo no podían salir (§8.4.6):
+
+1. El volumen de Node-RED guardaba el flujo de un kit de noviembre, anterior a la 6 y cargado a mano. Node-RED no
+   pisa un flujo que no reconoce (podría ser de quien lo ha cambiado), así que seguía con ese: 59 de 64, sin lago
+   de datos, sin el origen de los datos y sin el botón de la simulación. Solución, la del README para quien viene
+   de una versión anterior a la 6: borrar solo el volumen de Node-RED y volver a levantar.
+2. El correo salía «sin configurar»: Docker se lanzó desde la carpeta del zip nuevo y el `.env` se había quedado
+   en la anterior. Solución: copiarlo. Ahora lo dice la tabla de problemas de `INSTALAR.md`.
+
+Con eso, 63 de 64 (una fila de la tabla «Qué hacer» que se contradijo y no se repitió) y, en la pasada siguiente,
+64 de 64.
 
 ## 7.8 Demostración de extremo a extremo con fallos provocados
 
@@ -243,11 +254,11 @@ Docker (§8.4) y, el mismo día a las 22:11, con Docker y la versión 6 en el PC
 | 8. InfluxDB | Acepta el token y hay puntos recientes de cada medida | ✔ Comprobado con Docker (PC del autor) |
 | 9. Grafana | Los dos paneles están cargados y sus consultas se ejecutan sin error (19 el 3-dic; 21 desde la versión 7) | ✔ Comprobado con Docker (PC del autor): las 19 el 3-dic y las 21 el 6-dic |
 | 4 y 9, desde la versión 6.1 | El servicio en marcha y el panel de decisión cargado en Grafana son los de esta versión del kit | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7) |
-| 9. Grafana, desde la versión 6.1 | Ninguna fila de la tabla «Qué hacer» se contradice: estado, acción y edad del dato. Si algo no cuadra, lo mira otra vez 1,5 s después para separar una lectura a medio llegar de un fallo | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, con la finca simulada): 5 sectores coherentes. Con agosto, sin ejecutar con Docker |
+| 9. Grafana, desde la versión 6.1 | Ninguna fila de la tabla «Qué hacer» se contradice: estado, acción y edad del dato. Si algo no cuadra, lo mira otra vez 1,5 s después para separar una lectura a medio llegar de un fallo | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, con la finca simulada): 5 sectores coherentes. Con agosto, el 8-dic en el portátil (7.2): una vez una fila del S5 que no se repitió, y coherente en la pasada siguiente (§8.4.6). Desde ese día, si se contradice, dice de qué hora es cada dato |
 
-| 2, 3, 4, 8 y 9, desde la versión 7 | De dónde salen los datos: el reproductor lo dice en `finca/origen`, el gemelo usa los modelos de esa finca, InfluxDB lo tiene apuntado y los dos paneles llevan la franja. Con `--simulacion`: arranca la finca simulada y mira que la regla recomiende regar y que una válvula se abra | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, `--simulacion`: 61 de 61; `docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`) |
+| 2, 3, 4, 8 y 9, desde la versión 7 | De dónde salen los datos: el reproductor lo dice en `finca/origen`, el gemelo usa los modelos de esa finca, InfluxDB lo tiene apuntado y los dos paneles llevan la franja. Con `--simulacion`: arranca la finca simulada y mira que la regla recomiende regar y que una válvula se abra | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, `--simulacion`: 61 de 61; `docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`) y el 8-dic con agosto (portátil, 7.2) |
 | 2 y 3, desde la versión 7.1 | Con `--simulacion`, la simulación se pulsa con agosto en marcha y no sale ninguna fila de agosto con su rótulo; el bloque 3 reconoce el flujo de la 7 como antiguo | **Sin ejecutar con Docker**. Sin Docker pasan (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`) |
-| 10. Avisos por correo, desde la versión 7.2 | El servicio de avisos está en marcha y es el de esta versión; entra en el servidor de correo con la cuenta del `.env` y sale sin mandar nada; responde su página | ✔ Comprobado sin Docker el 7-dic en cuatro casos: sin cuenta, cuenta buena, contraseña mala y servicio parado (`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`). Con Docker y Gmail: pendiente |
+| 10. Avisos por correo, desde la versión 7.2 | El servicio de avisos está en marcha y es el de esta versión; entra en el servidor de correo con la cuenta del `.env` y sale sin mandar nada; responde su página | ✔ Comprobado sin Docker el 7-dic en cuatro casos: sin cuenta, cuenta buena, contraseña mala y servicio parado (`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`). Con Docker y Gmail, el 8-dic en el portátil: el servidor acepta la cuenta (`docs/evidencias/verificacion_portatil_2026-12-08_0735.txt`) |
 
 El resultado se guarda en `registro/verificacion_AAAA-MM-DD_HHMM.txt`. Ese fichero es la evidencia del
 despliegue (PRU-15 y PRU-26). El del 3-dic, con sus 53 comprobaciones, está copiado en
@@ -286,4 +297,4 @@ declara así.
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
 | 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |
 | 7.1 | 6-dic-2026 | Tras usar la 7 con Docker en el PC del autor (`verificar.py --simulacion`: 61 de 61): cada ▶ para la demo en marcha y las filas de la anterior se descartan, porque un ▶ pulsado con otra demo en marcha rotulaba con el nombre de una finca los datos de la otra (§8.4.4); la maqueta en directo empieza de cero al cambiar de finca; el flujo de la 7 se actualiza solo. Prueba PRU-35 |
-| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia. El 8-dic, el asistente pasa a esperar al modelo de lenguaje 8 s, y no 15, para contestar antes de que la página deje de esperar (10 s) |
+| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia. El 8-dic: el asistente espera al modelo de lenguaje 8 s, y no 15, para contestar antes de que la página deje de esperar (10 s); y `verificar.py` dice de qué hora es cada dato cuando la tabla «Qué hacer» se contradice |

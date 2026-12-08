@@ -217,6 +217,7 @@ barra espaciadora). Va grabado: no necesita nada más que el navegador.
 | Grafana dice «No data» | Los paneles enseñan la última media hora o la última hora | Pulsar ▶ y mirarlos mientras corre |
 | La maqueta no se conecta en directo | El broker no está en marcha o el puerto 9001 está ocupado | `docker compose ps`: `finca-mosquitto` tiene que estar en marcha |
 | El correo de prueba no sale | La cuenta no vale o la red bloquea el correo saliente | La página dice el motivo. Hace falta una contraseña de aplicación; en redes que bloquean el correo, los datos del móvil |
-| `verificar.py` dice que el flujo es antiguo | Se instaló encima de una versión anterior con el flujo cambiado a mano | Empezar Node-RED de cero, como en la segunda fila |
+| `verificar.py` dice que el flujo es antiguo | Ese ordenador ya tenía un kit anterior a la 6, o un flujo cambiado a mano, y Node-RED no lo pisa (pasó en el portátil del autor el 8-dic) | Empezar Node-RED de cero, como en la segunda fila, con `docker compose up -d --build` |
+| El correo sale «sin configurar» aunque pusiste la cuenta | Docker lee el `.env` de la carpeta desde la que se lanza, y está en otra (por ejemplo, la de una versión anterior) | Copiar el `.env` a la carpeta desde la que se lanza y `docker compose up -d` |
 
 Más casos, y cómo actualizar desde una versión anterior del kit, en `README.md` («Puesta en marcha»).

@@ -1129,7 +1129,8 @@ pregunta ─► traductor ─► filtros JSON ─► saneado + validación ─�
   `docker-compose.yml` las variables `ASISTENTE_LLM_URL` y `ASISTENTE_LLM_MODELO` y `docker compose up -d gemelo`.
   Sin ellas, funciona con reglas: gratis, instantáneo y reproducible. Al modelo se le espera 8 s
   (`ASISTENTE_LLM_ESPERA`), porque la página del asistente espera 10: si tarda más, contestan las reglas y la
-  respuesta lo dice (`origen`). La evaluación de abajo es con las reglas; con un modelo de lenguaje no se ha medido.
+  respuesta lo dice (`origen`). La evaluación de abajo es con las reglas. Con Ollama y `qwen2.5:3b` se ha probado
+  a mano (8-dic, `docs/08_verificacion.md` §8.4.7): tradujo 3 de 5 preguntas, una mal; no se ha medido.
 
 Evaluación (`python evaluar_asistente.py` → `resultados/asistente.md`). Un falso positivo (una cifra falsa)
 cuesta 8 veces un falso negativo («no lo he entendido»), así que la métrica es F0,5:
@@ -1209,29 +1210,36 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **La 7.2 está levantada con Docker, pero sin pasar `verificar.py`.** La 7 sí lo pasó: el 6-dic, en el PC del autor y con Docker,
+- **La 7.2 pasó `verificar.py --con-fallo` con Docker, pero `--simulacion` está sin archivar.** El 8-dic, en el
+  portátil de la exposición, la demo mandó un correo real a Gmail (`docs/08_verificacion.md`, §8.4.5) y
+  `verificar.py --con-fallo` pasó 64 de 64 con agosto. Antes hizo falta empezar Node-RED de cero, porque su volumen
+  tenía el flujo de un kit de noviembre, y copiar el `.env` a la carpeta nueva; una pasada intermedia dio una fila
+  de la tabla «Qué hacer» contradictoria que no se ha podido reproducir (§8.4.6,
+  `docs/evidencias/verificacion_portatil_2026-12-08_*.txt`). Con la 7, el 6-dic en el PC del autor y con Docker,
   `verificar.py --simulacion` pasó 61 de 61, con InfluxDB y las 21 consultas de Grafana de verdad, la tabla
   «Qué hacer» coherente y la franja del origen apuntando «simulación»
   (`docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`). Usándola, el autor encontró el fallo del
   cambio de demo que corrige la 7.1. La 7.1 se ha probado sin Docker, con Mosquitto, Node-RED y el servicio de
-  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). La 7.2 se levantó con Docker
-  el 8-dic en el portátil del autor y la demo mandó un correo real a su Gmail (`docs/08_verificacion.md`, §8.4.5).
-  Falta pasar allí `docker compose exec gemelo python verificar.py --con-fallo` (64 comprobaciones) con agosto, y
-  `… verificar.py --simulacion` (65).
+  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta archivar con la 7.2
+  `docker compose exec gemelo python verificar.py --simulacion` (65 comprobaciones).
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
 - Falta una captura de cada panel de Grafana con datos.
-- Los guiones de copia y restauración, el asistente con un modelo de lenguaje real y abrir el `.glb` en Blender.
+- Los guiones de copia y restauración y abrir el `.glb` en Blender.
+- **El asistente con un modelo de lenguaje real, sin evaluar.** El 8-dic, con Ollama (`qwen2.5:3b`) en el portátil,
+  de cinco preguntas tradujo tres, una mal («2 días» como 24 h), y dos las contestaron las reglas; ante «Riega el
+  sector 4» no actúa, pero contesta un «No lo sé» genérico (`docs/08_verificacion.md`, §8.4.7, figura 8.4).
 
 La lista completa de límites, con lo que significa cada uno y su siguiente paso, está en
-[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.8 y 8.9). Lo que pasó el 3-dic, en §8.4.1.
+[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.8 y 8.11). Lo que pasó el 3-dic, en §8.4.1.
 
 ### Lo que queda
 
 0. **Reconstruir el riego de S4 y S5 desde la telemetría en bruto** y recalibrar: es lo que permitiría prever
    el arándano en temporada de riego.
 1. **Reglas v1.1 del asistente** con los 6 fallos del conjunto ciego, y volver a pasar los dos conjuntos.
-2. **Probar un LLM local** (Ollama) con el mismo conjunto dorado y comparar `ia` frente a `reglas` (S12, C2).
+2. **Evaluar el LLM local** (Ollama, ya probado a mano el 8-dic) con el mismo conjunto dorado y comparar `ia`
+   frente a `reglas` (S12, C2); y, cuando el modelo devuelva la acción nula, dar el motivo de las reglas.
 3. **Modelo de redistribución para S4** (dos compartimentos: bulbo del gotero y resto del suelo) para explicar
    la caída nocturna y las alarmas durante el riego.
 4. **Chronos sin entrenar (S10)** como referencia de serie temporal frente a la persistencia y a SINDy.

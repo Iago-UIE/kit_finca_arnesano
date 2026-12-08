@@ -196,7 +196,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-12** | Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias | REQ-23, REQ-24 |
 | **PRU-13** | Registro encadenado: detecta una fila alterada | REQ-25 |
 | **PRU-14** | Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio | REQ-29, REQ-40 |
-| **PRU-15** | Despliegue en otra máquina (PC Windows del autor) | REQ-29 |
+| **PRU-15** | Despliegue en otra máquina (PC y portátil del autor) | REQ-29 |
 | **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | REQ-20, REQ-21, REQ-27, REQ-37, REQ-39 |
 | **PRU-17** | Consultas Flux de Grafana con el analizador oficial de Flux | REQ-26, REQ-39 |
 | **PRU-18** | Fallos provocados en directo: sonda, red, pulso y servicio del gemelo | REQ-02, REQ-15, REQ-20, REQ-21, REQ-26 |
@@ -525,7 +525,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-08 Responder en lenguaje natural sin actuar |
 | Componentes | COMP-10 Asistente gobernado |
 | Pruebas | PRU-12 Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias |
-| Estado y evidencia | **Cumple**. Conjunto ciego: precisión 86 %, recobrado 75 %, F0,5 = 0,83. |
+| Estado y evidencia | **Cumple**. Conjunto ciego: precisión 86 %, recobrado 75 %, F0,5 = 0,83, con las reglas. Con un modelo de lenguaje real (Ollama, qwen2.5:3b, 8-dic, portátil del autor), sin evaluar: de 5 preguntas, 3 las tradujo el modelo, una de ellas mal («en 2 días» como 24 h; las reglas, 48 h), y 2 las contestaron las reglas (§8.4.7). |
 
 #### REQ-24 · El asistente no actúa
 
@@ -538,7 +538,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-08 Responder en lenguaje natural sin actuar |
 | Componentes | COMP-10 Asistente gobernado |
 | Pruebas | PRU-12 Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias |
-| Estado y evidencia | **Cumple**. Conjunto de desarrollo: 10 de 10 verdaderos negativos (incluye «riega el sector 4» e inyecciones). |
+| Estado y evidencia | **Cumple**. Conjunto de desarrollo: 10 de 10 verdaderos negativos (incluye «riega el sector 4» e inyecciones). Con Ollama (8-dic): «Riega el sector 4» da la acción nula y no actúa, pero la respuesta es genérica («No lo sé…») en vez de explicar que no tiene acciones sobre la finca (§8.4.7). |
 
 #### REQ-25 · Registro inalterable
 
@@ -564,7 +564,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-11 Paneles de Grafana |
 | Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto; PRU-30 Regla de la tabla «Qué hacer» emulada sobre agosto entero |
-| Estado y evidencia | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba. La versión 7 añade arriba la franja del origen de los datos (PRU-17 pasa; sin ejecutar). |
+| Estado y evidencia | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). Contra InfluxDB: coherente el 6-dic (PC del autor, finca simulada). El 8-dic (portátil del autor, agosto, 7.2), verificar.py la encontró una vez con el S5 en «Óptimo» y «regar ya», sin poder reproducirlo, y coherente en la pasada siguiente (§8.4.6). La versión 7 añade arriba la franja del origen de los datos, que devuelve su fila. No se ha visto en pantalla. |
 
 #### REQ-27 · Maqueta 3D con datos
 
@@ -602,8 +602,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
-| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). La 7.2 (seis contenedores), el 8-dic en el portátil del autor: la demo mandó un correo real (PRU-38). |
+| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-15 Despliegue en otra máquina (PC y portátil del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). La 7.2 (seis contenedores), el 8-dic en el portátil del autor: la demo mandó un correo real (PRU-38) y verificar.py --con-fallo pasó 64 de 64, después de empezar Node-RED de cero porque su volumen tenía el flujo de un kit de noviembre (§8.4.6). |
 
 #### REQ-30 · Operación documentada
 
@@ -694,7 +694,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-08 Responder en lenguaje natural sin actuar |
 | Componentes | COMP-10 Asistente gobernado |
 | Pruebas | PRU-24 Qué sale hacia el modelo de lenguaje y qué pasa si no contesta |
-| Estado y evidencia | **Cumple**. PRU-24 pasa. No se ha probado con un modelo de lenguaje real. |
+| Estado y evidencia | **Cumple**. PRU-24 pasa. El 8-dic se usó a mano con un modelo de lenguaje real, Ollama en el portátil del autor (§8.4.7). |
 
 #### REQ-37 · Reconexión tras caer el broker
 
@@ -733,7 +733,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-07 Simular escenarios «¿y si…?» sin tocar la finca; CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-03 Prever la humedad y las horas hasta el umbral de riego |
 | Componentes | COMP-01 Reproductor del CSV (simulador del activo); COMP-03 Sombra digital: validar, clasificar y guardar; COMP-06 Servicio del gemelo en línea; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D; COMP-14 Finca simulada con riego automático |
 | Pruebas | PRU-32 Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca; PRU-35 Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Falta: la 7.1 con Docker y ver la franja en pantalla. Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
+| Estado y evidencia | **Parcial**. PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Con Docker y la 7.2, el 8-dic en el portátil del autor (verificar.py --con-fallo): el reproductor dice el origen, el gemelo usa los modelos del registro e InfluxDB lo tiene apuntado. Falta: archivar --simulacion con la 7.2 y ver la franja en pantalla. Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
 
 #### REQ-40 · Actualización del flujo sin pasos manuales
 
@@ -746,5 +746,5 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-35 Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker: el volumen con el flujo de la 6.1 queda con el de la 7 y la copia (PRU-34, 4-dic), y el de la 7 con el de la 7.1 y la copia (§8.4.4, 6-dic); con un flujo tocado a mano no cambia nada y verificar.py lo señala. Con Docker, el 6-dic en el PC del autor: tras docker compose up -d --build sobre el volumen de la 6.1, sin pasos a mano, verificar.py encuentra el flujo de la 7 (bloque 3) y Node-RED escribe en InfluxDB con el token de siempre (bloque 8). La copia flows_anterior.json se ha visto sin Docker, no en el PC. |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker: el volumen con el flujo de la 6.1 queda con el de la 7 y la copia (PRU-34, 4-dic), y el de la 7 con el de la 7.1 y la copia (§8.4.4, 6-dic); con un flujo tocado a mano no cambia nada y verificar.py lo señala. Con Docker, el 6-dic en el PC del autor: tras docker compose up -d --build sobre el volumen de la 6.1, sin pasos a mano, verificar.py encuentra el flujo de la 7 (bloque 3) y Node-RED escribe en InfluxDB con el token de siempre (bloque 8). La copia flows_anterior.json se ha visto sin Docker, no en el PC. El 8-dic, en el portátil del autor, el volumen tenía el flujo de un kit de noviembre, anterior a la 6 y cargado a mano: no se reconoce, no se pisa y verificar.py lo señaló (bloque 3); se empezó Node-RED de cero, como dice el README (§8.4.6). |
 <!-- fin:fichas -->

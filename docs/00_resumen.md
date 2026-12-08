@@ -53,8 +53,10 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor y con la versión 6, `verificar.py`
   pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). El 6-dic, con
   la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
-  franja del origen (§8.4.4). La 7.2 se levantó con Docker el 8-dic en el portátil del autor, aún sin pasar
-  `verificar.py`. Los avisos por correo se ensayaron con un servidor de correo de prueba (dos correos en 92 s en la
+  franja del origen (§8.4.4). El 8-dic, en el portátil de la exposición y con la 7.2, 64 de 64 con agosto, después
+  de arreglar lo que solo sale en otra máquina: un flujo de noviembre que seguía en Docker y el `.env` en otra
+  carpeta (§8.4.6). Ese día se probó también el asistente con un modelo de lenguaje real, Ollama: funciona, pero
+  tradujo mal una de tres preguntas y no está evaluado (§8.4.7). Los avisos por correo se ensayaron con un servidor de correo de prueba (dos correos en 92 s en la
   demo) y el 8-dic llegó uno real a Gmail (§8.4.5).
 - **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
   agosto en marcha, la maqueta rotuló «Simulación» lecturas del registro real; al revés, la finca simulada salía
@@ -78,7 +80,8 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   comprobación con Docker enseñó que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en
   el 71 % de la demo para S1) y «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y
   comprobados con el analizador de Flux y con una emulación de agosto entero. El 6-dic se ejecutaron contra
-  InfluxDB con la finca simulada, y la tabla salió coherente; con agosto, todavía no (tabla 8.8). La franja que
+  InfluxDB con la finca simulada, y la tabla salió coherente. El 8-dic, con agosto en el portátil, se contradijo
+  una vez en una fila que no se ha podido reproducir, y en la pasada siguiente salió coherente (§8.4.6). La franja que
   dice de dónde salen los datos da su fila, pero nadie la ha visto aún en pantalla.
 - **La finca simulada no está validada contra la finca.** Su agua útil y su superficie regada son supuestos, y el
   lazo se cierra dentro del simulador: la cadena reproduce un riego ya calculado y no manda ninguna orden (§6.11).
@@ -89,7 +92,7 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-33, no cumplido).
 - **El CONOPS no se ha contrastado** con nadie ajeno al proyecto.
 
-Cada límite tiene su siguiente paso en la tabla 8.9. El primero de todos: reconstruir el riego desde la
+Cada límite tiene su siguiente paso en la tabla 8.11. El primero de todos: reconstruir el riego desde la
 telemetría en bruto y volver a calibrar.
 
 ## Nivel de madurez
@@ -111,8 +114,8 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 8 fichas (la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7) |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker, la finca simulada por la cadena real, el fallo del cambio de demo, límites y plan |
+| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2) |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8-dic), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
 

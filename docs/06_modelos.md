@@ -410,7 +410,7 @@ y `python/resultados/asistente.md`.*
 | Calibración | Reglas escritas con el conjunto de desarrollo y congeladas (v1.0) antes de escribir el conjunto ciego |
 | Validación | Métrica F0,5, porque una cifra falsa es peor que un «no lo he entendido». Conjunto ciego: precisión 86 %, recobrado 75 %, **F0,5 = 0,83**. El de desarrollo da 1,00, pero es optimista. Nueve salidas defectuosas de un modelo de lenguaje quedan controladas |
 | Gobernanza | Solo lee: no tiene ninguna función de escritura. Al modelo de lenguaje no le llega ningún dato de la finca (REQ-36, PRU-24). Cada interacción queda en `registro/asistente.jsonl`, encadenada con SHA-256 |
-| Límites | Seis fallos en el conjunto ciego; por ejemplo, «¿es fiable la previsión del arándano?» se traduce a la previsión y no a la habilidad. Con un modelo de lenguaje real todavía no se ha probado |
+| Límites | Seis fallos en el conjunto ciego; por ejemplo, «¿es fiable la previsión del arándano?» se traduce a la previsión y no a la habilidad. Con un modelo de lenguaje real solo se ha probado a mano (8-dic, Ollama con qwen2.5:3b, §8.4.7): de 5 preguntas tradujo 3, una mal, y su negativa a regar es genérica. Sin evaluar con el conjunto ciego |
 
 *Tabla 6.18. Ficha del modelo M8, decisor de avisos por correo. Fuente: `python/avisos_correo.py`,
 `pruebas/test_avisos_correo.py` y `docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`.*

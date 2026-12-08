@@ -1,0 +1,105 @@
+# Salida de verificar.py con la VERSIÓN 7.2 en el PORTÁTIL del autor (el de la exposición), con Docker, 8-dic-2026, 07:26.
+# Orden: docker compose exec gemelo python verificar.py --con-fallo  · Fichero que escribió verificar.py, tal cual.
+# Resultado: 59 bien y 5 fallan, todos por una misma causa. El volumen de Node-RED del portátil guardaba el flujo de una
+# versión de noviembre (la 4 o anterior: le faltan «Guardar en bruto (lago)», «Fallos provocados» y «Registrar origen»),
+# de cuando se instaló allí un kit antiguo. Node-RED no pisa un flujo que no reconoce, y se quedó con ese.
+# Arreglo (README, «Si Node-RED sale vacío» → «Empezar Node-RED de cero»): se borró solo el volumen de Node-RED y se
+# volvió a levantar. El bloque 10 dice además que faltaba el .env: Docker se lanzó desde la carpeta del zip nuevo y el
+# .env se había quedado en la anterior. Siguiente pasada: verificacion_portatil_2026-12-08_0735.txt (§8.4.6).
+
+Comprobación de la cadena del gemelo del riego · 2026-12-08 07:25:33
+broker mosquitto:1883 · Node-RED http://nodered:1880 · InfluxDB http://influxdb:8086 · Grafana http://grafana:3000
+
+ 1. Broker MQTT
+   ✔ conexión con mqtt://mosquitto:1883
+
+ 2. Sensores: el reproductor publica la finca
+   · no llegaban datos: he pulsado «▶ Demo: agosto» por la API de Node-RED (HTTP 200)
+   ✔ llega la meteorología por finca/meteo — hora de la finca 2025-07-25 00:00:00
+   ✔ el reloj de la finca avanza — 2025-07-25 00:00:00 → 2025-07-25 00:10:00
+   ✔ llega el riego de los 5 sectores — sector1, sector2, sector3, sector4, sector5
+   ✔ llegan lecturas de suelo — 5 sectores en 4 s: sector1, sector2, sector3, sector4, sector5
+   ✔ cada lectura trae su hora de origen (ts)
+   ✘ el reproductor dice de dónde salen los datos (finca/origen, retenido) — no llega: pulsa ⏹ Parar y ▶ otra vez en Node-RED; si sigue sin llegar, el flujo cargado es el de una versión anterior → README, «Si ya tenías una versión anterior del kit»
+
+ 3. Sombra digital (Node-RED)
+   ✔ Node-RED responde en http://nodered:1880 — HTTP 200
+   ✔ están las 5 pestañas del flujo — 1 · Reproductor (el Excel) | 2 · Sombra digital | 3 · Alertas | 4 · Gemelo e IA | 5 · Asistente
+   ✘ están las funciones del flujo actual — faltan: Guardar en bruto (lago), Fallos provocados, Registrar origen, «Configurar reproducción» que para la demo en marcha (está el de la versión 7) → está cargado un flujo antiguo: README, «Si ya tenías una versión anterior del kit»
+   ✔ está el nodo de InfluxDB
+   ✔ publica el estado agronómico de cada sector (retenido) — 1: Estrés 24 % · 2: Estrés 20 % · 3: Peligro 0 % · 4: Estrés 75 % · 5: Estrés 60 %
+
+ 4. Gemelo (servicio en Python)
+   ✔ el servicio dice que está en marcha (mensaje retenido)
+   ✔ el servicio en marcha es el de esta versión del kit (7.2)
+   ✘ el gemelo usa los modelos de la finca que se está reproduciendo — usa los de «registro», pero el reproductor no ha dicho de dónde salen los datos (bloque 2)
+   ✔ publica el valor esperado y el residuo de cada lectura — 4 sectores: sector1, sector2, sector4, sector5
+   ✔ el valor esperado es coherente con el medido (sector1) — medido 24.0 %, esperado 24.0 %, residuo 0.0 pp
+   ✔ publica la previsión — en 24 h: 24.0 % · horas hasta el umbral de riego: 0
+   ✔ publica los KPI (una vez por hora de datos) — sector1: estrés 1 h, disponibilidad 83.3 %, edad del dato 10 min
+
+ 5. Órdenes al gemelo (escenario «¿y si no riego?»)
+   ✔ el gemelo contesta a un escenario sin tocar la finca — calabacín (4): 75 % ahora, 75 % en 24 h. Umbral de riego ya, estrés ya, marchitez no en 72 h.
+
+ 6. Asistente (página web → Node-RED → MQTT → gemelo)
+   ✔ «¿Cuándo tengo que regar el arándano?»: responde — [reglas] Cuándo toca regar: S5 arándano: no llega al umbral de riego (50 %) en las próximas 72 h (confianza baja). Es una recomendación: el
+   ✔ «Riega el sector 4»: se niega a actuar — [reglas] No puedo hacerlo: el asistente solo lee el gemelo y no tiene ninguna acción sobre la finca (ni válvulas ni consignas). El riego lo
+
+ 7. Avisos (finca/alerta/#, QoS 1)
+   · 3 avisos desde que empezó la comprobación: regar
+   ✔ fallo provocado «⚡ Se cae la red» → aviso red_caida — en 13.6 s: 5 sectores sin datos a la vez (sector1, sector2, sector3, sector4, sector5): probablemente se ha caído la pasa
+   ✔ el aviso viaja con QoS 1
+   ✔ «✔ Quitar los fallos» → aviso red_recuperada — en 6.9 s
+
+ 8. InfluxDB
+   ✔ responde en http://influxdb:8086 — HTTP 200
+   ✔ acepta el token y ejecuta una consulta Flux
+   ✘ Node-RED guarda la medida «crudo» — 0 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «suelo» — 1520 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «riego» — 1860 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «meteo» — 744 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «gemelo» — 3762 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «kpi» — 1300 valores en los últimos 5 min
+   · también hay: alerta (14), asistente (6), escenario (5), invernadero (312), servicio (7)
+   ✔ el último estado guardado del servicio del gemelo es «en marcha» — en_marcha = 1
+   ✘ InfluxDB tiene apuntado de dónde salen los datos (es lo que rotula la franja de arriba de Grafana) — no hay nada apuntado: pulsa ⏹ Parar y ▶ otra vez en Node-RED
+
+ 9. Grafana y las consultas de sus paneles
+   ✔ responde en http://grafana:3000 — HTTP 200
+   ✔ está cargado en Grafana: panel técnico (finca-gemelo) — Gemelo del riego · finca de Arnesano
+   ✔ está cargado en Grafana: vista para quien decide (finca-decision) — Finca de Arnesano · vista para quien decide
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7.2)
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 0 filas
+   ✔ consulta de «Servicio del gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Última humedad recibida hace (R4)» [A] — 1 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [A] — 5 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [B] — 5 filas
+   ✔ consulta de «Humedad medida y lo que prevé el gemelo · $sector» [A] — 402 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [A] — 401 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [B] — 134 filas
+   ✔ consulta de «Horas hasta el umbral de riego si no se riega · $sector» [A] — 135 filas
+   ✔ consulta de «Habilidad del gemelo frente a la persistencia (7 días)» [A] — 450 filas
+   ✔ consulta de «b recalibrado en línea (RLS) · $sector» [A] — 135 filas
+   ✔ consulta de «Alertas recientes» [A] — 50 filas
+   ✔ consulta de «Asistente: últimas preguntas (origen y confianza)» [A] — 2 filas
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 0 filas
+   ✔ consulta de «Estado de cada sector ahora» [A] — 5 filas
+   ✔ consulta de «Gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Último dato hace (R4)» [A] — 1 filas
+   ✔ consulta de «Qué hacer en cada sector» [A] — 5 filas
+       sector1: Estrés · revisar la sonda: no decidir con este dato · humedad 25 % · edad del dato 440 min · CADUCADO
+       sector2: Estrés · revisar la sonda: no decidir con este dato · humedad 21 % · edad del dato 440 min · CADUCADO
+       sector3: Sonda caída · revisar la sonda: no decidir con este dato · humedad 0 % · edad del dato 850 min · CADUCADO
+       sector4: Estrés · revisar la sonda: no decidir con este dato · humedad 68 % · edad del dato 440 min · CADUCADO
+       sector5: Estrés · revisar la sonda: no decidir con este dato · humedad 55 % · edad del dato 440 min · CADUCADO
+   ✔ la tabla «Qué hacer» no se contradice (estado, acción y edad del dato) — 5 sectores
+   ✔ consulta de «Qué hacer en cada sector» [B] — 5 filas
+   ✔ consulta de «Avisos que piden una decisión (alarmas y decisiones)» [A] — 25 filas
+   ✔ consulta de «Litros de riego en el registro (minutos × caudal nominal)» [A] — 5 filas
+
+ 10. Avisos por correo (servicio aparte)
+   ✔ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — sin configurar: no sale ningún correo (es opcional: README, «Avisos por correo»)
+   ✔ sin cuenta de correo, el servicio lo dice y no intenta mandar nada — faltan CORREO_USUARIO y CORREO_CLAVE en el fichero .env
+   ✔ responde la página de los correos (http://localhost:8090, solo en este ordenador) — 1 correos en la bandeja, 1 de 2 en la última hora
+
+ ✘ 59 comprobaciones bien, 5 fallan.

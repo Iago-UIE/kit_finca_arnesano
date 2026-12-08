@@ -26,7 +26,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from version import VERSION
@@ -156,6 +156,43 @@ def consulta_flux(influx, token, org, flux):
             continue
         filas.append(dict(zip(cab, linea)))
     return filas, None
+
+
+def hace_segundos(hora):
+    """Segundos desde una hora RFC3339 de InfluxDB («2026-12-08T06:35:10.123456789Z»), o None."""
+    try:
+        base, _, frac = str(hora).rstrip("Z").partition(".")
+        t = datetime.fromisoformat(base + ("." + frac[:6] if frac else "")).replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - t).total_seconds()
+    except ValueError:
+        return None
+
+
+def por_que_se_contradice(influx, token, org, sector):
+    """Cuando la tabla «Qué hacer» se contradice: de qué hora es cada dato que junta. La humedad y la previsión del
+    gemelo llegan a InfluxDB por caminos distintos; si la previsión es mucho más vieja que la humedad, la tabla
+    está juntando la lectura de ahora con lo que el gemelo dijo de otra (de una prueba anterior, por ejemplo)."""
+    hum, e1 = consulta_flux(influx, token, org, f'''from(bucket: "finca") |> range(start: -1h)
+    |> filter(fn: (r) => r._measurement == "suelo" and r._field == "humedad" and r.sector == "{sector}")
+    |> group() |> sort(columns: ["_time"]) |> last()''')
+    gem, e2 = consulta_flux(influx, token, org, f'''from(bucket: "finca") |> range(start: -1h)
+    |> filter(fn: (r) => r._measurement == "gemelo" and r.sector == "{sector}")
+    |> filter(fn: (r) => r._field == "medida" or r._field == "horas_hasta_riego" or r._field == "pico")
+    |> group() |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+    |> sort(columns: ["_time"]) |> last(column: "medida")''')
+    n_gem, e3 = consulta_flux(influx, token, org, f'''from(bucket: "finca") |> range(start: -1m)
+    |> filter(fn: (r) => r._measurement == "gemelo" and r._field == "medida" and r.sector == "{sector}")
+    |> group() |> count()''')
+    if e1 or e2 or not hum or not gem:
+        return f"no he podido ver de qué hora es cada dato ({e1 or e2 or 'sin puntos en la última hora'})", None
+    a, b = hace_segundos(hum[-1].get("_time")), hace_segundos(gem[-1].get("_time"))
+    g = gem[-1]
+    n = int(float(n_gem[-1].get("_value") or 0)) if n_gem and not e3 else None
+    texto = (f"la fila junta la humedad {hum[-1].get('_value')} % de hace {a:.0f} s con el punto del gemelo de hace {b:.0f} s "
+             f"(medida {g.get('medida')} %, horas hasta regar {g.get('horas_hasta_riego') or 'más de 72'}, pico {g.get('pico') or '0'}); "
+             f"puntos del gemelo de {sector} en el último minuto: {n if n is not None else '?'}") if a is not None and b is not None else "no he podido leer de qué hora es cada dato"
+    vieja = a is not None and b is not None and b - a > 30
+    return texto, vieja
 
 
 def esperar_lecturas(E, segundos=25):
@@ -499,6 +536,12 @@ def main():
                             for s in sorted(s for s in mal if not sigue.get(s)):
                                 I.aviso(f"{s}: {'; '.join(mal[s])}, pero se corrige solo en la lectura siguiente")
                             mal = {s: m for s, m in mal.items() if sigue.get(s)}
+                        for s in sorted(mal):          # por qué: de qué hora es cada dato que junta la fila
+                            texto, vieja = por_que_se_contradice(influx, a.token, a.org, s)
+                            I.decir(f"       {s}: {texto}")
+                            if vieja:
+                                I.aviso(f"{s}: la previsión del gemelo que usa la tabla es más vieja que la humedad: el gemelo no está "
+                                        "guardando sus puntos en InfluxDB a tiempo, o son de una prueba anterior (mira  docker compose logs nodered)")
                         I.punto(not mal, "la tabla «Qué hacer» no se contradice (estado, acción y edad del dato)",
                                 "; ".join(f"{s} {'; '.join(m)}" for s, m in sorted(mal.items())) if mal else f"{len(filas)} sectores")
     elif not tableros:
