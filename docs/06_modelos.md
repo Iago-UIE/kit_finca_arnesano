@@ -105,7 +105,7 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Límites | (1) Calibrado con riego y probado sin él: su habilidad es casi nula. (2) Al registro de riego con el que se calibró le falta la mitad del agua (§6.8), así que `a` está mal estimado. (3) De noche S4 pierde 0,4-0,6 pp/h con ET0 casi nula: es redistribución del agua del gotero, que este balance no tiene |
 | Decisión que se toma con él | En S4 **no se decide el riego con su previsión**. El KPI de habilidad lo marca en aviso y el asistente contesta con confianza baja |
 | Ejecución | En línea, con cada lectura (cada 10 min de finca), en el servicio del gemelo; `b` se recalibra en las horas limpias |
-| Revalidación | Si el KPI de habilidad a 7 días baja de 0,1 durante 14 días seguidos, reentrenar; y al cambiar de cultivo o de temporada (tabla 8.13) |
+| Revalidación | Si el KPI de habilidad a 7 días baja de 0,1 durante 14 días seguidos, reentrenar; y al cambiar de cultivo o de temporada (tabla 8.14) |
 
 ## 6.5 Ficha M3 · Ecuación de secado descubierta con SINDy
 
@@ -131,7 +131,7 @@ de preguntas del asistente, escrito después de congelar sus reglas, y la compro
 | Qué pasa fuera de rango | Habilidad en línea de **−6,4** en agosto: peor que no prever. El KPI lo marca el 90 % de las horas y el asistente lo dice |
 | Límites | (1) No tiene término de riego: no sabe qué pasa al regar, y lo declara (un escenario de «riego ahora» responde «no lo sé»). (2) En septiembre la sonda baja hasta 0 %: o el sustrato se seca del todo o se retiró el cultivo o la sonda. La ecuación describe esa curva, sea cual sea su causa. (3) Cuatro días de entrenamiento |
 | Ejecución | En línea, con cada lectura, en el servicio del gemelo |
-| Revalidación | La de M2: KPI de habilidad por debajo de 0,1 durante 14 días seguidos, o cambio de cultivo o de temporada (tabla 8.13) |
+| Revalidación | La de M2: KPI de habilidad por debajo de 0,1 durante 14 días seguidos, o cambio de cultivo o de temporada (tabla 8.14) |
 
 ## 6.6 Ficha M4 · Diagnóstico por residuo en dos escalas
 

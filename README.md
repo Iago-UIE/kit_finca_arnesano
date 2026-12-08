@@ -115,6 +115,7 @@ kit-finca/
 │   ├── probar.sh · probar.ps1       todas las pruebas automáticas con una orden
 │   └── copia_seguridad.* · restaurar.*   copia y restauración de InfluxDB, Node-RED y Grafana
 ├── pruebas/                         pruebas del flujo de Node-RED (node --test) y del gemelo (pytest)
+│   └── guiones_copia/               prueba los guiones de copia y restauración contra un docker de pega
 ├── docs/                            documentación técnica de la rúbrica y trazabilidad
 └── capturas/                        cómo se ve cada pestaña (con el flujo de la versión 7.1), la página del asistente y la
                                      maqueta en sus dos grabaciones; vivo/: los ensayos del 3 y del 4-dic
@@ -1231,7 +1232,7 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
   sector 4» no actúa, pero contesta un «No lo sé» genérico (`docs/08_verificacion.md`, §8.4.7, figura 8.4).
 
 La lista completa de límites, con lo que significa cada uno y su siguiente paso, está en
-[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.8 y 8.11). Lo que pasó el 3-dic, en §8.4.1.
+[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.8 y 8.12). Lo que pasó el 3-dic, en §8.4.1.
 
 ### Lo que queda
 

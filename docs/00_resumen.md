@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.6 | 8-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.7 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -92,7 +92,7 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-0033, no cumplido).
 - **El CONOPS no se ha contrastado** con nadie ajeno al proyecto.
 
-Cada límite tiene su siguiente paso en la tabla 8.11. El primero de todos: reconstruir el riego desde la
+Cada límite tiene su siguiente paso en la tabla 8.12. El primero de todos: reconstruir el riego desde la
 telemetría en bruto y volver a calibrar.
 
 ## Nivel de madurez
@@ -114,10 +114,10 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 8 fichas con los campos de la guía (su tabla 10.3; la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2) |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8-dic), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, límites y plan |
+| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2), con una copia de seguridad hecha allí y aún sin restaurar |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8-dic), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, la copia de seguridad (su primer intento falló sin avisar: corregido), límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho. El PDF, con el formato de la plantilla de documentos de la UIE |
-| 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
+| 10. Uso de inteligencia artificial | — | Versión larga de la declaración. La que se entrega es la de una página, que firma el autor (no se ha encontrado plantilla en el campus) |
 
 *Tabla 0.2. Condiciones mínimas de la rúbrica y dónde está su evidencia.*
 

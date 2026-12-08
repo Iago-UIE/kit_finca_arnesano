@@ -7,7 +7,7 @@
 # Aprobado si no. Método: Test · Análisis · Demostración · Inspección. Lugar de cada prueba: desarrollo |
 # laboratorio (con el activo simulado: la cadena entera con el registro reproducido) | operacion.
 
-version: "1.6"
+version: "1.7"
 fecha: "2026-12-08"
 
 capacidades:   # docs/01_conops.md, tabla 1.3
@@ -58,7 +58,7 @@ pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demo
   PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, lugar: desarrollo, donde: "visor/pruebas/probar_visor.js", resultado: "Pasa (6-dic): 41 comprobaciones; 84 de 84 pasos en directo, estado del gemelo, aviso repetido y reconexión tras caer el broker. Las 13 nuevas: el modo «Simulación con riego» rotulado en los tres anchos, riego automático a la vista, el S3 con sonda y gemelo en la simulada y sin gemelo en la real, vuelta a la grabación real sin mezclar, y el rótulo en directo al llegar finca/origen. La de la 7.1: al cambiar de finca en directo empieza de cero y no mezcla las dos"}
   PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, lugar: desarrollo, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (4-dic): 21 de 21 consultas válidas, con la tabla «Qué hacer» corregida y la franja del origen de los datos en los dos paneles; todos sus campos existen en lo que Node-RED escribe. El analizador mira la sintaxis y los tipos, no el resultado"}
   PRU-18: {nombre: "Fallos provocados en directo: sonda, red, pulso y servicio del gemelo", tipo: demostración, lugar: laboratorio, donde: "docs/08_verificacion.md §8.4 · pruebas/flujo.test.js", resultado: "Hecha (3-dic) sobre Mosquitto, Node-RED y el servicio en marcha, sin Docker: tabla 8.4. Con Docker, en el PC del autor, solo se ha repetido la caída de red (aviso en 2,5 s y vuelta en 0,2 s)"}
-  PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, lugar: laboratorio, donde: "scripts/copia_seguridad.* · scripts/restaurar.*", resultado: "Pendiente: guiones escritos; sin ejecutar"}
+  PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, lugar: laboratorio, donde: "scripts/copia_seguridad.* · scripts/restaurar.* · pruebas/guiones_copia/probar.sh · docs/evidencias/copia_seguridad_portatil_2026-12-08_1307.txt", resultado: "En parte (8-dic, portátil del autor): la copia, hecha a las 13:07 (InfluxDB 5,24 MB, Node-RED 11 MB, Grafana 1,79 MB y el registro del asistente). A las 13:05, con Docker Desktop cerrado, el guion de entonces no copió nada y dijo «Hecho.»: corregido el mismo día; los guiones pasan los 20 casos de su prueba contra un docker de pega (§8.4.8). La restauración, sin ejecutar"}
   PRU-20: {nombre: "Trazabilidad completa en los dos sentidos", tipo: automática, lugar: desarrollo, donde: "docs/herramientas/trazabilidad.py --comprobar", resultado: "Pasa (3-dic): sin huecos; la comprobación detecta un hueco provocado"}
   PRU-21: {nombre: "Maqueta glTF válida y con los tags de cada elemento", tipo: automática, lugar: desarrollo, donde: "visor/pruebas/exportar_maqueta.js", resultado: "Pasa (3-dic): validador de Khronos, 0 errores y 0 avisos; 11 comprobaciones de jerarquía y tags"}
   PRU-22: {nombre: "Revisión de credenciales y accesos", tipo: inspección, lugar: desarrollo, donde: "docs/04_interfaces.md §4.7", resultado: "Hecha (3-dic): broker sin usuario y token en el repositorio (ver REQ-0033)"}
@@ -449,7 +449,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-19]
     estado: Parcial
-    evidencia: "Arranque y parada documentados (§7.4). Guiones de copia y restauración escritos (sh y PowerShell) y sin ejecutar (PRU-19)."
+    evidencia: "Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. Falta restaurar la copia, que es lo que pide el criterio (PRU-19)."
   - id: REQ-0031
     nombre: Pruebas automáticas con una orden
     tipo: Mantenimiento
@@ -547,7 +547,7 @@ requisitos:
     componentes: [COMP-14, COMP-03, COMP-04, COMP-06]
     pruebas: [PRU-31, PRU-33, PRU-34]
     estado: Cumple
-    evidencia: "PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.11), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano."
+    evidencia: "PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.12), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano."
   - id: REQ-0039
     nombre: Lo simulado va siempre rotulado y cada finca tiene su gemelo
     tipo: Interfaz

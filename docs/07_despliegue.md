@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A7 · Repositorio, fichero de orquestación y procedimientos | 1.5 | 6-dic-2026 | Iago Casalderrey Casalderrey |
+| A7 · Repositorio, fichero de orquestación y procedimientos | 1.6 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 7.1 Qué hay en el repositorio
 
@@ -21,7 +21,7 @@ El repositorio está en <https://github.com/Iago-UIE/kit_finca_arnesano> (rama `
 | `grafana/` | Fuente de datos y paneles aprovisionados, generador de la vista para quien decide, prueba de las consultas | COMP-11 |
 | `visor/` | Maqueta 3D (un solo HTML), su código fuente, la maqueta en glTF, las grabaciones de agosto y de la finca simulada y sus pruebas | COMP-12 |
 | `datos/` | El CSV de la finca (33 259 filas) y el de la finca simulada (5 436 filas; no son datos de la finca) | COMP-14 el segundo |
-| `pruebas/` | Pruebas automáticas del flujo de Node-RED y del gemelo en Python | — |
+| `pruebas/` | Pruebas automáticas del flujo de Node-RED y del gemelo en Python; en `guiones_copia/`, la de los guiones de copia y restauración | — |
 | `scripts/` | Pruebas con una orden, copia de seguridad y restauración (sh y PowerShell), regenerar el CSV | COMP-13 |
 | `docs/` | Esta documentación y la trazabilidad (`docs/trazabilidad/trazabilidad.yaml`) | — |
 | `.github/workflows/` | Integración continua: las pruebas en cada push | — |
@@ -100,9 +100,17 @@ sh scripts/copia_seguridad.sh                    # Windows: powershell -Executio
 sh scripts/restaurar.sh copias/2026-12-01_1830   # Windows: ... -File scripts\restaurar.ps1 copias\2026-12-01_1830
 ```
 
-La restauración pide confirmación, porque sobrescribe los datos actuales (`influx restore --full`). Prueba de
-aceptación (PRU-19): hacer una copia, borrar el volumen de InfluxDB, levantar de nuevo, restaurar y comprobar
-que Grafana vuelve a enseñar los datos. **Sin ejecutar: los guiones están escritos y no se han probado.**
+Antes de empezar, los guiones comprueban que Docker responde y que InfluxDB, Node-RED y Grafana están en marcha;
+si no, lo dicen y no tocan nada. Paran en la primera orden que falla: la copia borra lo que llevaba copiado y la
+restauración dice qué partes ya ha restaurado. Solo escriben «Hecho» cuando todo ha ido bien, y se prueban sin Docker
+con `sh pruebas/guiones_copia/probar.sh` (§8.4.8). Una copia buena termina
+así: «Hecho: copia completa en copias\AAAA-MM-DD_HHMM (InfluxDB … MB · Node-RED … MB · Grafana … MB)». La
+restauración pide confirmación, porque sobrescribe los datos actuales (`influx restore --full`).
+
+Prueba de aceptación (PRU-19): hacer una copia, borrar el volumen de InfluxDB, levantar de nuevo, restaurar y
+comprobar que Grafana vuelve a enseñar los datos. **La copia se hizo el 8-dic en el portátil de la exposición
+(§8.4.8). La restauración, sin ejecutar.** El primer intento de ese día, con Docker Desktop cerrado, no copió nada y el
+guion de entonces terminó con «Hecho.»; las comprobaciones de arriba se añadieron por eso.
 
 Periodicidad propuesta: una copia diaria en operación real y una antes de cada cambio de modelo o de flujo
 (capítulo 8, plan de sostenimiento).
@@ -297,4 +305,4 @@ declara así.
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
 | 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |
 | 7.1 | 6-dic-2026 | Tras usar la 7 con Docker en el PC del autor (`verificar.py --simulacion`: 61 de 61): cada ▶ para la demo en marcha y las filas de la anterior se descartan, porque un ▶ pulsado con otra demo en marcha rotulaba con el nombre de una finca los datos de la otra (§8.4.4); la maqueta en directo empieza de cero al cambiar de finca; el flujo de la 7 se actualiza solo. Prueba PRU-35 |
-| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia. El 8-dic: el asistente espera al modelo de lenguaje 8 s, y no 15, para contestar antes de que la página deje de esperar (10 s); y `verificar.py` dice de qué hora es cada dato cuando la tabla «Qué hacer» se contradice |
+| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia. El 8-dic: el asistente espera al modelo de lenguaje 8 s, y no 15, para contestar antes de que la página deje de esperar (10 s); `verificar.py` dice de qué hora es cada dato cuando la tabla «Qué hacer» se contradice; y los guiones de copia y restauración comprueban antes que Docker está en marcha, paran en la primera orden que falla y ya no dicen «Hecho» sin haber copiado (§8.4.8) |

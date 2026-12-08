@@ -1,4 +1,4 @@
-# Todas las pruebas automáticas que no necesitan Docker, con una orden (REQ-0031). Windows PowerShell:
+﻿# Todas las pruebas automáticas que no necesitan Docker, con una orden (REQ-0031). Windows PowerShell:
 #   powershell -ExecutionPolicy Bypass -File scripts\probar.ps1          pruebas básicas
 #   powershell -ExecutionPolicy Bypass -File scripts\probar.ps1 -Todo    además la maqueta 3D, su glTF y Grafana
 # La cadena en marcha (Docker) se comprueba aparte: docker compose exec gemelo python verificar.py

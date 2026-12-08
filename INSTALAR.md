@@ -13,10 +13,11 @@ completa, en `README.md`.
 **En resumen:** `docker compose up -d --build`, `docker compose exec gemelo python verificar.py` y, en el
 navegador, <http://localhost:1880> → pestaña 1 → **▶ Demo: agosto**.
 
-**Qué está comprobado.** Con Docker Desktop en Windows, en el PC del autor: la versión 6 el 3-dic-2026
-(`verificar.py`, 53 de 53) y la 7 el 6-dic-2026 (`verificar.py --simulacion`, 61 de 61); las salidas están en
-`docs/evidencias/`. La versión 7.2 se ha probado pieza a pieza sin Docker (Mosquitto, Node-RED y los servicios en
-Python); **con Docker está pendiente**. En macOS y Linux no se ha probado: las órdenes son las mismas.
+**Qué está comprobado.** Con Docker Desktop en Windows. En el PC del autor, la versión 6 el 3-dic-2026
+(`verificar.py`, 53 de 53) y la 7 el 6-dic-2026 (`verificar.py --simulacion`, 61 de 61). En el portátil de la
+exposición, la 7.2 el 8-dic-2026: `verificar.py --con-fallo`, 64 de 64, un correo de aviso real y una copia de
+seguridad. Las salidas están en `docs/evidencias/`. **Sin probar:** restaurar una copia, y macOS o Linux (las
+órdenes son las mismas).
 
 **Sin Docker** se puede ver igualmente la maqueta 3D, que trae grabados agosto y la finca simulada (apartado 6.5).
 
@@ -200,8 +201,9 @@ barra espaciadora). Va grabado: no necesita nada más que el navegador.
 - **Copia de seguridad y restauración.** En Windows,
   `powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1` deja la copia en `copias\FECHA`, y
   `scripts\restaurar.ps1 copias\FECHA` la restaura: pide confirmación porque sobrescribe los datos. En Linux o
-  macOS, `sh scripts/copia_seguridad.sh` y `sh scripts/restaurar.sh`. Los guiones están escritos y todavía sin
-  probar (`docs/07_despliegue.md`, apartado 7.5).
+  macOS, `sh scripts/copia_seguridad.sh` y `sh scripts/restaurar.sh`. La copia termina con «Hecho: copia completa»
+  y los megas de cada parte; si Docker no está en marcha, lo dice y no copia nada. Se ha hecho una en el portátil de
+  la exposición (8-dic); la restauración, todavía sin probar (`docs/07_despliegue.md`, apartado 7.5).
 - **Pruebas automáticas, sin Docker.** Necesitan Python 3.11 o posterior y Node 18 o posterior. En Windows,
   `powershell -ExecutionPolicy Bypass -File scripts\probar.ps1`; en Linux o macOS, `sh scripts/probar.sh`.
 
@@ -211,6 +213,7 @@ barra espaciadora). Va grabado: no necesita nada más que el navegador.
 
 | Qué pasa | Por qué | Qué hacer |
 |---|---|---|
+| Cualquier orden de `docker` dice `error during connect` y acaba en `dockerDesktopLinuxEngine: The system cannot find the file specified` | Docker Desktop no está abierto, o todavía está arrancando | Abrir Docker Desktop y esperar a que diga *Engine running*; después, `docker compose up -d` y repetir la orden. Lo que se lanzó mientras tanto no ha hecho nada (pasó el 8-dic con una copia de seguridad: `docs/08_verificacion.md`, §8.4.8) |
 | `docker compose up` dice que un puerto está ocupado | Otro programa o proyecto usa ese puerto, por ejemplo el laboratorio de Helsinki | `docker compose down` en la carpeta del otro proyecto y volver a `docker compose up -d` |
 | Node-RED sale vacío | El volumen de Node-RED ya tenía un flujo | Menú ☰ → *Import* → `node-red/flujo_finca_arnesano.json` → *Import* → **Deploy**. O empezar Node-RED de cero: `docker compose rm -sf nodered`, `docker volume rm kit-finca_nodered_data` y `docker compose up -d` |
 | No se mueve nada | La demo no está en marcha: dura 18 minutos y no vuelve a empezar sola | Pulsar otra vez **▶ Demo: agosto** |

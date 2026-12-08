@@ -746,7 +746,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Despliegue |
 | Criterio de aceptación | Tras borrar el volumen de InfluxDB y restaurar la copia, los datos vuelven a verse en Grafana. |
 | Pruebas | PRU-19 Copia de seguridad y restauración |
-| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Guiones de copia y restauración escritos (sh y PowerShell) y sin ejecutar (PRU-19). |
+| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. Falta restaurar la copia, que es lo que pide el criterio (PRU-19). |
 
 #### REQ-0031 · Pruebas automáticas con una orden
 
@@ -882,7 +882,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Funcional |
 | Criterio de aceptación | Mismas 36 columnas y el tiempo del dataset sin cambios; con la misma semilla, el mismo fichero. Después del primer día, menos del 5 % del tiempo en «Estrés» o «Peligro» en cada sector y ningún episodio de más de 60 min. Sin lectura, 0 min de riego; a los 30 min sin lectura, válvula cerrada; nunca más de 480 min al día. Por la cadena del kit: un aviso «regar» por riego, ningún otro aviso y el residuo por debajo de su umbral. |
 | Pruebas | PRU-31 Finca simulada: formato, determinismo, controlador, enclavamientos y parámetros; PRU-33 Finca simulada por el flujo y el servicio del kit, sin MQTT; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro |
-| Resultado de la verificación | **Cumple**. PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.11), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano. |
+| Resultado de la verificación | **Cumple**. PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.12), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano. |
 
 #### REQ-0039 · Lo simulado va siempre rotulado y cada finca tiene su gemelo
 

@@ -1,28 +1,58 @@
 #!/bin/sh
 # Restaura una copia hecha con scripts/copia_seguridad.sh (REQ-0030). Sobrescribe los datos actuales.
 #   sh scripts/restaurar.sh copias/AAAA-MM-DD_HHMM
+# Antes de tocar nada comprueba que la copia está completa y que Docker y los contenedores están en marcha. Si una
+# orden falla, para y dice qué se ha restaurado ya: nunca escribe «Hecho» después de un error.
 set -eu
 cd "$(dirname "$0")/.."
-ORIGEN="${1:?Indica la carpeta de la copia, por ejemplo copias/2026-12-01_1830}"
+ORIGEN="${1:?Indica la carpeta de la copia, por ejemplo copias/2026-12-08_1307}"
+ORIGEN="${ORIGEN%/}"
 TOKEN="${INFLUX_TOKEN:-lab-finca-token-0001}"
-[ -d "$ORIGEN/influxdb" ] || { echo "No encuentro $ORIGEN/influxdb"; exit 1; }
+
+for parte in influxdb nodered grafana.db; do
+  [ -e "$ORIGEN/$parte" ] || { echo "ERROR: la copia $ORIGEN está incompleta: falta $parte. No se ha restaurado nada." >&2; exit 1; }
+done
+docker version >/dev/null 2>&1 || {
+  echo "ERROR: Docker no responde. Arráncalo (en Windows o macOS, abre Docker Desktop y espera a «Engine running»)," >&2
+  echo "ejecuta «docker compose up -d» y vuelve a lanzar este guion. No se ha restaurado nada." >&2
+  exit 1
+}
+for c in finca-influxdb finca-nodered finca-grafana; do
+  [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null || true)" = "true" ] || {
+    echo "ERROR: el contenedor $c no está en marcha. Ejecuta «docker compose up -d» y vuelve a lanzar este guion." >&2
+    echo "No se ha restaurado nada." >&2
+    exit 1
+  }
+done
 printf "Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con %s. ¿Seguir? (s/N) " "$ORIGEN"
-read -r r; [ "$r" = "s" ] || { echo "Cancelado"; exit 0; }
+read -r r; [ "$r" = "s" ] || { echo "Cancelado: no se ha tocado nada."; exit 0; }
+
+HECHO=""
+GRAFANA_PARADA=no
+trap 'if [ -z "$HECHO" ]; then echo "ERROR: ha fallado una orden. No se ha restaurado nada." >&2
+else echo "ERROR: ha fallado una orden. Ya restaurado: $HECHO. El resto, no: vuelve a lanzar la restauración cuando esté arreglado." >&2; fi
+if [ "$GRAFANA_PARADA" = si ]; then echo "Vuelvo a arrancar Grafana." >&2; docker compose start grafana || true; fi' EXIT
 
 echo "· InfluxDB (influx restore --full)"
 docker exec finca-influxdb rm -rf /tmp/restaurar
 docker cp "$ORIGEN/influxdb" finca-influxdb:/tmp/restaurar
 docker exec finca-influxdb influx restore /tmp/restaurar --full -t "$TOKEN"
 docker exec finca-influxdb rm -rf /tmp/restaurar
+HECHO="InfluxDB"
 
 echo "· Node-RED"
 docker cp "$ORIGEN/nodered/." finca-nodered:/data
 docker compose restart nodered
+HECHO="$HECHO, Node-RED"
 
 echo "· Grafana"
 docker compose stop grafana
+GRAFANA_PARADA=si
 docker cp "$ORIGEN/grafana.db" finca-grafana:/var/lib/grafana/grafana.db
 docker compose start grafana
+GRAFANA_PARADA=no
+HECHO="$HECHO, Grafana"
 
-[ -f "$ORIGEN/asistente.jsonl" ] && cp "$ORIGEN/asistente.jsonl" registro/asistente.jsonl
-echo "Hecho. Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880)."
+if [ -f "$ORIGEN/asistente.jsonl" ]; then cp "$ORIGEN/asistente.jsonl" registro/asistente.jsonl; HECHO="$HECHO, registro del asistente"; fi
+trap - EXIT
+echo "Hecho: restaurado $HECHO desde $ORIGEN. Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880)."

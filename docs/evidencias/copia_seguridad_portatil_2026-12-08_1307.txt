@@ -1,0 +1,67 @@
+# Copia de seguridad con la VERSIÓN 7.2 en el PORTÁTIL del autor, con Docker, 8-dic-2026 (§8.4.8).
+# Orden, en la carpeta del kit (CMD de Windows): powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1
+# Guion: el scripts\copia_seguridad.ps1 que había hasta ese día, sin las comprobaciones que se le añadieron después.
+#
+# Primer intento, 13:05 (hora de Madrid), con Docker Desktop cerrado. Todas las órdenes de docker fallaron con
+#   error during connect: ... open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+# y aun así el guion siguió hasta el final y escribió «Hecho.». La carpeta copias\2026-12-08_1305 se quedó sin
+# InfluxDB, sin Node-RED y sin Grafana. La salida de ese intento no se archivó entera: esto es su descripción.
+#
+# Segundo intento, 13:07, con Docker Desktop abierto y los seis contenedores en marcha: la salida de abajo, tal cual,
+# salvo la ruta de la carpeta del kit, que en el portátil incluye el usuario de Windows del autor y aquí se ha
+# sustituido por <carpeta del kit>. Las líneas INFO son de InfluxDB y llevan la hora en UTC (12:07 = 13:07 en Madrid).
+# Cada «·» sale como «Â·»: el guion estaba en UTF-8 sin BOM y Windows PowerShell 5.1 lo leyó como ANSI.
+#
+# Resultado: copia completa. InfluxDB 5,24 MB (los metadatos y los 36 shards), Node-RED 11 MB (todo /data, antes de
+# quitarle node_modules y datos), Grafana 1,79 MB (grafana.db) y el registro del asistente: al copiarlo, el guion
+# no escribe nada; si no lo hubiera, habría escrito «(todavía no hay registro)». La copia no se ha restaurado (PRU-19).
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1
+Copia en copias\2026-12-08_1307
+Â· InfluxDB (influx backup)
+2026/12/08 12:07:49 INFO: Downloading metadata snapshot
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 2
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 3
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 4
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 5
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 6
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 7
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 8
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 9
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 10
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 11
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 12
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 13
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 14
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 15
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 16
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 17
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 18
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 19
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 20
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 21
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 22
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 23
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 24
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 25
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 26
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 27
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 28
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 29
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 30
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 31
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 32
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 33
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 34
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 1
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 35
+2026/12/08 12:07:49 INFO: Backing up TSM for shard 36
+Successfully copied 5.24MB to <carpeta del kit>\copias\2026-12-08_1307\influxdb
+Â· Node-RED (flujo, credenciales y contexto)
+Successfully copied 11MB to <carpeta del kit>\copias\2026-12-08_1307\nodered
+Â· Grafana (grafana.db)
+Successfully copied 1.79MB to <carpeta del kit>\copias\2026-12-08_1307\grafana.db
+Â· Registro del asistente
+Hecho.
+
+<carpeta del kit>>
