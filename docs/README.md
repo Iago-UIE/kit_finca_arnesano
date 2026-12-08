@@ -1,6 +1,7 @@
 # Documentación técnica del gemelo del riego (finca de Arnesano)
 
-Entregables de la documentación técnica del proyecto, versionados con el código. Cada capítulo corresponde a un
+Entregables de la documentación técnica del proyecto, versionados con el código en <https://github.com/Iago-UIE/kit_finca_arnesano>. La versión corta, un
+documento de una página por criterio de la rúbrica, está en `documentos_rubrica/`. Cada capítulo corresponde a un
 criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/construir_pdf.py` (un solo PDF).
 
 *Tabla 0.1. Capítulos, criterio de la rúbrica y estado a 7-dic-2026.*

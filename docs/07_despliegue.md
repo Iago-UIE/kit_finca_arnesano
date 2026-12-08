@@ -6,11 +6,14 @@
 
 ## 7.1 Qué hay en el repositorio
 
+El repositorio está en <https://github.com/Iago-UIE/kit_finca_arnesano> (rama `main`, una etiqueta por versión).
+
 *Tabla 7.1. Estructura del repositorio.*
 
 | Carpeta | Qué contiene | Componente |
 |---|---|---|
 | `INSTALAR.md` · `INSTALAR.pdf` | Guía corta de instalación y arranque para quien lo levanta por primera vez | — |
+| `documentos_rubrica/` | Un documento de una página por criterio de la rúbrica, en su orden, y la documentación completa en PDF | — |
 | `docker-compose.yml` | Orquestación de los seis contenedores, con nombre de proyecto fijo (`kit-finca`) | COMP-13 |
 | `.env.ejemplo` | La cuenta de correo de los avisos (7.2): se copia como `.env`, que no se comparte ni va a git | COMP-15 |
 | `node-red/` | Flujo de 5 pestañas, imagen propia (Node-RED 4.1 + nodo de InfluxDB) y `arrancar.sh`, que lo carga solo y lo actualiza si es el de una versión anterior sin tocar | COMP-01, 03, 04 |
@@ -259,7 +262,7 @@ equivocada, porque solo se miraba que la consulta devolviera filas. Lo cuenta §
 
 ## 7.10 Control de versiones y registro de cambios
 
-Desde el 8-dic el kit es un **repositorio git**. Durante el desarrollo no se usó git: cada versión se entregó
+Desde el 8-dic el kit es un **repositorio git**, publicado en <https://github.com/Iago-UIE/kit_finca_arnesano>. Durante el desarrollo no se usó git: cada versión se entregó
 como un zip fechado. El 8-dic se importaron en orden las doce entregas de la tabla 7.10, una por commit y tal como
 se entregaron, con la fecha de la versión en el mensaje y una etiqueta por versión (`v1` a `v7.2`). La fecha de
 cada commit es la de la importación y no se ha inventado ningún paso intermedio. Por eso el historial enseña qué

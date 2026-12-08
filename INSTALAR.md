@@ -27,6 +27,7 @@ Python); **con Docker está pendiente**. En macOS y Linux no se ha probado: las 
 | Fichero o carpeta | Para qué sirve |
 |---|---|
 | `INSTALAR.md` · `INSTALAR.pdf` | Esta guía, en texto y en PDF |
+| `documentos_rubrica/` | Un documento de una página por criterio de la rúbrica, en su orden, y la documentación completa en PDF |
 | `README.md` | La referencia completa: cada pieza, los temas MQTT, las alertas, los paneles y los problemas conocidos |
 | `docker-compose.yml` | Levanta los seis contenedores con una orden |
 | `mosquitto.conf` | La configuración del broker MQTT |
@@ -77,8 +78,10 @@ marcha. En macOS es el mismo programa; en Linux, Docker Engine y el complemento 
 paquetes (estos dos casos, sin probar). Para comprobarlo: `docker compose version` tiene que responder con una
 versión 2.
 
-**El proyecto.** Descomprime `kit_finca_arnesano_v7_2.zip` en una carpeta y abre un terminal dentro de ella. En
-Windows: clic derecho en la carpeta → «Abrir en Terminal», o abre PowerShell y entra con `cd`.
+**El proyecto.** Descárgalo del repositorio, <https://github.com/Iago-UIE/kit_finca_arnesano>: con `git clone https://github.com/Iago-UIE/kit_finca_arnesano.git` o con
+el botón «Code» → «Download ZIP». También vale el zip de la entrega, `kit_finca_arnesano_v7_2.zip`, descomprimido.
+Después abre un terminal dentro de la carpeta. En Windows: clic derecho en la carpeta → «Abrir en Terminal», o abre
+PowerShell y entra con `cd`.
 
 ## 4. Arranque
 

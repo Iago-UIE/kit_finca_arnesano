@@ -1,5 +1,30 @@
 # Kit Node-RED · Gemelo digital del riego (finca de Arnesano)
 
+## Para quien evalúa: la rúbrica, punto a punto
+
+Repositorio: <https://github.com/Iago-UIE/kit_finca_arnesano>. Empieza por **[00 · Resumen y mapa de la rúbrica](documentos_rubrica/00_Resumen_y_mapa_de_la_rubrica.pdf)**: una
+página con cada criterio, lo que pide, en qué documento está y su estado. Cada documento de la tabla ocupa una sola
+página y remite al capítulo completo.
+
+| Criterio de la rúbrica | Documento de una página | Capítulo completo |
+|---|---|---|
+| A1 · Propósito y CONOPS | [01 · CONOPS](documentos_rubrica/01_A1_CONOPS.pdf) · [02 · Preguntas del contraste](documentos_rubrica/02_A1_Preguntas_del_contraste.pdf) | [01_conops.md](docs/01_conops.md) |
+| A2 · Requisitos y trazabilidad | [03 · Requisitos](documentos_rubrica/03_A2_Requisitos.pdf) | [02_requisitos.md](docs/02_requisitos.md) |
+| A3 · Arquitectura y diseño | [04 · Arquitectura](documentos_rubrica/04_A3_Arquitectura.pdf) | [03_diseno.md](docs/03_diseno.md) |
+| A4 · Interfaces y calidad del dato | [05 · Interfaces](documentos_rubrica/05_A4_Interfaces.pdf) | [04_interfaces.md](docs/04_interfaces.md) |
+| A5 · Maqueta digital | [06 · Maqueta](documentos_rubrica/06_A5_Maqueta.pdf) | [05_maqueta.md](docs/05_maqueta.md) |
+| A6 · Modelos: ficha, calibración y validación | [07 · Modelos](documentos_rubrica/07_A6_Modelos.pdf) · [08 · Asistente de IA](documentos_rubrica/08_A6_Asistente_IA.pdf) · [09 · Avisos por correo](documentos_rubrica/09_A6_Avisos_por_correo.pdf) | [06_modelos.md](docs/06_modelos.md) |
+| A7 · Código y despliegue reproducible | [10 · Despliegue y repositorio](documentos_rubrica/10_A7_Despliegue_y_repositorio.pdf) · [11 · Cómo ejecutarlo](documentos_rubrica/11_A7_Como_ejecutarlo.pdf) | [07_despliegue.md](docs/07_despliegue.md) |
+| A8 · Verificación y sostenimiento | [12 · Verificación](documentos_rubrica/12_A8_Verificacion.pdf) | [08_verificacion.md](docs/08_verificacion.md) |
+| A9 · Calidad formal del documento | [13 · Glosario y fuentes](documentos_rubrica/13_A9_Glosario_y_fuentes.pdf) | [09_glosario_bibliografia.md](docs/09_glosario_bibliografia.md) |
+| Declaración responsable de uso de IA | [14 · Declaración de uso de IA](documentos_rubrica/14_Declaracion_uso_IA.pdf) | [10_uso_ia.md](docs/10_uso_ia.md) |
+
+Toda la documentación seguida, en un PDF: [documentacion_tecnica_completa.pdf](documentos_rubrica/documentacion_tecnica_completa.pdf).
+Para instalarlo y arrancarlo: [INSTALAR.md](INSTALAR.md). El historial tiene una etiqueta por versión (`v1` a `v7.2`):
+las doce entregas se importaron el 8-dic-2026, porque durante el desarrollo no se usó git (docs/07, §7.10).
+
+## El kit
+
 Este kit es la **base del proyecto**. Coge el «Excel» de sensores de la finca (un CSV sacado del dataset
 de Mendeley) y Node-RED lo reproduce como si los sensores estuvieran midiendo en directo. Los mensajes
 pasan por MQTT, se validan y se clasifican, se guardan en InfluxDB y se ven en Grafana. Una capa de
