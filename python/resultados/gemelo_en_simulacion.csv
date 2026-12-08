@@ -1,0 +1,6 @@
+sector,cultivo,lecturas,residuo_rms_pp,residuo_max_abs_pp,residuo_1h_max_abs_pp,umbral_residuo_pp,umbral_residuo_1h_pp,picos,b_inicial,b_min,b_max,kpi,kpi_con_habilidad,habilidad_7d_mediana,habilidad_7d_min,habilidad_7d_final,rmse_gemelo_7d_final_pp,rmse_persistencia_7d_final_pp,horas_estres_24h_max_tras_el_primer_dia,horas_con_kpi_de_estres_en_aviso,disponibilidad_24h_min,horas_con_habilidad_en_aviso,prevision_del_umbral_n,prevision_del_umbral_error_mediano_h,prevision_del_umbral_error_abs_mediano_h,prevision_del_umbral_error_abs_p90_h
+1,tomate (suelo),5435,0.219,0.99,0.93,2,3,0,0.04182,0.03773,0.04511,905,858,0.86,0.84,0.847,1.02,6.68,2,0,100,0,4196,0.5,1.5,19.17
+2,tomate (suelo),5435,0.221,0.86,0.89,2,3,0,0.03717,0.03372,0.04153,905,858,0.86,0.78,0.87,0.87,6.73,2,0,100,0,4537,-0.17,2.0,11.5
+3,tomate (maceta),5435,0.217,0.95,0.93,2,3,0,0.12778,0.11743,0.13598,905,858,0.46,-0.09,0.565,3.07,7.07,2,0,100,47,5185,0.17,0.67,4.33
+4,calabacín,5435,0.216,0.8,0.92,2,3,0,0.02714,0.02369,0.03098,905,858,0.68,0.53,0.795,0.91,4.44,1,0,100,0,5076,0.5,1.5,10.83
+5,arándano,5435,0.22,0.8,1.13,2,3,0,0.06794,0.06367,0.0733,905,858,0.67,-0.31,0.822,1.66,9.33,1,0,100,34,4984,-0.17,1.33,18.67

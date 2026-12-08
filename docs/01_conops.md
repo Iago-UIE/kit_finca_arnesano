@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Estado |
 |---|---|---|---|---|
-| A1 · CONOPS, OV-1 y tabla de capacidades | 1.1 | 3-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
+| A1 · CONOPS, OV-1 y tabla de capacidades | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
 
 ## 1.1 El problema
 
@@ -74,6 +74,7 @@ por el reproductor del CSV (§1.9).
 | E6 | Corte de comunicación | Tres sectores o más sin datos a la vez, o el servicio del gemelo se cae | Aviso `red_caida`, datos marcados como caducados y el testamento MQTT (LWT) en el panel | U2 revisa la pasarela; U1 no decide hasta que vuelvan los datos |
 | E7 | Pregunta en lenguaje natural | «¿Cuándo tengo que regar el arándano?» | Respuesta con evidencia, origen y confianza; nunca actúa | U1 o U4 |
 | E8 | «¿Y si…?» | El responsable pide un escenario | Simula 72 h sin riego, un riego ahora o una ola de calor, y da las horas hasta el umbral, el estrés y la marchitez | U1 planifica |
+| E9 | Ensayo del lazo completo, **solo en simulación** | Se pulsa «▶ Demo: riego automático (simulación)» | Reproduce una finca simulada en la que cada sector se riega al entrar en estrés y vuelve a la franja óptima. Todas las pantallas dicen que es una simulación (§6.11) | Nadie actúa sobre la finca. U1 y U4 ven qué cambiaría con un riego automático y qué haría falta para tenerlo (§1.7) |
 
 ## 1.5 Capacidades y servicios
 
@@ -91,7 +92,7 @@ escalera de madurez de la S01 [1].*
 | CAP-04 | Avisar a quien corresponde, con confirmación | Reglas y vigilante (Node-RED) | U1, U2 | Que actúe la persona correcta sin inundarla de avisos (3 lecturas e histéresis) | Imprescindible | 2 |
 | CAP-05 | Detectar lo que el modelo no explica y dar su causa probable | Detectores de residuo | U2-U4 | Descubrió que al registro de riego le falta el 89 % del agua del arándano y el 48 % de la del calabacín | Deseable | 3 |
 | CAP-06 | Medir la confianza: frescura del dato, disponibilidad y habilidad del gemelo | KPI y reglas R1-R4 | U1, U3 | Saber cuándo **no** decidir con el gemelo | Imprescindible | 2-3 |
-| CAP-07 | Simular escenarios «¿y si…?» sin tocar la finca | Escenarios del gemelo | U1 | ¿Cuántas horas aguanta un sector sin regar en una ola de calor? | Deseable | 4 (parcial) |
+| CAP-07 | Simular escenarios «¿y si…?» sin tocar la finca | Escenarios del gemelo y finca simulada con riego automático (§6.11) | U1, U4 | ¿Cuántas horas aguanta un sector sin regar en una ola de calor? ¿Qué se vería si el riego se pusiera en marcha solo al entrar en estrés? | Deseable | 4 (parcial) |
 | CAP-08 | Responder en lenguaje natural sin actuar | Asistente gobernado | U1, U4 | Consultar sin saber Grafana, con evidencia y sin inventar cifras | Deseable | 2-3 |
 | CAP-09 | Representar la finca en 3D y en paneles por usuario | Maqueta 3D, Grafana | U1-U4 | Comunicar el estado y localizar cada aviso en su sector | Deseable | 1-2 |
 | CAP-10 | Desplegarse y mantenerse de forma reproducible | Docker Compose, pruebas, copias | U3 | Cualquiera lo levanta en otra máquina y lo recupera tras un fallo | Imprescindible | — |
@@ -124,7 +125,7 @@ correcta no es «¿en qué nivel estoy?», sino «¿qué nivel necesita mi objet
 | S1, S2 tomate al aire libre | 2 · informativo | 2 | Sin riego desde julio: no hay dinámica que prever. Estado, avisos y KPI en casi tiempo real |
 | S3 tomate en maceta | 2 · informativo | 0 · no es un gemelo | La sonda apenas mide en primavera y marca 0 % desde julio. Solo se detecta y se avisa del fallo |
 | Escenarios y recalibración en línea | 4 · integral (parcial) | Demostrado, sin validar | Simula «¿y si…?» y recalibra un parámetro en línea (RLS), pero no hay datos para validar los escenarios |
-| Actuación automática | 5 · autónomo | **Descartado por diseño** | Ver la decisión de abajo |
+| Actuación automática | 5 · autónomo | **Descartado por diseño** | Ver la decisión de abajo. Se ensaya solo sobre una finca simulada (§6.11), que no cuenta como nivel alcanzado |
 
 **Decisión sobre el lazo de retorno.** El flujo automático de datos va de la finca al gemelo. Lo que vuelve es
 una **recomendación a una persona**: qué sector regar y cuándo, y qué sectores no usar para decidir. El
@@ -145,6 +146,11 @@ bruto y un caudalímetro en S5, habilidad ≥ 0,3 sostenida
 30 días en el sector y enclavamientos (no actuar con dato caducado, tope de litros al día, mando manual
 prioritario y válvula cerrada si se pierde el gemelo).
 
+La versión 7 ensaya ese lazo **solo en simulación** (§6.11): una finca simulada, con el tiempo real de agosto, en
+la que un controlador riega cada sector al entrar en estrés, con dos de esos enclavamientos (no regar con el dato
+caducado y un tope diario). Enseña qué se vería y prueba la cadena con un riego que funciona. No acerca la finca
+real al nivel 5: las condiciones de arriba siguen sin cumplirse, y por eso va siempre rotulada como simulación.
+
 ## 1.8 Alcance
 
 *Tabla 1.6. Qué entra y qué queda fuera, con el motivo.*
@@ -155,7 +161,7 @@ prioritario y válvula cerrada si se pierde el gemelo).
 | Humedad, CE y pH del suelo, telemetría de válvulas (minutos y litros) y tiempo (ERA5) | Fertirrigación: los canales N, P, K y pH de la unidad compartida no tienen calidad suficiente para modelarlos |
 | Modelos por sector con dato válido (S1, S2, S4 y S5) | S3: sonda averiada; solo se detecta el fallo |
 | Recomendar **cuándo** regar (horas hasta el umbral) | Recomendar **cuánto** regar: con el registro de riego incompleto en S4 y S5, ningún modelo sabe cuánto sube la humedad con un riego |
-| Avisos, KPI, escenarios, asistente, maqueta 3D y paneles | Actuación automática sobre las válvulas (§1.7) |
+| Avisos, KPI, escenarios, asistente, maqueta 3D y paneles. Una finca simulada con riego automático, rotulada como tal | Actuación automática sobre las válvulas (§1.7): solo se ensaya en la finca simulada |
 | Una sonda por sector, supuesta representativa | Heterogeneidad dentro del bancal: haría falta más de una sonda por sector |
 
 ## 1.9 Vista operacional (OV-1)

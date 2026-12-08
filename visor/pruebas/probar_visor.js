@@ -1,6 +1,7 @@
 // PRU-16 · Pruebas de la maqueta 3D (visor/gemelo_3d.html) en un Chromium sin pantalla.
 //   1. Tres anchos (1440, 760 y 400 px) en claro y oscuro: carga sin errores, sin desbordar y en el instante inicial.
 //   2. Interacción: clic en una etiqueta, cursor sobre la gráfica, reproducir, teclado y estados especiales.
+//      Y el modo «Simulación con riego»: siempre rotulado, con el riego automático a la vista y sin mezclarse con el real.
 //   3. Directo (con --directo): un broker MQTT local (TCP 1883 + WebSocket 9001) reproduce un trozo de la
 //      grabación como si fuera el kit, y el visor tiene que pintarlo.
 // Uso:  cd visor/pruebas && npm install && npx playwright install chromium && node probar_visor.js [--directo]
@@ -34,6 +35,11 @@ async function anchos(nav) {
         comprobar(!r.desborda, `${nombre}: no desborda a lo ancho`);
         comprobar(r.gl && r.etiquetas === 5, `${nombre}: maqueta dibujada con 5 etiquetas`);
         comprobar(r.i === 2779 && r.sel === 4 && r.hora === '07:10', `${nombre}: empieza el 13-ago a las 07:10 con S4`);
+        await pag.click('.modo button[data-modo="simulacion"]'); await pag.waitForTimeout(500);
+        const s = await pag.evaluate(() => ({ desborda: document.documentElement.scrollWidth > window.innerWidth,
+            rotulo: document.querySelector('.rotulo-sim'), visible: !document.querySelector('.rotulo-sim').hidden && document.querySelector('.rotulo-sim').getBoundingClientRect().width > 0,
+            texto: document.querySelector('.rotulo-sim').textContent }));
+        comprobar(s.visible && /Simulación/.test(s.texto) && /No son datos de la finca/.test(s.texto) && !s.desborda, `${nombre}: la simulación se ve rotulada y no desborda`);
         await pag.close();
     }
 }
@@ -58,6 +64,31 @@ async function interaccion(nav) {
     await pag.evaluate(() => { window.__visor.ir(2779); window.__visor.elegir(3); });
     await pag.waitForTimeout(300);
     comprobar(await pag.evaluate(() => document.querySelector('.p-pastilla').textContent === 'Sonda caída'), 'S3 se muestra como sonda caída, no como peligro');
+    // ---- simulación con riego automático: aparte, rotulada y con el riego a la vista
+    const etiquetas = () => pag.evaluate(() => [...document.querySelectorAll('.etq')].map(x => x.innerText.replace(/\s+/g, ' ')));
+    await pag.evaluate(() => window.__visor.ir(2779));
+    await pag.click('.modo button[data-modo="simulacion"]'); await pag.waitForTimeout(500);
+    let s = await pag.evaluate(() => ({ modo: window.__visor.modo, origen: window.__visor.D.origen, i: window.__visor.i, hora: document.querySelector('.r-hora').textContent,
+        rotulo: document.querySelector('.rotulo-sim').hidden ? '' : document.querySelector('.rotulo-sim').textContent, hash: location.hash, nota: document.querySelector('.p-nota').textContent }));
+    comprobar(s.modo === 'simulacion' && s.origen === 'simulacion' && /Simulación · riego automático ficticio/.test(s.rotulo) && /^Simulación/.test(s.nota),
+        'el modo «Simulación con riego» va rotulado en la maqueta y en la nota del sector');
+    comprobar(s.i === 0 && s.hora === '06:00' && /modo=simulacion/.test(s.hash), `la simulación empieza al amanecer del 25-jul y la dirección guarda el modo (${s.hash})`);
+    let et = await etiquetas();
+    comprobar(et.filter(x => /Estrés/.test(x)).length === 4 && !et.some(x => /Sonda caída/.test(x)), 'simulación: parte con cuatro sectores en estrés y sin sonda caída');
+    await pag.evaluate(() => window.__visor.ir(12)); await pag.waitForTimeout(300);
+    et = await etiquetas();
+    comprobar(et.filter(x => /Regando/.test(x)).length >= 3, `simulación: a las 08:00 el riego automático está regando (${et.filter(x => /Regando/.test(x)).length} sectores)`);
+    await pag.evaluate(() => window.__visor.ir(30)); await pag.waitForTimeout(300);
+    et = await etiquetas();
+    comprobar(et.every(x => /Óptimo/.test(x)), 'simulación: a las 11:00 los cinco sectores están en «Óptimo»');
+    await pag.keyboard.press('3'); await pag.waitForTimeout(300);
+    s = await pag.evaluate(() => ({ e: document.querySelector('.p-e').textContent, hh: document.querySelector('.p-hh').textContent, pastilla: document.querySelector('.p-pastilla').textContent }));
+    comprobar(/^\d+ %$/.test(s.e) && s.hh !== '—' && s.pastilla === 'Óptimo', `simulación: el S3 tiene sonda y gemelo (espera ${s.e}, regar en ${s.hh})`);
+    await pag.click('.modo button[data-modo="grabacion"]'); await pag.waitForTimeout(400);
+    s = await pag.evaluate(() => ({ modo: window.__visor.modo, origen: window.__visor.D.origen, i: window.__visor.i, oculto: document.querySelector('.rotulo-sim').hidden, hash: location.hash }));
+    comprobar(s.modo === 'grabacion' && s.origen === 'registro' && s.i === 2779 && s.oculto && !/simulacion/.test(s.hash), 'al volver a la grabación real se quita el rótulo y sigue donde estaba');
+    await pag.keyboard.press('3'); await pag.waitForTimeout(300);
+    comprobar(await pag.evaluate(() => document.querySelector('.p-e').textContent === 'sin gemelo'), 'en el registro real el S3 sigue sin gemelo');
     comprobar(e.length === 0, `interacción sin errores${e.length ? ' → ' + e.join(' | ') : ''}`);
     await pag.close();
 }
@@ -100,6 +131,13 @@ async function directo(nav) {
     broker.publicar('finca/gemelo/estado', { en_marcha: false }, 1, true); await pag.waitForTimeout(400);
     comprobar(await pag.evaluate(() => /caído/.test(document.querySelector('.d-gemelo').textContent) && document.body.dataset.gemelo === 'caido'),
         'directo: el testamento del gemelo se ve como «Gemelo caído»');
+    // el reproductor dice de dónde salen los datos (finca/origen, retenido): lo simulado se rotula también en directo
+    broker.publicar('finca/origen', { origen: 'simulacion', simulacion: true, nombre: 'Finca simulada con riego automático' }, 1, true); await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(() => !document.querySelector('.rotulo-sim').hidden && window.__visor.D.origen === 'simulacion' && window.__visor.D.umbrales[5].inicio === 70),
+        'directo: si el reproductor manda la simulación, la maqueta lo rotula y usa sus umbrales');
+    broker.publicar('finca/origen', { origen: 'registro', simulacion: false, nombre: 'Registro real de la finca' }, 1, true); await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(() => document.querySelector('.rotulo-sim').hidden && window.__visor.D.umbrales[5].inicio === 50),
+        'directo: al volver al registro real se quita el rótulo');
     // QoS 1 puede repetir un mensaje: el mismo aviso dos veces se apunta una sola
     const ultimoTs = filas[filas.length - 1][0][1].ts;
     const aviso = { ts: ultimoTs, sector: 'sector2', cultivo: 'tomate (suelo)', humedad: 19, tipo: 'peligro', nivel: 'alarma', mensaje: 'Peligro (aviso de prueba)' };

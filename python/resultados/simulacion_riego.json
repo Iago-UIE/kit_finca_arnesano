@@ -1,0 +1,252 @@
+{
+ "generado_con": {
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "semilla": 20250725
+ },
+ "ventana": {
+  "desde": "2025-07-25 06:00:00",
+  "hasta": "2025-09-01 00:00:00",
+  "dias": 37.8,
+  "filas": 5436,
+  "riego_automatico_desde": "2025-07-25 07:00:00"
+ },
+ "et0_mm_dia": 4.86,
+ "sectores": {
+  "1": {
+   "cultivo": "tomate (suelo)",
+   "real": {
+    "lecturas_validas_pct": 90.5,
+    "pct_peligro": 12.2,
+    "pct_estres": 87.8,
+    "pct_optimo": 0.0,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "riego_registrado_min": 0,
+    "riego_registrado_l": 0.0,
+    "riego_bruto_min": 0,
+    "riego_bruto_l_dia": 0.0
+   },
+   "simulada": {
+    "humedad_inicial": 23.9,
+    "pct_peligro": 0.0,
+    "pct_estres": 1.3,
+    "pct_optimo": 98.7,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "pct_estres_o_peligro_tras_el_primer_dia": 1.02,
+    "horas_hasta_optimo_desde_el_encendido": 2.0,
+    "episodio_de_estres_mas_largo_min": 30,
+    "riegos": 13,
+    "riegos_por_dia": 0.34,
+    "duracion_mediana_min": 146.0,
+    "riego_min": 2015,
+    "riego_l": 2216.0,
+    "riego_l_dia": 58.7,
+    "humedad_min": 23.8,
+    "humedad_max": 55.5,
+    "veces_que_salta_el_tope_diario": 0
+   },
+   "parametros": {
+    "kc": 1.15,
+    "agua_util_mm": 40.0,
+    "area_m2": 9.0,
+    "lluvia": false,
+    "caudal_l_min": 1.1,
+    "umbral_riego": 40,
+    "objetivo": 55.0,
+    "pp_por_mm": 1.0,
+    "sube_pp_h_regando": 6.6,
+    "baja_pp_dia_sin_regar": 5.59
+   }
+  },
+  "2": {
+   "cultivo": "tomate (suelo)",
+   "real": {
+    "lecturas_validas_pct": 90.3,
+    "pct_peligro": 67.5,
+    "pct_estres": 32.5,
+    "pct_optimo": 0.0,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "riego_registrado_min": 0,
+    "riego_registrado_l": 0.0,
+    "riego_bruto_min": 0,
+    "riego_bruto_l_dia": 0.0
+   },
+   "simulada": {
+    "humedad_inicial": 20.0,
+    "pct_peligro": 0.1,
+    "pct_estres": 1.5,
+    "pct_optimo": 98.5,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "pct_estres_o_peligro_tras_el_primer_dia": 1.17,
+    "horas_hasta_optimo_desde_el_encendido": 2.3,
+    "episodio_de_estres_mas_largo_min": 30,
+    "riegos": 12,
+    "riegos_por_dia": 0.32,
+    "duracion_mediana_min": 148.5,
+    "riego_min": 1924,
+    "riego_l": 2116.0,
+    "riego_l_dia": 56.1,
+    "humedad_min": 19.8,
+    "humedad_max": 55.5,
+    "veces_que_salta_el_tope_diario": 0
+   },
+   "parametros": {
+    "kc": 1.15,
+    "agua_util_mm": 45.0,
+    "area_m2": 8.0,
+    "lluvia": false,
+    "caudal_l_min": 1.1,
+    "umbral_riego": 40,
+    "objetivo": 55.0,
+    "pp_por_mm": 0.889,
+    "sube_pp_h_regando": 6.6,
+    "baja_pp_dia_sin_regar": 4.97
+   }
+  },
+  "3": {
+   "cultivo": "tomate (maceta)",
+   "real": {
+    "lecturas_validas_pct": 91.7,
+    "pct_peligro": 100.0,
+    "pct_estres": 0.0,
+    "pct_optimo": 0.0,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "riego_registrado_min": 0,
+    "riego_registrado_l": 0.0,
+    "riego_bruto_min": 0,
+    "riego_bruto_l_dia": 0.0
+   },
+   "simulada": {
+    "humedad_inicial": 51.8,
+    "pct_peligro": 0.0,
+    "pct_estres": 3.0,
+    "pct_optimo": 97.0,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "pct_estres_o_peligro_tras_el_primer_dia": 2.89,
+    "horas_hasta_optimo_desde_el_encendido": 0.3,
+    "episodio_de_estres_mas_largo_min": 30,
+    "riegos": 51,
+    "riegos_por_dia": 1.35,
+    "duracion_mediana_min": 31.0,
+    "riego_min": 1564,
+    "riego_l": 1720.0,
+    "riego_l_dia": 45.6,
+    "humedad_min": 51.8,
+    "humedad_max": 75.5,
+    "veces_que_salta_el_tope_diario": 0
+   },
+   "parametros": {
+    "kc": 1.15,
+    "agua_util_mm": 12.0,
+    "area_m2": 8.0,
+    "lluvia": false,
+    "caudal_l_min": 1.1,
+    "umbral_riego": 60,
+    "objetivo": 75.0,
+    "pp_por_mm": 4.167,
+    "sube_pp_h_regando": 30.94,
+    "baja_pp_dia_sin_regar": 23.29
+   }
+  },
+  "4": {
+   "cultivo": "calabacín",
+   "real": {
+    "lecturas_validas_pct": 93.6,
+    "pct_peligro": 0.0,
+    "pct_estres": 43.5,
+    "pct_optimo": 54.8,
+    "pct_exceso": 1.6,
+    "pct_saturacion": 0.1,
+    "riego_registrado_min": 1112,
+    "riego_registrado_l": 1223.0,
+    "riego_bruto_min": 2156,
+    "riego_bruto_l_dia": 62.8
+   },
+   "simulada": {
+    "humedad_inicial": 74.3,
+    "pct_peligro": 0.0,
+    "pct_estres": 2.5,
+    "pct_optimo": 97.5,
+    "pct_exceso": 0.0,
+    "pct_saturacion": 0.0,
+    "pct_estres_o_peligro_tras_el_primer_dia": 2.34,
+    "horas_hasta_optimo_desde_el_encendido": 0.7,
+    "episodio_de_estres_mas_largo_min": 30,
+    "riegos": 26,
+    "riegos_por_dia": 0.69,
+    "duracion_mediana_min": 79.5,
+    "riego_min": 2088,
+    "riego_l": 2297.0,
+    "riego_l_dia": 60.8,
+    "humedad_min": 73.7,
+    "humedad_max": 88.0,
+    "veces_que_salta_el_tope_diario": 0
+   },
+   "parametros": {
+    "kc": 0.95,
+    "agua_util_mm": 40.0,
+    "area_m2": 12.0,
+    "lluvia": false,
+    "caudal_l_min": 1.1,
+    "umbral_riego": 80,
+    "objetivo": 87.5,
+    "pp_por_mm": 1.25,
+    "sube_pp_h_regando": 6.19,
+    "baja_pp_dia_sin_regar": 5.77
+   }
+  },
+  "5": {
+   "cultivo": "arándano",
+   "real": {
+    "lecturas_validas_pct": 91.0,
+    "pct_peligro": 0.0,
+    "pct_estres": 63.5,
+    "pct_optimo": 23.5,
+    "pct_exceso": 0.3,
+    "pct_saturacion": 12.7,
+    "riego_registrado_min": 362,
+    "riego_registrado_l": 145.0,
+    "riego_bruto_min": 3294,
+    "riego_bruto_l_dia": 34.9
+   },
+   "simulada": {
+    "humedad_inicial": 87.1,
+    "pct_peligro": 0.0,
+    "pct_estres": 1.6,
+    "pct_optimo": 96.9,
+    "pct_exceso": 1.2,
+    "pct_saturacion": 0.4,
+    "pct_estres_o_peligro_tras_el_primer_dia": 1.61,
+    "horas_hasta_optimo_desde_el_encendido": 0.0,
+    "episodio_de_estres_mas_largo_min": 30,
+    "riegos": 26,
+    "riegos_por_dia": 0.69,
+    "duracion_mediana_min": 117.5,
+    "riego_min": 3028,
+    "riego_l": 1211.0,
+    "riego_l_dia": 32.1,
+    "humedad_min": 68.8,
+    "humedad_max": 100.0,
+    "veces_que_salta_el_tope_diario": 0
+   },
+   "parametros": {
+    "kc": 1.05,
+    "agua_util_mm": 20.0,
+    "area_m2": 6.5,
+    "lluvia": true,
+    "caudal_l_min": 0.4,
+    "umbral_riego": 70,
+    "objetivo": 85.0,
+    "pp_por_mm": 2.75,
+    "sube_pp_h_regando": 9.14,
+    "baja_pp_dia_sin_regar": 14.03
+   }
+  }
+ }
+}

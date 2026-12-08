@@ -1,6 +1,6 @@
 // Panel lateral del sector elegido: estado en grande, humedad con la edad del dato, lo que espera el gemelo,
 // gráfica de las últimas 48 h, los tres indicadores con su regla y los avisos recientes.
-import { CULTIVO, ESTADOS, COLOR_ESTADO, TINTA_ESTADO, TIPO, NIVEL, COLOR_NIVEL, NOTA, num, hora, fechaCorta, horasTexto, partes } from './textos.js';
+import { CULTIVO, ESTADOS, COLOR_ESTADO, TINTA_ESTADO, TIPO, NIVEL, COLOR_NIVEL, NOTA, NOTA_SIM, num, hora, fechaCorta, horasTexto, partes } from './textos.js';
 import { indexarAlertas, hasta, EDAD_MAX } from './estado.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -268,9 +268,11 @@ export function crearPanel(raiz, { alElegir }) {
         edad.classList.toggle('caducado', caducado);
         edad.querySelector('.p-edad-t').textContent = u === null ? 'todavía sin lecturas'
             : `${e.edad <= 0 ? 'medida' : 'último dato bueno'} a las ${hora(D.ts(u))} · ${edadTexto(e.edad)}${caducado ? ' · caducado' : ''}`;
-        $('.p-e').textContent = n === 3 ? 'sin gemelo' : (base && base.e != null ? `${num(base.e, 0)} %` : '—');
-        $('.p-hh').textContent = n === 3 ? '—' : (base ? horasTexto(base.hh) : '—');
-        $('.p-p24').textContent = n === 3 ? '—' : (base && base.p24 != null ? `${num(base.p24, 0)} %` : '—');
+        // en la finca real el S3 no tiene gemelo (su sonda está caída); en la finca simulada, sí
+        const sinGemelo = n === 3 && D.origen !== 'simulacion';
+        $('.p-e').textContent = sinGemelo ? 'sin gemelo' : (base && base.e != null ? `${num(base.e, 0)} %` : '—');
+        $('.p-hh').textContent = sinGemelo ? '—' : (base ? horasTexto(base.hh) : '—');
+        $('.p-p24').textContent = sinGemelo ? '—' : (base && base.p24 != null ? `${num(base.p24, 0)} %` : '—');
         raiz.classList.toggle('dato-viejo', caducado || e.sondaCaida);
 
         pintarGrafica();
@@ -318,7 +320,7 @@ export function crearPanel(raiz, { alElegir }) {
         if (!total) E('li', 'aviso-vacio', 'Ningún aviso todavía.', ol);
         const n24 = (() => { let c = 0; for (const lista of [L1, L0]) for (let k = hasta(lista, i); k >= 0 && lista[k][0] > i - 144; k--) if (lista[k][3] !== 'info') c++; return c; })();
         $('.p-avisos-n').textContent = n24 === 1 ? '1 en las últimas 24 h' : `${n24} en las últimas 24 h`;
-        $('.p-nota').textContent = NOTA[n];
+        $('.p-nota').textContent = (D.origen === 'simulacion' ? NOTA_SIM : NOTA)[n];
     }
 
     return { pintar };

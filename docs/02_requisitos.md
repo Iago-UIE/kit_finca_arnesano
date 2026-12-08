@@ -32,14 +32,14 @@ de ver cómo se comportaba el sistema, y se declara así.
 ## 2.2 Resumen
 
 <!-- inicio:resumen -->
-*Tabla 2.1. Resumen de los 37 requisitos.*
+*Tabla 2.1. Resumen de los 40 requisitos.*
 
 | Aspecto | Reparto |
 |---|---|
-| Prioridad | Imprescindible 23, Deseable 14 |
-| Método de verificación | Prueba 20, Análisis 6, Demostración 7, Inspección 4 |
-| Estado a 2026-12-04 | Cumple 29, Parcial 7, Pendiente 0, No cumple 1 |
-| Tipo | Funcional 13, Datos 5, Interfaz 4, Modelo 4, Seguridad 4, Despliegue 2, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
+| Prioridad | Imprescindible 24, Deseable 16 |
+| Método de verificación | Prueba 21, Análisis 6, Demostración 9, Inspección 4 |
+| Estado a 2026-12-04 | Cumple 30, Parcial 9, Pendiente 0, No cumple 1 |
+| Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
 ## 2.3 Lista de requisitos
@@ -86,6 +86,9 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-35** | Mensajes repetidos | Interfaz | Deseable | Prueba | CAP-04, CAP-08 | Cumple |
 | **REQ-36** | Datos que salen hacia el modelo de lenguaje | Seguridad | Imprescindible | Prueba | CAP-08 | Cumple |
 | **REQ-37** | Reconexión tras caer el broker | Funcional | Deseable | Demostración | CAP-10, CAP-06 | Cumple |
+| **REQ-38** | Finca simulada con riego automático y enclavamientos | Funcional | Deseable | Prueba | CAP-07, CAP-04 | Cumple |
+| **REQ-39** | Lo simulado va siempre rotulado y cada finca tiene su gemelo | Interfaz | Imprescindible | Demostración | CAP-07, CAP-09, CAP-03 | Parcial |
+| **REQ-40** | Actualización del flujo sin pasos manuales | Despliegue | Deseable | Demostración | CAP-10 | Parcial |
 <!-- fin:lista -->
 
 ## 2.4 Trazabilidad
@@ -97,14 +100,14 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|---|---|
 | **CAP-01** | Adquirir y validar los datos del campo, con su calidad y su hora | Imprescindible | REQ-01, REQ-02, REQ-03, REQ-04, REQ-33, REQ-34 |
 | **CAP-02** | Clasificar el estado agronómico de cada sector y guardar el histórico | Imprescindible | REQ-04, REQ-05 |
-| **CAP-03** | Prever la humedad y las horas hasta el umbral de riego | Imprescindible | REQ-06, REQ-07, REQ-08, REQ-09, REQ-10 |
-| **CAP-04** | Avisar a quien corresponde, con confirmación | Imprescindible | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17, REQ-35 |
+| **CAP-03** | Prever la humedad y las horas hasta el umbral de riego | Imprescindible | REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-39 |
+| **CAP-04** | Avisar a quien corresponde, con confirmación | Imprescindible | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17, REQ-35, REQ-38 |
 | **CAP-05** | Detectar lo que el modelo no explica y dar su causa probable | Deseable | REQ-17, REQ-18 |
 | **CAP-06** | Medir la confianza: frescura, disponibilidad y habilidad | Imprescindible | REQ-15, REQ-19, REQ-20, REQ-21, REQ-26, REQ-37 |
-| **CAP-07** | Simular escenarios «¿y si…?» sin tocar la finca | Deseable | REQ-22 |
+| **CAP-07** | Simular escenarios «¿y si…?» sin tocar la finca | Deseable | REQ-22, REQ-38, REQ-39 |
 | **CAP-08** | Responder en lenguaje natural sin actuar | Deseable | REQ-23, REQ-24, REQ-25, REQ-35, REQ-36 |
-| **CAP-09** | Representar la finca en 3D y en paneles por usuario | Deseable | REQ-26, REQ-27, REQ-28 |
-| **CAP-10** | Desplegarse y mantenerse de forma reproducible | Imprescindible | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33, REQ-37 |
+| **CAP-09** | Representar la finca en 3D y en paneles por usuario | Deseable | REQ-26, REQ-27, REQ-28, REQ-39 |
+| **CAP-10** | Desplegarse y mantenerse de forma reproducible | Imprescindible | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33, REQ-37, REQ-40 |
 <!-- fin:capacidades -->
 
 <!-- inicio:directa -->
@@ -149,6 +152,9 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-35** | CAP-04, CAP-08 | COMP-06, COMP-10, COMP-12 | PRU-23 | Cumple |
 | **REQ-36** | CAP-08 | COMP-10 | PRU-24 | Cumple |
 | **REQ-37** | CAP-10, CAP-06 | COMP-02, COMP-04, COMP-06, COMP-12 | PRU-28, PRU-16 | Cumple |
+| **REQ-38** | CAP-07, CAP-04 | COMP-14, COMP-03, COMP-04, COMP-06 | PRU-31, PRU-33, PRU-34 | Cumple |
+| **REQ-39** | CAP-07, CAP-09, CAP-03 | COMP-01, COMP-03, COMP-06, COMP-11, COMP-12, COMP-14 | PRU-32, PRU-16, PRU-17, PRU-34, PRU-26 | Parcial |
+| **REQ-40** | CAP-10 | COMP-13 | PRU-14, PRU-34 | Parcial |
 <!-- fin:directa -->
 
 <!-- inicio:inversa -->
@@ -156,19 +162,20 @@ de ver cómo se comportaba el sistema, y se declara así.
 
 | Componente | Nombre | Requisitos |
 |---|---|---|
-| **COMP-01** | Reproductor del CSV (simulador del activo) | REQ-01, REQ-02 |
+| **COMP-01** | Reproductor del CSV (simulador del activo) | REQ-01, REQ-02, REQ-39 |
 | **COMP-02** | Broker MQTT | REQ-01, REQ-21, REQ-27, REQ-33, REQ-37 |
-| **COMP-03** | Sombra digital: validar, clasificar y guardar | REQ-03, REQ-04, REQ-05, REQ-34 |
-| **COMP-04** | Reglas de alerta y vigilante | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, REQ-37 |
+| **COMP-03** | Sombra digital: validar, clasificar y guardar | REQ-03, REQ-04, REQ-05, REQ-34, REQ-38, REQ-39 |
+| **COMP-04** | Reglas de alerta y vigilante | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, REQ-37, REQ-38 |
 | **COMP-05** | Base de series temporales | REQ-04, REQ-16, REQ-34 |
-| **COMP-06** | Servicio del gemelo en línea | REQ-06, REQ-10, REQ-19, REQ-21, REQ-22, REQ-35, REQ-37 |
+| **COMP-06** | Servicio del gemelo en línea | REQ-06, REQ-10, REQ-19, REQ-21, REQ-22, REQ-35, REQ-37, REQ-38, REQ-39 |
 | **COMP-07** | Modelos y entrenamiento | REQ-07, REQ-08, REQ-09, REQ-10, REQ-17 |
 | **COMP-08** | Detectores de residuo | REQ-17, REQ-18 |
 | **COMP-09** | KPI y frescura del dato | REQ-19, REQ-20 |
 | **COMP-10** | Asistente gobernado | REQ-23, REQ-24, REQ-25, REQ-35, REQ-36 |
-| **COMP-11** | Paneles de Grafana | REQ-20, REQ-21, REQ-26 |
-| **COMP-12** | Maqueta 3D | REQ-20, REQ-27, REQ-28, REQ-32, REQ-35, REQ-37 |
-| **COMP-13** | Despliegue y operación | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33 |
+| **COMP-11** | Paneles de Grafana | REQ-20, REQ-21, REQ-26, REQ-39 |
+| **COMP-12** | Maqueta 3D | REQ-20, REQ-27, REQ-28, REQ-32, REQ-35, REQ-37, REQ-39 |
+| **COMP-13** | Despliegue y operación | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33, REQ-40 |
+| **COMP-14** | Finca simulada con riego automático | REQ-38, REQ-39 |
 
 *Tabla 2.6. Trazabilidad hacia atrás: qué requisitos verifica cada prueba.*
 
@@ -187,10 +194,10 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-11** | Escenarios: no cambian el estado y responden en el sentido físico | REQ-22 |
 | **PRU-12** | Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias | REQ-23, REQ-24 |
 | **PRU-13** | Registro encadenado: detecta una fila alterada | REQ-25 |
-| **PRU-14** | Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio | REQ-29 |
+| **PRU-14** | Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio | REQ-29, REQ-40 |
 | **PRU-15** | Despliegue en otra máquina (PC Windows del autor) | REQ-29 |
-| **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | REQ-20, REQ-21, REQ-27, REQ-37 |
-| **PRU-17** | Consultas Flux de Grafana con el analizador oficial de Flux | REQ-26 |
+| **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | REQ-20, REQ-21, REQ-27, REQ-37, REQ-39 |
+| **PRU-17** | Consultas Flux de Grafana con el analizador oficial de Flux | REQ-26, REQ-39 |
 | **PRU-18** | Fallos provocados en directo: sonda, red, pulso y servicio del gemelo | REQ-02, REQ-15, REQ-20, REQ-21, REQ-26 |
 | **PRU-19** | Copia de seguridad y restauración | REQ-30 |
 | **PRU-20** | Trazabilidad completa en los dos sentidos | REQ-31 |
@@ -199,11 +206,15 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-23** | Mensajes repetidos (QoS 1): avisos, preguntas y escenarios | REQ-35 |
 | **PRU-24** | Qué sale hacia el modelo de lenguaje y qué pasa si no contesta | REQ-36 |
 | **PRU-25** | Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación | REQ-01, REQ-04, REQ-06, REQ-16 |
-| **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34 |
+| **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34, REQ-39 |
 | **PRU-27** | Riego en la telemetría en bruto frente al registro procesado | REQ-18 |
 | **PRU-28** | Caída del broker con la demo en marcha | REQ-37 |
 | **PRU-29** | Umbral de riego estricto en el gemelo: justo en el umbral todavía no toca regar | REQ-06 |
 | **PRU-30** | Regla de la tabla «Qué hacer» emulada sobre agosto entero | REQ-26 |
+| **PRU-31** | Finca simulada: formato, determinismo, controlador, enclavamientos y parámetros | REQ-38 |
+| **PRU-32** | Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca | REQ-39 |
+| **PRU-33** | Finca simulada por el flujo y el servicio del kit, sin MQTT | REQ-38 |
+| **PRU-34** | Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro | REQ-38, REQ-39, REQ-40 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -548,7 +559,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-11 Paneles de Grafana |
 | Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto; PRU-30 Regla de la tabla «Qué hacer» emulada sobre agosto entero |
-| Estado y evidencia | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba. |
+| Estado y evidencia | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba. La versión 7 añade arriba la franja del origen de los datos (PRU-17 pasa; sin ejecutar). |
 
 #### REQ-27 · Maqueta 3D con datos
 
@@ -561,7 +572,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario |
 | Componentes | COMP-12 Maqueta 3D; COMP-02 Broker MQTT |
 | Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
-| Estado y evidencia | **Cumple**. 27 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo y reconexión. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
+| Estado y evidencia | **Cumple**. 40 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo, reconexión y el modo de simulación rotulado. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
 
 #### REQ-28 · Maqueta en formato estándar vinculada a los tags
 
@@ -586,8 +597,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
-| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Cumple**. PRU-14 pasa (5 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. |
+| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): sin levantar con Docker todavía (REQ-40). |
 
 #### REQ-30 · Operación documentada
 
@@ -613,7 +624,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-20 Trazabilidad completa en los dos sentidos; PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-06 ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56 |
-| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 52 comprobaciones en 4 bloques; con --todo, además 19 consultas, la tabla de decisión emulada sobre agosto, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml. |
+| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 80 comprobaciones en 4 bloques (39 de Python, 30 del flujo, 10 de arranque y la trazabilidad); con --todo, además 21 consultas, la tabla de decisión emulada sobre agosto, 40 de la maqueta, 11 del glTF, la grabación de agosto y la de la finca simulada. Integración continua en .github/workflows/pruebas.yml. |
 
 #### REQ-32 · Versiones fijadas y reproducibles
 
@@ -692,4 +703,43 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Componentes | COMP-02 Broker MQTT; COMP-04 Reglas de alerta y vigilante; COMP-06 Servicio del gemelo en línea; COMP-12 Maqueta 3D |
 | Pruebas | PRU-28 Caída del broker con la demo en marcha; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
 | Estado y evidencia | **Cumple**. Medido el 3-dic sin Docker: Node-RED y el gemelo vuelven en 5 s; la maqueta reintenta cada 3 s (PRU-16); el vigilante avisa del hueco. Las lecturas de ese rato se pierden (QoS 0). |
+
+#### REQ-38 · Finca simulada con riego automático y enclavamientos
+
+| Campo | Valor |
+|---|---|
+| Enunciado | El kit incluirá una finca simulada, con las mismas columnas que el registro y el tiempo real de la finca, en la que cada sector se riegue solo al entrar en estrés y deje de regarse en la franja óptima. El controlador no regará sin una lectura válida reciente y tendrá un tope diario. La generará un programa del kit, de forma reproducible y con el origen de cada parámetro escrito, y la cadena del kit la reproducirá sin falsas alarmas. |
+| Tipo · prioridad | Funcional · Deseable |
+| Criterio de aceptación | Mismas 36 columnas y el tiempo del dataset sin cambios; con la misma semilla, el mismo fichero. Después del primer día, menos del 5 % del tiempo en «Estrés» o «Peligro» en cada sector y ningún episodio de más de 60 min. Sin lectura, 0 min de riego; a los 30 min sin lectura, válvula cerrada; nunca más de 480 min al día. Por la cadena del kit: un aviso «regar» por riego, ningún otro aviso y el residuo por debajo de su umbral. |
+| Método de verificación | Prueba |
+| Origen (CONOPS) | CAP-07 Simular escenarios «¿y si…?» sin tocar la finca; CAP-04 Avisar a quien corresponde, con confirmación |
+| Componentes | COMP-14 Finca simulada con riego automático; COMP-03 Sombra digital: validar, clasificar y guardar; COMP-04 Reglas de alerta y vigilante; COMP-06 Servicio del gemelo en línea |
+| Pruebas | PRU-31 Finca simulada: formato, determinismo, controlador, enclavamientos y parámetros; PRU-33 Finca simulada por el flujo y el servicio del kit, sin MQTT; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro |
+| Estado y evidencia | **Cumple**. PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.9), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano. |
+
+#### REQ-39 · Lo simulado va siempre rotulado y cada finca tiene su gemelo
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Cada reproducción anunciará de dónde salen sus datos (registro real o simulación) en finca/origen, retenido y con QoS 1, y el fichero que se reproduce lo decidirá ese origen y nada más. La maqueta, InfluxDB, Grafana y la comprobación de la cadena lo enseñarán. Al cambiar el origen, el servicio del gemelo cargará los modelos de esa finca, vaciará su memoria y lo dirá en su estado. |
+| Tipo · prioridad | Interfaz · Imprescindible |
+| Criterio de aceptación | Con la simulación en marcha: finca/origen dice «simulacion», la maqueta enseña el rótulo en la grabación y en directo, la medida origen vale 1, verificar.py lo dice y finca/gemelo/estado da origen «simulacion» y sectores 1 a 5; al volver, «registro» y sectores 1, 2, 4 y 5. Un botón que declare «registro» no puede leer el fichero simulado. |
+| Método de verificación | Demostración |
+| Origen (CONOPS) | CAP-07 Simular escenarios «¿y si…?» sin tocar la finca; CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-03 Prever la humedad y las horas hasta el umbral de riego |
+| Componentes | COMP-01 Reproductor del CSV (simulador del activo); COMP-03 Sombra digital: validar, clasificar y guardar; COMP-06 Servicio del gemelo en línea; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D; COMP-14 Finca simulada con riego automático |
+| Pruebas | PRU-32 Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. PRU-32 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». La franja de Grafana pasa el analizador de Flux (PRU-17) pero no se ha ejecutado contra InfluxDB ni se ha visto en Grafana: pendiente en el PC (PRU-26). Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
+
+#### REQ-40 · Actualización del flujo sin pasos manuales
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Al actualizar el kit, si el flujo del volumen de Node-RED es el de una versión anterior sin cambios, se sustituirá solo por el nuevo, con copia del anterior y sin perder el token. Un flujo cambiado por quien lo usa no se tocará, y la comprobación de la cadena lo avisará. |
+| Tipo · prioridad | Despliegue · Deseable |
+| Criterio de aceptación | Flujo de la 6 o la 6.1 intacto → flujo de esta versión, copia en flows_anterior.json y el mismo flows_cred.json. Flujo con cualquier cambio → igual que estaba, y verificar.py falla diciendo que es antiguo. |
+| Método de verificación | Demostración |
+| Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
+| Componentes | COMP-13 Despliegue y operación |
+| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro |
+| Estado y evidencia | **Parcial**. PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker (PRU-34): el volumen con el flujo de la 6.1 queda con el de la 7 y la copia; con un flujo tocado a mano no cambia nada y verificar.py --simulacion da 11 fallos que señalan el flujo antiguo. Falta verlo con Docker: la imagen nueva no se ha construido en el entorno de trabajo. |
 <!-- fin:fichas -->

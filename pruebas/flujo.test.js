@@ -351,3 +351,79 @@ test('PRU-18 · de extremo a extremo en el flujo: desconectar S4 da sin_datos de
     paso(mas(TS, 160));                  // el aviso de vuelta sale con la fila siguiente
     assert.deepEqual(alertas.at(-1), [mas(TS, 160), 'datos_recuperados', 'sector4']);
 });
+
+// ---------------------------------------------------------------- PRU-32 · de dónde salen los datos: registro real o simulación
+const BOTON_SIM = () => JSON.parse(cargar().nodos.find(n => n.id === 'injectSim').payload);
+
+test('PRU-32 · el botón de la demo real reproduce el CSV de la finca y lo dice por finca/origen (retenido, QoS 1)', () => {
+    const { funciones, global, nodos } = cargar();
+    const boton = JSON.parse(nodos.find(n => n.id === 'inject002').payload);
+    const [csv, origen] = salidas(funciones['Configurar reproducción']({ payload: boton }));
+    assert.equal(csv[0].filename, '/data/datos/finca_arnesano_10min.csv');
+    assert.equal(origen[0].topic, 'finca/origen');
+    assert.equal(origen[0].retain, true);
+    assert.equal(origen[0].qos, 1);
+    assert.equal(origen[0].payload.origen, 'registro');
+    assert.equal(origen[0].payload.simulacion, false);
+    assert.equal(global.get('sectores').sector5.inicio, 50, 'umbrales del dataset');
+});
+
+test('PRU-32 · el botón de la simulación reproduce la finca simulada, lo rotula y riega el arándano al entrar en estrés', () => {
+    const { funciones, global } = cargar();
+    const boton = BOTON_SIM();
+    assert.equal(boton.origen, 'simulacion');
+    const [csv, origen] = salidas(funciones['Configurar reproducción']({ payload: boton }));
+    assert.equal(csv[0].filename, '/data/datos/finca_simulada_riego_auto.csv');
+    assert.deepEqual([origen[0].payload.origen, origen[0].payload.simulacion, origen[0].retain], ['simulacion', true, true]);
+    assert.match(origen[0].payload.nombre, /simulada/);
+    assert.equal(global.get('reproduccion').desde, '2025-07-25 06:00:00');
+    assert.equal(global.get('sectores').sector5.inicio, 70);
+    assert.equal(global.get('sectores').sector4.inicio, 80, 'los demás sectores, como en el dataset');
+    // y al volver a la demo real, vuelven los umbrales del dataset
+    funciones['Configurar reproducción']({ payload: { desde: '2025-07-25 00:00:00', hasta: '2025-09-01 00:00:00' } });
+    assert.equal(global.get('sectores').sector5.inicio, 50);
+    assert.equal(global.get('reproduccion').origen, 'registro');
+});
+
+test('PRU-32 · el fichero lo decide el origen: la finca simulada no se puede reproducir diciendo que es el registro', () => {
+    const SIMULADA = '/data/datos/finca_simulada_riego_auto.csv', REAL = '/data/datos/finca_arnesano_10min.csv';
+    for (const [payload, fichero, origen] of [
+        [{ origen: 'registro', fichero: SIMULADA }, REAL, 'registro'],          // un botón retocado a mano no cuela la simulación
+        [{ fichero: SIMULADA }, REAL, 'registro'],
+        [{ origen: 'simulacion', fichero: REAL }, SIMULADA, 'simulacion'],
+        [{ origen: 'otra cosa' }, REAL, 'registro']]) {
+        const { funciones, global } = cargar();
+        const [csv, aviso] = salidas(funciones['Configurar reproducción']({ payload }));
+        assert.deepEqual([csv[0].filename, aviso[0].payload.origen, global.get('reproduccion').fichero], [fichero, origen, fichero], JSON.stringify(payload));
+    }
+});
+
+test('PRU-32 · en la simulación la regla «regar» del arándano salta al 70 %; con el registro real, no', () => {
+    const leer = (ctx, h) => { const [mq] = salidas(ctx.funciones['Reglas de alerta']({ payload: { ts: TS, sector: 'sector5', humedad: h } })); return (mq || []).map(m => m.payload.tipo); };
+    const real = cargar();
+    real.funciones['Configurar reproducción']({ payload: {} });
+    assert.deepEqual([leer(real, 69), leer(real, 69), leer(real, 69)], [[], [], []]);
+    const sim = cargar();
+    sim.funciones['Configurar reproducción']({ payload: BOTON_SIM() });
+    assert.deepEqual([leer(sim, 69), leer(sim, 69), leer(sim, 69)], [[], [], ['regar']]);
+});
+
+test('PRU-32 · el origen se guarda en InfluxDB para que los paneles digan si lo que enseñan es una simulación', () => {
+    const { funciones, global } = cargar();
+    const [sim] = salidas(funciones['Registrar origen']({ topic: 'finca/origen', payload: { origen: 'simulacion', nombre: 'Finca simulada con riego automático' } }));
+    assert.equal(sim[0].measurement, 'origen');
+    assert.deepEqual(sim[0].payload, [{ simulacion: 1, nombre: 'Finca simulada con riego automático' }, { origen: 'simulacion' }]);
+    assert.equal(global.get('origen'), 'simulacion');
+    const [real] = salidas(funciones['Registrar origen']({ topic: 'finca/origen', payload: { origen: 'registro', nombre: 'Registro real de la finca' } }));
+    assert.deepEqual(real[0].payload, [{ simulacion: 0, nombre: 'Registro real de la finca' }, { origen: 'registro' }]);
+});
+
+test('PRU-32 · el nodo que lee el CSV toma el fichero del mensaje y el botón nuevo va al mismo reproductor', () => {
+    const { nodos } = cargar();
+    const N = Object.fromEntries(nodos.map(n => [n.id, n]));
+    assert.deepEqual([N.filein006.filename, N.filein006.filenameType], ['filename', 'msg']);
+    assert.deepEqual(N.injectSim.wires, [['functi005']]);
+    assert.deepEqual(N.functi005.wires, [['filein006'], ['mqttou012']]);
+    assert.equal(N.mqttinOrigen.topic, 'finca/origen');
+    assert.deepEqual(N.functiOrigen.wires, [['influx027']]);
+});

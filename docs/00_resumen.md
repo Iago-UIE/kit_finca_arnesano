@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -24,11 +24,16 @@ ese flujo hay cinco piezas en marcha:
 4. **Asistente**: contesta preguntas en castellano con su evidencia. No puede actuar.
 5. **Paneles de Grafana y maqueta 3D**, con la edad de cada dato junto a su valor.
 
+Aparte, y **solo en simulación**, hay una finca simulada con riego automático (§6.11): el mismo tiempo de
+agosto, un suelo simulado y un controlador que riega cada sector cuando entra en estrés. Enseña el lazo completo
+(estrés, decisión, riego y recuperación), que el registro real no deja ver porque en agosto el tomate no se regó.
+Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre la finca real.
+
 ## Cuatro decisiones y lo que se descartó
 
 | Decisión | Se descartó | Por qué (cifras en §3.6) |
 |---|---|---|
-| Recomendar con una persona en el lazo | Regar automáticamente | Ningún modelo sabe cuánto sube la humedad con un riego. Un riego equivocado cuesta más que un aviso tardío |
+| Recomendar con una persona en el lazo | Regar automáticamente | Ningún modelo sabe cuánto sube la humedad con un riego. Un riego equivocado cuesta más que un aviso tardío. El riego automático se enseña solo sobre una finca simulada (§6.11) |
 | Física y ecuación descubierta (SINDy), un modelo por sector | Aprendizaje automático puro | A 72 h el modelo puro falla por 22,6 pp en el arándano; SINDy, por 0,74 |
 | Avisos por umbral y confirmación en dos escalas | EWMA e Isolation Forest | EWMA detecta todos los eventos de S5, pero con 114 avisos por semana; Isolation Forest, con 13,6 en S4 y 30,8 en S5. Nadie atendería esa carga |
 | El modelo de lenguaje solo traduce la pregunta | Que responda con los datos | No puede inventar una cifra que no calcula, y no recibe datos de la finca |
@@ -43,8 +48,9 @@ ese flujo hay cinco piezas en marcha:
   finca). Si muere el servicio del gemelo, se ve en menos de 0,1 s. Si cae el broker, todo se reconecta solo en
   5 s y el hueco se avisa (tabla 8.4). También responde a un fallo que nadie provoca: a los 18 s de la demo
   salta el aviso de un corte real, el del 25-jul-2025, y a los 25 s vuelven los datos (§8.4.2).
-- **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor, `verificar.py` pasó sus 53
-  comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1).
+- **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor y con la versión 6, `verificar.py`
+  pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). Las versiones
+  6.1 y 7 no se han levantado aún con Docker.
 - **Un modelo está validado con datos que no vio.** En el arándano, la previsión a 24 h falla por 0,68 pp
   frente a 1,62 de «mañana igual que hoy» (habilidad 0,58), y a 72 h por 0,74 frente a 4,76 (§6.5).
 - **El gemelo encontró un fallo del dato y una fuente independiente lo confirmó.** Su residuo decía que en el
@@ -52,13 +58,20 @@ ese flujo hay cinco piezas en marcha:
   registro le falta el 89 % del riego, porque se riega a pulsos de 5 minutos y el procesado del dataset descarta
   los riegos de menos de 15 (§6.8).
 
+- **En simulación, el lazo se cierra.** En la finca simulada cada sector llega a «Óptimo» en 2,3 h como mucho
+  desde que se enciende el riego y pasa allí entre el 96,9 y el 98,7 % del tiempo. La cadena del kit da un aviso
+  «regar» por cada riego (128) y ninguna alarma más (§6.11 y §8.4.3). No es una validación del gemelo: la planta
+  simulada usa su misma ecuación.
+
 ## Lo que no funciona o no se ha comprobado
 
 - **La vista para quien decide estaba mal, y su corrección no se ha visto aún en Grafana.** Esa primera
   comprobación con Docker enseñó que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en
   el 71 % de la demo para S1) y «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y
   comprobados con el analizador de Flux y con una emulación de agosto entero, pero no ejecutados contra InfluxDB
-  (tablas 8.7 y 8.8).
+  (tablas 8.7 y 8.8). Lo mismo pasa con la franja que dice de dónde salen los datos, nueva en la versión 7.
+- **La finca simulada no está validada contra la finca.** Su agua útil y su superficie regada son supuestos, y el
+  lazo se cierra dentro del simulador: la cadena reproduce un riego ya calculado y no manda ninguna orden (§6.11).
 - **El gemelo no prevé el arándano cuando se riega.** En agosto su habilidad es −6,4, peor que no prever: el
   modelo no conoce el riego. El indicador lo marca y el asistente lo dice.
 - **En el calabacín la previsión no mejora a la persistencia** (habilidad 0,06). No se decide con ella.
@@ -73,7 +86,8 @@ telemetría en bruto y volver a calibrar.
 
 Informativo (nivel 2) en los cuatro sectores con dato. Predictivo (nivel 3) solo en el arándano y solo cuando
 no se riega. No llega a prescriptivo porque no sabe dosificar. No es autónomo por decisión de diseño. Por el
-flujo de datos es una **sombra digital** con una persona en el lazo de retorno (§1.7 y §8.5).
+flujo de datos es una **sombra digital** con una persona en el lazo de retorno (§1.7 y §8.5). La finca simulada
+no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca.
 
 ## Cómo está organizado el documento
 
@@ -82,13 +96,13 @@ flujo de datos es una **sombra digital** con una persona en el lazo de retorno (
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Sin contrastar con alguien ajeno (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 37 requisitos: 29 cumplen, 7 en parte y 1 no |
-| 3. Arquitectura y diseño | A3 | Hecho: 18 decisiones con su alternativa descartada |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos: 30 cumplen, 9 en parte y 1 no |
+| 3. Arquitectura y diseño | A3 | Hecho: 22 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
-| 6. Modelos | A6 | Hecho: 5 fichas, validación y límites de validez |
+| 6. Modelos | A6 | Hecho: 6 fichas (la sexta, la finca simulada), validación y límites de validez |
 | 7. Código y despliegue | A7 | Hecho. Sin historial de git. Desplegado con Docker el 3-dic en el PC del autor |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobación con Docker, límites y plan |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobación con Docker, la finca simulada por la cadena real, límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
 
@@ -99,5 +113,5 @@ flujo de datos es una **sombra digital** con una persona en el lazo de retorno (
 | Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
-| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho el 3-dic con la versión 6 en el PC Windows del autor: `verificar.py`, 53 de 53 (`docs/evidencias/`). Sin repetir con la 6.1 |
+| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho el 3-dic con la versión 6 en el PC Windows del autor: `verificar.py`, 53 de 53 (`docs/evidencias/`). Sin repetir con la 6.1 ni con la 7 |
 | Decisiones documentadas y trazadas | §3.6 y capítulo 2 | ✔ |

@@ -5,25 +5,28 @@ import { conectarMQTT } from './mqtt.js';
 import { crearEscena } from './escena.js';
 import { crearPanel, edadTexto } from './panel.js';
 import { vista, indexarAlertas } from './estado.js';
-import { TIPO, COLOR_NIVEL, num, hora, fecha, fechaCorta } from './textos.js';
+import { TIPO, COLOR_NIVEL, ROTULO_SIM, num, hora, fecha, fechaCorta } from './textos.js';
 
 const $ = q => document.querySelector(q);
 const INICIO = { i: 2779, s: 4 };                 // 13 de agosto, 07:10: el calabacín sube más de lo esperado
+const INICIO_SIM = { i: 0, s: 1 };                // la simulación se ve desde el principio: el tomate parte del 25 % real
+const GRABADOS = ['grabacion', 'simulacion'];     // los dos modos con barra de tiempo (el tercero es el directo)
 const VELOCIDADES = { lenta: 60, normal: 20, rapida: 5 };   // segundos de pantalla por cada día de datos
 const PUEDE_DIRECTO = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-async function cargar() {
-    const nodo = document.getElementById('datos');
+async function cargar(id = 'datos', fichero = 'datos_visor.json') {
+    const nodo = document.getElementById(id);
     if (nodo && nodo.textContent.trim().length > 2) return JSON.parse(nodo.textContent);
-    const r = await fetch('datos_visor.json');
-    if (!r.ok) throw new Error(`No se pudo leer datos_visor.json (${r.status})`);
+    const r = await fetch(fichero);
+    if (!r.ok) throw new Error(`No se pudo leer ${fichero} (${r.status})`);
     return r.json();
 }
 
 function leerHash() {
     const m = new URLSearchParams(location.hash.slice(1));
     const i = m.has('paso') ? Number(m.get('paso')) : NaN, s = m.has('sector') ? Number(m.get('sector')) : NaN;
-    return { i: Number.isInteger(i) && i >= 0 ? i : null, s: Number.isInteger(s) && s >= 1 && s <= 5 ? s : null };
+    return { i: Number.isInteger(i) && i >= 0 ? i : null, s: Number.isInteger(s) && s >= 1 && s <= 5 ? s : null,
+             modo: m.get('modo') === 'simulacion' ? 'simulacion' : 'grabacion' };
 }
 
 async function arrancar() {
@@ -31,12 +34,18 @@ async function arrancar() {
     try { bruto = await cargar(); }
     catch (err) { $('.cargando').textContent = `No se han podido cargar los datos: ${err.message}`; return; }
     const grabacion = new Grabacion(bruto);
-    let D = grabacion;
-    const h = PUEDE_DIRECTO ? leerHash() : { i: null, s: null };   // la dirección guarda el momento solo en el fichero del kit
-    let i = Math.min(h.i ?? INICIO.i, D.n - 1), sel = h.s ?? INICIO.s;
-    let iGrabacion = i;
+    // La finca simulada con riego automático va aparte y rotulada. Si no está, el visor funciona igual sin ese modo.
+    let brutoSim = null;
+    try { brutoSim = await cargar('datos-sim', 'datos_visor_simulada.json'); } catch { /* sin simulación */ }
+    const grabaciones = { grabacion, simulacion: brutoSim ? new Grabacion(brutoSim) : null };
+    const h = PUEDE_DIRECTO ? leerHash() : { i: null, s: null, modo: 'grabacion' };   // la dirección guarda el momento solo en el fichero del kit
+    let modo = h.modo === 'simulacion' && grabaciones.simulacion ? 'simulacion' : 'grabacion';
+    let D = grabaciones[modo];
+    const ini = modo === 'simulacion' ? INICIO_SIM : INICIO;
+    let i = Math.min(h.i ?? ini.i, D.n - 1), sel = h.s ?? ini.s;
+    const pos = { grabacion: modo === 'grabacion' ? i : INICIO.i, simulacion: modo === 'simulacion' ? i : INICIO_SIM.i };   // dónde se dejó cada uno
     let jugando = false, acumulado = 0, velocidad = 'normal';
-    let modo = 'grabacion', siguiendo = true, conexion = null, mensajes = 0, ultimoMensaje = 0;
+    let siguiendo = true, conexion = null, mensajes = 0, ultimoMensaje = 0;
 
     // ---------------------------------------------------------------- escena y panel
     let escena = null;
@@ -147,8 +156,8 @@ async function arrancar() {
         guardarHash();
     }
     function guardarHash() {
-        if (modo !== 'grabacion' || !PUEDE_DIRECTO) return;
-        try { history.replaceState(null, '', `#paso=${i}&sector=${sel}`); } catch { /* sin historia (iframe) */ }
+        if (!GRABADOS.includes(modo) || !PUEDE_DIRECTO) return;
+        try { history.replaceState(null, '', `#paso=${i}&sector=${sel}${modo === 'simulacion' ? '&modo=simulacion' : ''}`); } catch { /* sin historia (iframe) */ }
     }
 
     // ---------------------------------------------------------------- directo
@@ -194,7 +203,8 @@ async function arrancar() {
                 if (g !== generacion) return;
                 mensajes++; ultimoMensaje = Date.now();
                 if (D.mensaje(t, p)) programarRepintado();
-                if (t === 'finca/gemelo/estado') pintarDirecto();
+                if (t === 'finca/gemelo/estado') { pintarDirecto(); pintarRotulo(); }
+                if (t === 'finca/origen') pintarRotulo();
             },
             alEstado: e => {
                 if (g !== generacion) return;
@@ -210,19 +220,29 @@ async function arrancar() {
     function conectar() {
         if (conexion) { generacion++; conexion.cerrar(); }
         const url = $('#broker').value.trim() || 'ws://localhost:9001';
-        D = new EnDirecto(grabacion.umbrales);
+        D = new EnDirecto(grabacion.umbrales, grabaciones.simulacion ? grabaciones.simulacion.umbrales : null);
+        pintarRotulo();
         mensajes = 0; ultimoMensaje = 0; siguiendo = true; i = 0;
         $('.esperando').hidden = false;
         pintarDirecto('conectando');
         abrirSocket(url);
     }
+    // Lo simulado va siempre rotulado: el modo «Simulación con riego» y el directo cuando el reproductor manda la simulación
+    function pintarRotulo() {
+        const sim = D.origen === 'simulacion';
+        const r = $('.rotulo-sim');
+        r.hidden = !sim; r.textContent = sim ? ROTULO_SIM : '';
+        document.body.dataset.origen = sim ? 'simulacion' : 'registro';
+    }
     function ponerModo(m) {
-        if (m === modo) return;
+        if (m === modo || (m === 'simulacion' && !grabaciones.simulacion)) return;
+        const antes = modo;
+        if (GRABADOS.includes(antes) && D === grabaciones[antes]) pos[antes] = i;
         modo = m;
         document.querySelectorAll('.modo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
         document.body.dataset.modo = m;
+        jugando = false; pintarBoton();
         if (m === 'directo') {
-            iGrabacion = i; jugando = false; pintarBoton();
             cajaDirecto.hidden = false;
             $('.d-local').hidden = !PUEDE_DIRECTO; $('.d-publicada').hidden = PUEDE_DIRECTO;
             if (PUEDE_DIRECTO) conectar();
@@ -230,9 +250,10 @@ async function arrancar() {
             generacion++; clearTimeout(reintento);
             if (conexion) { conexion.cerrar(); conexion = null; }
             cajaDirecto.hidden = true; $('.esperando').hidden = true; document.body.dataset.gemelo = '';
-            D = grabacion; i = iGrabacion; siguiendo = true;
-            pintarMarcas(); aplicar(true);
+            D = grabaciones[m]; i = pos[m]; siguiendo = true;
+            pintarMarcas(); aplicar(true); guardarHash();
         }
+        pintarRotulo();
     }
     document.querySelectorAll('.modo button').forEach(b => b.addEventListener('click', () => ponerModo(b.dataset.modo)));
     $('#conectar').addEventListener('click', conectar);
@@ -258,7 +279,7 @@ async function arrancar() {
     let antes = performance.now(), t = 0;
     function bucle(ahora) {
         const real = Math.min(0.5, (ahora - antes) / 1000), dt = Math.min(0.1, real); antes = ahora; t += dt;
-        if (jugando && modo === 'grabacion') {
+        if (jugando && GRABADOS.includes(modo)) {
             acumulado += real * 144 / VELOCIDADES[velocidad];      // tiempo real: en un ordenador lento salta pasos, no se retrasa
             const pasos = Math.floor(acumulado);
             if (pasos > 0) {
@@ -275,6 +296,10 @@ async function arrancar() {
 
     pintarBoton();
     if (escena) escena.elegir(sel);
+    if (!grabaciones.simulacion) $('.modo button[data-modo="simulacion"]').hidden = true;
+    document.querySelectorAll('.modo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+    document.body.dataset.modo = modo;
+    pintarRotulo();
     pintarMarcas();
     aplicar(true);
     requestAnimationFrame(bucle);
@@ -295,7 +320,7 @@ async function arrancar() {
         });
     }
     const aBase64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let k = 0; k < b.length; k += 0x8000) s += String.fromCharCode.apply(null, b.subarray(k, k + 0x8000)); return btoa(s); };
-    window.__visor = { get i() { return i; }, get sel() { return sel; }, get D() { return D; }, ir: k => { i = k; aplicar(true); }, elegir, ponerModo,
+    window.__visor = { get i() { return i; }, get sel() { return sel; }, get D() { return D; }, get modo() { return modo; }, ir: k => { i = k; aplicar(true); }, elegir, ponerModo,
         exportarGLTF: async () => aBase64(await escena.exportar()) };
 }
 

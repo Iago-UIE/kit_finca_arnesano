@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A4 · Especificación de interfaces y catálogo de tags | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A4 · Especificación de interfaces y catálogo de tags | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 4.1 Sistemas externos y su conector
 
@@ -82,6 +82,8 @@ Todos los mensajes llevan además `ts`, la hora de la medida.
 | … · `ultima_lectura`, `edad_dato_min`, `edad_max_min`, `caducado` | Frescura: hora del último dato, su edad, la edad admisible (30 min) y si ha caducado | hora, min, min, sí o no | Igual | Servicio del gemelo |
 | `finca/alerta/<tipo>/<sector>` · `tipo`, `nivel`, `mensaje`, `humedad` | Aviso (14 tipos; tabla 8.5) | — | Al saltar. QoS 1 | Node-RED |
 | `finca/gemelo/estado` · `en_marcha` | Servicio del gemelo en marcha. `false` es su testamento | sí o no | Al arrancar y al caer. Retenido, QoS 1 | Servicio y broker |
+| … · `origen`, `finca`, `version` | Con qué finca trabaja el gemelo (registro real o simulada) y de qué versión del kit es | — | Al arrancar y cada vez que cambia el origen | Servicio del gemelo |
+| `finca/origen` · `origen`, `simulacion`, `nombre`, `desde`, `hasta` | **Procedencia** de lo que se reproduce: `registro` (la finca) o `simulacion` (la finca simulada, §6.11) | — | Al arrancar cada reproducción. Retenido, QoS 1 | Node-RED (reproductor) |
 
 ## 4.4 Mensajes, con ejemplos
 
@@ -113,6 +115,22 @@ finca/asistente/respuesta    {"id": "web-mx7a1xqd-tarqw", "origen": "reglas", "c
 finca/gemelo/estado          {"en_marcha": true, "creado": "2026-11-22 20:55", "sectores": {…}}
 ```
 
+Y estos, del 4-dic-2026, con la finca simulada en marcha (versión 7). El aviso `regar` salta a las 06:20, con la
+tercera lectura por debajo del umbral; la válvula no se abre hasta las 07:10, porque el riego automático de la
+simulación se enciende a las 07:00:
+
+```
+finca/origen                 {"origen": "simulacion", "simulacion": true, "nombre": "Finca simulada con riego
+                              automático", "desde": "2025-07-25 06:00:00", "hasta": "2025-09-01 00:00:00",
+                              "ts": "2026-12-04T05:22:51.917Z"}
+finca/gemelo/estado          {"en_marcha": true, "version": "7", "origen": "simulacion", "finca": "Finca simulada
+                              con riego automático", "creado": "2026-12-04 05:20", "sectores": {…}}
+finca/alerta/regar/sector1   {"ts": "2025-07-25 06:20:00", "sector": "sector1", "cultivo": "tomate (suelo)",
+                              "humedad": 24.2, "tipo": "regar", "nivel": "decision", "mensaje": "Regar: humedad
+                              24.2 % por debajo del umbral de riego (40 %) y la válvula está cerrada"}
+finca/sector1/riego          {"ts": "2025-07-25 07:10:00", "minutos": 10, "litros": 11, "valvula": 1}
+```
+
 ## 4.5 Valor, calidad y marca de tiempo
 
 Cada medida tiene que llevar tres cosas: el valor, su calidad y cuándo se midió.
@@ -129,6 +147,13 @@ la demo en vivo se guarda con la hora de llegada, porque de otro modo los datos 
 medida `crudo` y `ultima_lectura` en los KPI). Dos límites: la hora es la local de Italia y no lleva zona, tal
 como viene en el dataset («naive timestamps, no DST correction»); y los relojes de las sondas no se pueden
 comprobar, porque solo se dispone del registro.
+
+**Procedencia.** Desde la versión 7 hay dos orígenes posibles, el registro real y la finca simulada, y el dato
+tiene que decir cuál es el suyo. No viaja en cada mensaje: el reproductor lo anuncia una vez, retenido, en
+`finca/origen`, y el fichero que lee lo decide ese origen y nada más. Quien se suscribe después lo recibe igual.
+Node-RED lo guarda en la medida `origen`, el servicio del gemelo cambia de modelos y lo repite en su estado, y la
+maqueta y los paneles lo rotulan (REQ-39). Límite: en InfluxDB el origen queda apuntado en el tiempo, no en cada
+punto (§3.9).
 
 **Calidad.** Hay tres niveles, aunque todavía no viajan en un campo propio de cada mensaje.
 
@@ -162,6 +187,7 @@ comprobado en vivo el 3-dic-2026.*
 | Órdenes de escenario | 1 | El servicio del gemelo | Da la misma respuesta: un escenario no cambia nada (PRU-23) |
 | Preguntas al asistente | 1, con identificador único | El servicio del gemelo | Devuelve la primera respuesta y no la apunta otra vez (PRU-23) |
 | Respuestas y estado del servicio | 1 | Node-RED se suscribe con QoS 0 | Límite declarado: en ese tramo la entrega es «como mucho una vez» |
+| Origen de los datos | 1, retenido | Node-RED (para guardarlo) y el servicio del gemelo | No pasa nada: el servicio solo cambia de modelos si el origen es distinto del que tenía |
 
 En agosto entero se publicaron 269 avisos con QoS 1 y no llegó ninguno repetido. Los consumidores están
 preparados igualmente, porque QoS 1 permite la repetición.
@@ -189,6 +215,7 @@ reproducción de agosto, sin conflictos de tipo).*
 | `kpi` | Los tres KPI y su estado, `humedad`, `edad_dato_min`, `caducado`, `ultima_lectura` | `sector`, `modelo` | 4555 |
 | `alerta` | `mensaje`, `humedad` | `tipo`, `nivel`, `sector` | 269 |
 | `escenario`, `asistente`, `servicio` | Resultado de cada escenario; pregunta y respuesta; `en_marcha` | Las suyas | A petición |
+| `origen` (versión 7; no existía el 3-dic) | `simulacion` (0 = registro real, 1 = finca simulada), `nombre` | `origen` | Uno cada vez que arranca una reproducción |
 
 ## 4.7 Seguridad de la interfaz
 

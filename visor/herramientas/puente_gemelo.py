@@ -30,7 +30,11 @@ def limpio(x):
 
 
 info = json.loads((KIT / "python" / "modelos" / "gemelo.json").read_text(encoding="utf-8"))
-nucleo = Nucleo(info, registro=Registro(None))
+simulada = KIT / "python" / "modelos" / "gemelo_simulada.json"
+nucleo = Nucleo(info, registro=Registro(None),
+                info_simulada=json.loads(simulada.read_text(encoding="utf-8")) if simulada.exists() else None)
+if os.environ.get("GEMELO_ORIGEN"):          # grabar.js --simulacion: la finca simulada, con su gemelo
+    nucleo.cambiar_origen({"origen": os.environ["GEMELO_ORIGEN"]})
 for linea in sys.stdin:
     salida = []
     for topic, payload in json.loads(linea):

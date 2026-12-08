@@ -4,7 +4,7 @@
 #     python docs/herramientas/trazabilidad.py --comprobar (falla si hay huecos en la trazabilidad)
 # Estados: Cumple · Parcial · Pendiente (la prueba aún no se ha hecho) · No cumple
 
-version: "1.2"
+version: "1.3"
 fecha: "2026-12-04"
 
 capacidades:   # docs/01_conops.md, tabla 1.3
@@ -33,9 +33,10 @@ componentes:   # docs/03_diseno.md
   COMP-11: {nombre: "Paneles de Grafana", donde: "grafana/dashboards/ (técnico y vista para quien decide)"}
   COMP-12: {nombre: "Maqueta 3D", donde: "visor/"}
   COMP-13: {nombre: "Despliegue y operación", donde: "docker-compose.yml, Dockerfiles, node-red/arrancar.sh, scripts/"}
+  COMP-14: {nombre: "Finca simulada con riego automático", donde: "python/finca_simulada.py, evaluar_simulacion.py · datos/finca_simulada_riego_auto.csv · python/modelos/gemelo_simulada.json"}
 
 pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demostración | inspección
-  PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por tema y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (4-dic): 5472 filas en 4,9 s; 269 avisos (182 de residuo a 1 h: 58 en S4 y 124 en S5, iguales a gemelo.json); regenerada idéntica byte a byte. Frente a la v6 cambian 765 mensajes de 113 018, solo en horas_hasta_riego (umbral estricto, PRU-29)"}
+  PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por tema y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (4-dic): 5472 filas en 4,9 s; 269 avisos (182 de residuo a 1 h: 58 en S4 y 124 en S5, iguales a gemelo.json); regenerada idéntica byte a byte. Frente a la v6 cambian 765 mensajes de 113 018, solo en horas_hasta_riego (umbral estricto, PRU-29) Con el flujo de la versión 7 (4-dic) sale idéntica byte a byte"}
   PRU-02: {nombre: "Validación, cuarentena y lago de datos con valores límite", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 4 casos, 12 valores límite; la lectura fuera de rango queda en bruto con su valor"}
   PRU-03: {nombre: "Clasificación agronómica en los umbrales de cada cultivo", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 5 cultivos × 9 valores, estado retenido"}
   PRU-04: {nombre: "Reglas de alerta con secuencias de lecturas", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 10 secuencias (regar, peligro, sonda caída, congelada y recuperada, riego sin efecto, residuo con cambio de signo, formato)"}
@@ -48,10 +49,10 @@ pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demo
   PRU-11: {nombre: "Escenarios: no cambian el estado y responden en el sentido físico", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): estado intacto; más ET0 seca antes; más litros retrasan el umbral"}
   PRU-12: {nombre: "Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias", tipo: análisis, donde: "python/evaluar_asistente.py → resultados/asistente.md", resultado: "Hecha (22-nov): desarrollo F0,5 = 1,00; ciego F0,5 = 0,83; 9 salidas sucias controladas"}
   PRU-13: {nombre: "Registro encadenado: detecta una fila alterada", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): detecta la fila 3 alterada; la cadena sigue al reabrir"}
-  PRU-14: {nombre: "Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio", tipo: automática, donde: "pruebas/arranque_nodered.sh", resultado: "Pasa (3-dic): 5 de 5 casos"}
+  PRU-14: {nombre: "Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio", tipo: automática, donde: "pruebas/arranque_nodered.sh", resultado: "Pasa (4-dic): 10 de 10 casos. Los 5 del 3-dic y 5 de actualización: flujo de la 6 o 6.1 intacto → actualizado, con copia y el token conservado; el mismo con otro sangrado y otro orden → reconocido; con un cambio de quien lo usa → no se toca; el de esta versión → nada; la lista no confunde el flujo actual con los anteriores"}
   PRU-15: {nombre: "Despliegue en otra máquina (PC Windows del autor)", tipo: demostración, donde: "docs/07_despliegue.md · capturas/", resultado: "Hecha el 3-dic a las 22:11 en el PC Windows del autor, con Docker y la v6: los cinco servicios responden, el flujo está cargado y verificar.py pasa (docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt). Falta la captura de docker compose ps"}
-  PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, donde: "visor/pruebas/probar_visor.js", resultado: "Pasa (4-dic): 27 comprobaciones; 84 de 84 pasos en directo, estado del gemelo, aviso repetido y reconexión tras caer el broker"}
-  PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (4-dic): 19 de 19 consultas válidas, con la tabla «Qué hacer» corregida; todos sus campos existen en lo que Node-RED escribe. El analizador mira la sintaxis y los tipos, no el resultado"}
+  PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, donde: "visor/pruebas/probar_visor.js", resultado: "Pasa (4-dic): 40 comprobaciones; 84 de 84 pasos en directo, estado del gemelo, aviso repetido y reconexión tras caer el broker. Las 13 nuevas: el modo «Simulación con riego» rotulado en los tres anchos, riego automático a la vista, el S3 con sonda y gemelo en la simulada y sin gemelo en la real, vuelta a la grabación real sin mezclar, y el rótulo en directo al llegar finca/origen"}
+  PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (4-dic): 21 de 21 consultas válidas, con la tabla «Qué hacer» corregida y la franja del origen de los datos en los dos paneles; todos sus campos existen en lo que Node-RED escribe. El analizador mira la sintaxis y los tipos, no el resultado"}
   PRU-18: {nombre: "Fallos provocados en directo: sonda, red, pulso y servicio del gemelo", tipo: demostración, donde: "docs/08_verificacion.md §8.4 · pruebas/flujo.test.js", resultado: "Hecha (3-dic) sobre Mosquitto, Node-RED y el servicio en marcha, sin Docker: tabla 8.4. Con Docker, en el PC del autor, solo se ha repetido la caída de red (aviso en 2,5 s y vuelta en 0,2 s)"}
   PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, donde: "scripts/copia_seguridad.* · scripts/restaurar.*", resultado: "Pendiente: guiones escritos; sin ejecutar"}
   PRU-20: {nombre: "Trazabilidad completa en los dos sentidos", tipo: automática, donde: "docs/herramientas/trazabilidad.py --comprobar", resultado: "Pasa (3-dic): sin huecos; la comprobación detecta un hueco provocado"}
@@ -59,12 +60,16 @@ pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demo
   PRU-22: {nombre: "Revisión de credenciales y accesos", tipo: inspección, donde: "docs/04_interfaces.md §4.7", resultado: "Hecha (3-dic): broker sin usuario y token en el repositorio (ver REQ-33)"}
   PRU-23: {nombre: "Mensajes repetidos (QoS 1): avisos, preguntas y escenarios", tipo: automática, donde: "pruebas/test_modelos.py · visor/pruebas/probar_visor.js", resultado: "Pasa (3-dic): 3 pruebas y 1 en la maqueta. En vivo: la misma pregunta dos veces da una fila en el registro"}
   PRU-24: {nombre: "Qué sale hacia el modelo de lenguaje y qué pasa si no contesta", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): solo salen el esquema, la fecha y la pregunta; con el proveedor caído responden las reglas"}
-  PRU-25: {nombre: "Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación", tipo: demostración, donde: "docs/08_verificacion.md §8.4", resultado: "Hecha (3-dic): 113 018 mensajes en 18 min 24 s; los 113 005 guardados, idénticos; 269 avisos con QoS 1 y ninguno repetido; 88 009 puntos escritos sin conflictos de tipo. Repetida el 4-dic con la v6.1 y el broker sin espera de TCP: 112 992 de 113 002 idénticos; 10 avisos de vuelta del vigilante salen una lectura antes; 113 052 puntos escritos"}
-  PRU-26: {nombre: "Comprobación de la cadena desplegada, punto por punto", tipo: automática, donde: "python/verificar.py", resultado: "Pasa (3-dic a las 22:11, PC del autor, Docker, v6): 53 de 53, con InfluxDB y las 19 consultas de Grafana. Su salida enseñó dos filas de la tabla «Qué hacer» que se contradecían y que ninguna comprobación miraba. La v6.1 añade esa comprobación, la de versiones (56 en total) y el reconocimiento de los cortes reales de los datos, con su prueba unitaria y cinco casos sin Docker contra un servidor de pega (docs/evidencias/); sin repetir con Docker"}
+  PRU-25: {nombre: "Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación", tipo: demostración, donde: "docs/08_verificacion.md §8.4", resultado: "Hecha (3-dic): 113 018 mensajes en 18 min 24 s; los 113 005 guardados, idénticos; 269 avisos con QoS 1 y ninguno repetido; 88 009 puntos escritos sin conflictos de tipo. Repetida el 4-dic con la v6.1 y el broker sin espera de TCP: 112 992 de 113 002 idénticos; 10 avisos de vuelta del vigilante salen una lectura antes; 113 052 puntos escritos. Con el flujo de la versión 7 no se ha repetido agosto entero por la cadena real: la grabación sin MQTT sale idéntica (PRU-01) y la comprobación de la cadena pasa con la demo real (PRU-26, caso F)"}
+  PRU-26: {nombre: "Comprobación de la cadena desplegada, punto por punto", tipo: automática, donde: "python/verificar.py", resultado: "Pasa (3-dic a las 22:11, PC del autor, Docker, v6): 53 de 53, con InfluxDB y las 19 consultas de Grafana. Su salida enseñó dos filas de la tabla «Qué hacer» que se contradecían y que ninguna comprobación miraba. La v6.1 añade esa comprobación, la de versiones (56 en total) y el reconocimiento de los cortes reales de los datos, con su prueba unitaria y cinco casos sin Docker contra un servidor de pega (docs/evidencias/); sin repetir con Docker. La versión 7 añade el origen de los datos (reproductor, InfluxDB y gemelo), la opción --simulacion y la franja de Grafana: 58 comprobaciones sin opciones, 61 con --con-fallo o con --simulacion y 64 con las dos; siete casos sin Docker (docs/evidencias/verificar_v7_sin_docker_2026-12-04.txt), dos de ellos con fallos esperados. Pendiente de repetir con Docker en el PC"}
   PRU-27: {nombre: "Riego en la telemetría en bruto frente al registro procesado", tipo: análisis, donde: "python/comprobar_riego_bruto.py → resultados/riego_bruto.md", resultado: "Hecha (3-dic): al registro le falta el 89 % del riego de S5 y el 48 % del de S4"}
   PRU-28: {nombre: "Caída del broker con la demo en marcha", tipo: demostración, donde: "docs/08_verificacion.md §8.4", resultado: "Hecha (3-dic, sin Docker): reconexión sola en 5 s; se pierden las lecturas de ese rato y el vigilante avisa del hueco"}
   PRU-29: {nombre: "Umbral de riego estricto en el gemelo: justo en el umbral todavía no toca regar", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (4-dic). Antes el gemelo daba 0 horas con la humedad justo en el umbral, y Node-RED y el dataset piden estar por debajo: en S4 pasaba en 758 lecturas de agosto"}
   PRU-30: {nombre: "Regla de la tabla «Qué hacer» emulada sobre agosto entero", tipo: análisis, donde: "grafana/pruebas/emular_tabla.py → emulacion_agosto.txt", resultado: "Hecha (4-dic): con la regla de la v6, la tabla dice «Sin datos» de S1 en el 71 % de las filas y de S2 y S3 en el 69 %, con lecturas de hace 30 min o menos, y «Óptimo» con «regar ya» en el 14,5 % de las de S4. Con la v6.1, ninguna fila se contradice. Emula la regla: no ejecuta la consulta Flux"}
+  PRU-31: {nombre: "Finca simulada: formato, determinismo, controlador, enclavamientos y parámetros", tipo: automática, donde: "pruebas/test_simulacion.py", resultado: "Pasa (4-dic): 13 pruebas. Mismas 36 columnas y el tiempo real intacto; con la misma semilla, el mismo fichero; abre tras 3 lecturas bajo el umbral y cierra en el objetivo; sin lectura no riega, a los 30 min a ciegas cierra y el tope diario corta; tras el primer día, entre el 1,0 y el 2,9 % del tiempo en estrés y episodios de 30 min como mucho; el agua simulada de S4 y S5 queda un 3 % y un 8 % por debajo de la real. Con otra agua útil u otra superficie (nueve combinaciones), todos los sectores siguen por encima del 94 % en «Óptimo», pero cambian los riegos y el agua (tabla 6.16)"}
+  PRU-32: {nombre: "Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca", tipo: automática, donde: "pruebas/flujo.test.js · pruebas/test_simulacion.py", resultado: "Pasa (4-dic): 6 pruebas del flujo y 3 del servicio. El botón de la simulación publica finca/origen y lee el CSV simulado; un botón que declare «registro» nunca lo lee; «Registrar origen» escribe la medida; el servicio cambia de modelos con el origen, vacía la memoria y, sin modelos de la simulada, sigue con los reales"}
+  PRU-33: {nombre: "Finca simulada por el flujo y el servicio del kit, sin MQTT", tipo: automática, donde: "visor/herramientas/grabar.js --simulacion · python/evaluar_simulacion.py --comprobar", resultado: "Pasa (4-dic): 5436 filas; 128 avisos, todos «regar», uno por riego (S1 13, S2 12, S3 51, S4 26, S5 26); residuo de 0,22 pp RMS y 0,99 pp como máximo (umbral 2 pp); el KPI de estrés no pasa de 2 h en 24 h tras el primer día. La habilidad a 7 días baja del umbral 47 h en S3 y 34 h en S5"}
+  PRU-34: {nombre: "Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro", tipo: demostración, donde: "docs/08_verificacion.md §8.4.3 · docs/evidencias/ (finca_simulada_cadena_real y verificar_v7_sin_docker, 4-dic)", resultado: "Hecha (4-dic) con Mosquitto, Node-RED 4.1 y el servicio de verdad. El flujo de la 6.1 del volumen se actualiza solo, con copia; uno tocado a mano no se pisa. El aviso finca/origen queda retenido y Node-RED escribe la medida origen; el servicio cambia de gemelo en los dos sentidos; la maqueta en directo pone y quita el rótulo. La simulación entera: 5436 filas en 18 min 16 s, 124 089 mensajes; los 124 051 comparables guardados, idénticos a la grabación sin MQTT; 128 avisos «regar» con QoS 1, ninguno repetido; 124 094 escrituras sin conflictos de tipo. verificar.py: 58, 61 y 64 comprobaciones según las opciones, y los fallos esperados en dos casos provocados. Sin repetir con Docker"}
 
 requisitos:
   # ---------------------------------------------------------------- CAP-01 · adquirir y validar
@@ -387,7 +392,7 @@ requisitos:
     componentes: [COMP-11]
     pruebas: [PRU-17, PRU-18, PRU-26, PRU-30]
     estado: Parcial
-    evidencia: "El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba."
+    evidencia: "El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). La consulta corregida está sin ejecutar contra InfluxDB: verificar.py lo comprueba. La versión 7 añade arriba la franja del origen de los datos (PRU-17 pasa; sin ejecutar)."
   - id: REQ-27
     nombre: Maqueta 3D con datos
     tipo: Interfaz de usuario
@@ -399,7 +404,7 @@ requisitos:
     componentes: [COMP-12, COMP-02]
     pruebas: [PRU-16]
     estado: Cumple
-    evidencia: "27 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo y reconexión. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/)."
+    evidencia: "40 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo, reconexión y el modo de simulación rotulado. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/)."
   - id: REQ-28
     nombre: Maqueta en formato estándar vinculada a los tags
     tipo: Datos
@@ -424,7 +429,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-14, PRU-15, PRU-26]
     estado: Cumple
-    evidencia: "PRU-14 pasa (5 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit."
+    evidencia: "PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): sin levantar con Docker todavía (REQ-40)."
   - id: REQ-30
     nombre: Operación documentada
     tipo: Despliegue
@@ -448,7 +453,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-20, PRU-02, PRU-06]
     estado: Cumple
-    evidencia: "sh scripts/probar.sh (o scripts\\probar.ps1) ejecuta 52 comprobaciones en 4 bloques; con --todo, además 19 consultas, la tabla de decisión emulada sobre agosto, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml."
+    evidencia: "sh scripts/probar.sh (o scripts\\probar.ps1) ejecuta 80 comprobaciones en 4 bloques (39 de Python, 30 del flujo, 10 de arranque y la trazabilidad); con --todo, además 21 consultas, la tabla de decisión emulada sobre agosto, 40 de la maqueta, 11 del glTF, la grabación de agosto y la de la finca simulada. Integración continua en .github/workflows/pruebas.yml."
   - id: REQ-32
     nombre: Versiones fijadas y reproducibles
     tipo: Mantenimiento
@@ -522,3 +527,41 @@ requisitos:
     pruebas: [PRU-28, PRU-16]
     estado: Cumple
     evidencia: "Medido el 3-dic sin Docker: Node-RED y el gemelo vuelven en 5 s; la maqueta reintenta cada 3 s (PRU-16); el vigilante avisa del hueco. Las lecturas de ese rato se pierden (QoS 0)."
+  # ---------------------------------------------------------------- CAP-07 · finca simulada con riego automático (versión 7)
+  - id: REQ-38
+    nombre: Finca simulada con riego automático y enclavamientos
+    tipo: Funcional
+    prioridad: Deseable
+    texto: "El kit incluirá una finca simulada, con las mismas columnas que el registro y el tiempo real de la finca, en la que cada sector se riegue solo al entrar en estrés y deje de regarse en la franja óptima. El controlador no regará sin una lectura válida reciente y tendrá un tope diario. La generará un programa del kit, de forma reproducible y con el origen de cada parámetro escrito, y la cadena del kit la reproducirá sin falsas alarmas."
+    criterio: "Mismas 36 columnas y el tiempo del dataset sin cambios; con la misma semilla, el mismo fichero. Después del primer día, menos del 5 % del tiempo en «Estrés» o «Peligro» en cada sector y ningún episodio de más de 60 min. Sin lectura, 0 min de riego; a los 30 min sin lectura, válvula cerrada; nunca más de 480 min al día. Por la cadena del kit: un aviso «regar» por riego, ningún otro aviso y el residuo por debajo de su umbral."
+    verificacion: Prueba
+    capacidades: [CAP-07, CAP-04]
+    componentes: [COMP-14, COMP-03, COMP-04, COMP-06]
+    pruebas: [PRU-31, PRU-33, PRU-34]
+    estado: Cumple
+    evidencia: "PRU-31 pasa: entre el 1,0 y el 2,9 % del tiempo en estrés tras el primer día, episodios de 30 min como mucho y en «Óptimo» del 96,9 al 98,7 % del tiempo; los enclavamientos, con casos provocados (el tope no salta ninguna vez en agosto). PRU-33 pasa: 128 avisos «regar» para 128 riegos y ninguno más; residuo máximo de 0,99 pp frente a 2 pp. A la vista y fuera del criterio: la habilidad a 7 días baja de 0,1 durante 47 h en la maceta y 34 h en el arándano. El agua útil y la superficie son supuestos; no está validada contra la finca (tabla 8.9), y los enclavamientos no se pueden provocar en directo porque el riego simulado va calculado de antemano."
+  - id: REQ-39
+    nombre: Lo simulado va siempre rotulado y cada finca tiene su gemelo
+    tipo: Interfaz
+    prioridad: Imprescindible
+    texto: "Cada reproducción anunciará de dónde salen sus datos (registro real o simulación) en finca/origen, retenido y con QoS 1, y el fichero que se reproduce lo decidirá ese origen y nada más. La maqueta, InfluxDB, Grafana y la comprobación de la cadena lo enseñarán. Al cambiar el origen, el servicio del gemelo cargará los modelos de esa finca, vaciará su memoria y lo dirá en su estado."
+    criterio: "Con la simulación en marcha: finca/origen dice «simulacion», la maqueta enseña el rótulo en la grabación y en directo, la medida origen vale 1, verificar.py lo dice y finca/gemelo/estado da origen «simulacion» y sectores 1 a 5; al volver, «registro» y sectores 1, 2, 4 y 5. Un botón que declare «registro» no puede leer el fichero simulado."
+    verificacion: Demostración
+    capacidades: [CAP-07, CAP-09, CAP-03]
+    componentes: [COMP-01, COMP-03, COMP-06, COMP-11, COMP-12, COMP-14]
+    pruebas: [PRU-32, PRU-16, PRU-17, PRU-34, PRU-26]
+    estado: Parcial
+    evidencia: "PRU-32 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». La franja de Grafana pasa el analizador de Flux (PRU-17) pero no se ha ejecutado contra InfluxDB ni se ha visto en Grafana: pendiente en el PC (PRU-26). Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior."
+  # ---------------------------------------------------------------- CAP-10 · actualización
+  - id: REQ-40
+    nombre: Actualización del flujo sin pasos manuales
+    tipo: Despliegue
+    prioridad: Deseable
+    texto: "Al actualizar el kit, si el flujo del volumen de Node-RED es el de una versión anterior sin cambios, se sustituirá solo por el nuevo, con copia del anterior y sin perder el token. Un flujo cambiado por quien lo usa no se tocará, y la comprobación de la cadena lo avisará."
+    criterio: "Flujo de la 6 o la 6.1 intacto → flujo de esta versión, copia en flows_anterior.json y el mismo flows_cred.json. Flujo con cualquier cambio → igual que estaba, y verificar.py falla diciendo que es antiguo."
+    verificacion: Demostración
+    capacidades: [CAP-10]
+    componentes: [COMP-13]
+    pruebas: [PRU-14, PRU-34]
+    estado: Parcial
+    evidencia: "PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker (PRU-34): el volumen con el flujo de la 6.1 queda con el de la 7 y la copia; con un flujo tocado a mano no cambia nada y verificar.py --simulacion da 11 fallos que señalan el flujo antiguo. Falta verlo con Docker: la imagen nueva no se ha construido en el entorno de trabajo."

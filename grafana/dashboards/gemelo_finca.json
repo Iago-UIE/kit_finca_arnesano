@@ -66,11 +66,94 @@
   },
   "panels": [
     {
+      "type": "stat",
+      "title": "De dónde salen los datos que se ven",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "description": "El botón que arranca la reproducción en Node-RED dice de dónde salen los datos: el registro real de la finca o la finca simulada con riego automático (un escenario ficticio, no datos de la finca).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n    |> range(start: -30d)\n    |> filter(fn: (r) => r._measurement == \"origen\" and r._field == \"simulacion\")\n    |> group()\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sin dato: arranca una reproducción en Node-RED",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5E6660",
+                "value": null
+              },
+              {
+                "color": "#B7791F",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Registro real de la finca",
+                  "color": "#5E6660",
+                  "index": 0
+                },
+                "1": {
+                  "text": "SIMULACIÓN · riego automático ficticio · no son datos de la finca",
+                  "color": "#B7791F",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 22
+        }
+      },
+      "id": 12
+    },
+    {
       "type": "text",
       "title": "",
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 2,
         "w": 24,
         "h": 5
       },
@@ -85,7 +168,7 @@
       "title": "Servicio del gemelo (R4)",
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 7,
         "w": 5,
         "h": 4
       },
@@ -163,7 +246,7 @@
       "title": "Última humedad recibida hace (R4)",
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 11,
         "w": 5,
         "h": 4
       },
@@ -227,7 +310,7 @@
       "description": "R1: edad máxima admisible 30 min de la finca. R2: «Último dato» es la hora de la finca de la última lectura válida. R3: si el dato está caducado la fila se marca en rojo y NO es el estado actual. Si la habilidad no se ha podido calcular en la última hora, se ve la última calculada con estado «sin dato».",
       "gridPos": {
         "x": 5,
-        "y": 5,
+        "y": 7,
         "w": 19,
         "h": 8
       },
@@ -667,7 +750,7 @@
       "description": "Previsión de un paso (10 min) de cada modelo frente a la medida. measurement gemelo.",
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 15,
         "w": 12,
         "h": 9
       },
@@ -780,7 +863,7 @@
       "description": "Líneas discontinuas rojas: banda de ±2 pp del residuo de 10 min. Gris: banda del residuo a 1 h (la elige entrenar_gemelo.py con un presupuesto de 1 aviso al día). 3 lecturas seguidas fuera = aviso.",
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 15,
         "w": 12,
         "h": 9
       },
@@ -957,7 +1040,7 @@
       "description": "Con el modelo de previsión del sector y la ET0 de las últimas 24 h. Sin valor = más de 72 h.",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 24,
         "w": 8,
         "h": 7
       },
@@ -1034,7 +1117,7 @@
       "description": "Por debajo de 0,1 (línea discontinua) el gemelo no mejora a «mañana igual que hoy»: no usar su previsión. Recortado en −2.",
       "gridPos": {
         "x": 8,
-        "y": 22,
+        "y": 24,
         "w": 8,
         "h": 7
       },
@@ -1153,7 +1236,7 @@
       "description": "Coeficiente de evapotranspiración del balance FAO-56; mínimos cuadrados recursivos con olvido 0,98.",
       "gridPos": {
         "x": 16,
-        "y": 22,
+        "y": 24,
         "w": 8,
         "h": 7
       },
@@ -1227,7 +1310,7 @@
       "title": "Alertas recientes",
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 31,
         "w": 12,
         "h": 9
       },
@@ -1298,7 +1381,7 @@
       "title": "Asistente: últimas preguntas (origen y confianza)",
       "gridPos": {
         "x": 12,
-        "y": 29,
+        "y": 31,
         "w": 12,
         "h": 9
       },

@@ -23,6 +23,16 @@ export const NOTA = {
     5: 'Recibe riegos por pulsos que no están en el registro de riego: el gemelo los ve como subidas sin causa.',
 };
 
+// Las mismas notas para la finca simulada con riego automático (python/finca_simulada.py): no son datos de la finca
+export const NOTA_SIM = {
+    1: 'Simulación. La válvula se abre cuando la sonda lleva 30 min por debajo del 40 % y se cierra al 55 %. Parte del 24 % real del 25 de julio.',
+    2: 'Simulación. La válvula se abre cuando la sonda lleva 30 min por debajo del 40 % y se cierra al 55 %. Parte del 20 % real del 25 de julio.',
+    3: 'Simulación. Aquí la sonda funciona. La maceta tiene poco sustrato: se seca en menos de un día y se riega a diario.',
+    4: 'Simulación. Riega por debajo del 80 % y para al 87,5 %. Gasta unos 60 L al día, como la finca real en agosto.',
+    5: 'Simulación. Riega al entrar en estrés (70 %), no al 50 % del dataset. Es el único sector al que le llega la lluvia.',
+};
+export const ROTULO_SIM = 'Simulación · riego automático ficticio. No son datos de la finca.';
+
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 const nf0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

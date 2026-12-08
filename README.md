@@ -12,6 +12,13 @@ residuo** comparados con el protocolo de la S09, un **panel de Grafana** que se 
 Es el mismo esquema que la práctica de Helsinki (broker → Node-RED → InfluxDB → Grafana), pero con
 datos agrícolas reales y la lógica del proyecto.
 
+**Desde la versión 7 hay además una finca simulada con riego automático** (botón «▶ Demo: riego automático
+(simulación)» en Node-RED y «Simulación con riego» en la maqueta): el mismo tiempo de agosto de 2025, un suelo
+simulado y un controlador que abre cada válvula cuando su sector entra en estrés y la cierra en la franja óptima.
+**No son datos de la finca** y va siempre rotulada como simulación. El registro real sigue al lado, sin tocar,
+porque de él salen las cifras y el hallazgo del proyecto. Ver
+[La finca simulada con riego automático](#la-finca-simulada-con-riego-automático).
+
 **Documentación técnica** (resumen, CONOPS, requisitos, diseño, interfaces, maqueta, modelos, despliegue,
 verificación): carpeta [`docs/`](docs/README.md). **Pruebas automáticas**: `sh scripts/probar.sh` (o
 `scripts\probar.ps1` en Windows). **Comprobar la cadena en marcha**: `docker compose exec gemelo python
@@ -26,11 +33,14 @@ kit-finca/
 ├── docker-compose.yml               Mosquitto + Node-RED + InfluxDB 2.7 + Grafana + servicio del gemelo
 ├── mosquitto.conf
 ├── datos/
-│   └── finca_arnesano_10min.csv     el «Excel»: 33 259 filas (una cada 10 min, 9-feb → 27-sep-2025), 36 columnas
+│   ├── finca_arnesano_10min.csv     el «Excel»: 33 259 filas (una cada 10 min, 9-feb → 27-sep-2025), 36 columnas
+│   └── finca_simulada_riego_auto.csv   la finca simulada (NO son datos de la finca): 5 436 filas, las mismas 36 columnas
 ├── node-red/
 │   ├── flujo_finca_arnesano.json    el flujo completo (5 pestañas); se carga solo al arrancar
 │   ├── Dockerfile                   Node-RED 4.1 oficial + node-red-contrib-influxdb + el flujo y el token
-│   ├── arrancar.sh                  carga el flujo si el volumen no tiene uno con nodos; si hay uno tuyo, no lo toca
+│   ├── arrancar.sh                  carga el flujo si el volumen no tiene uno con nodos; actualiza el de la 6 o la 6.1
+│   │                                si no lo has tocado (deja copia); si hay uno tuyo, no lo toca
+│   ├── huella_flujo.js · flujos_anteriores.json   con qué reconoce arrancar.sh el flujo intacto de una versión anterior
 │   └── flows_cred.json              el token de InfluxDB del laboratorio (lab-finca-token-0001)
 ├── python/                          el gemelo digital
 │   ├── fao56.py                     ET0 FAO-56 Penman-Monteith (horaria y al momento)
@@ -41,7 +51,9 @@ kit-finca/
 │   ├── kpis.py                      los 3 KPI con definición cerrada y la frescura del dato (R1-R4)
 │   ├── detectores.py                umbral + confirmación, residuo a 1 h, EWMA, CUSUM e Isolation Forest
 │   ├── asistente.py                 el asistente: esquema cerrado, reglas, LLM opcional, motor y registro
-│   ├── gemelo_servicio.py           el servicio MQTT (contenedor finca-gemelo)
+│   ├── gemelo_servicio.py           el servicio MQTT (contenedor finca-gemelo); cambia de gemelo según el origen de los datos
+│   ├── finca_simulada.py            la finca simulada: planta, riego automático y enclavamientos → datos/finca_simulada_riego_auto.csv
+│   ├── evaluar_simulacion.py        cómo se porta el gemelo en la finca simulada (residuo, avisos, KPI)
 │   ├── entrenar_gemelo.py           entrena, evalúa y exporta → modelos/gemelo.json + resultados/
 │   ├── evaluar_explotacion.py       detectores en datos no vistos, causas de las alarmas, KPI de la demo
 │   ├── evaluar_asistente.py         conjunto dorado, saneado de salidas sucias, respaldo y registro
@@ -49,7 +61,8 @@ kit-finca/
 │   ├── comprobar_riego_bruto.py     compara el riego del registro con la telemetría en bruto de las válvulas
 │   ├── ver_sindy.py                 ejecuta solo SINDy y explica la ecuación
 │   ├── probar_pinn.py               entrena solo la PINN y dibuja el relleno de huecos
-│   ├── modelos/gemelo.json          los modelos ya entrenados
+│   ├── modelos/gemelo.json          los modelos ya entrenados (finca real)
+│   ├── modelos/gemelo_simulada.json el gemelo de la finca simulada (misma ecuación, coeficientes del simulador)
 │   ├── resultados/                  métricas, informes .md, figuras y series horarias limpias (CSV)
 │   └── Dockerfile, requirements*.txt
 ├── grafana/                         fuente de datos y paneles, ya configurados (aprovisionamiento)
@@ -57,7 +70,7 @@ kit-finca/
 │   ├── dashboards/vista_decision.json    «Vista para quien decide»: qué hacer en cada sector
 │   └── generar_vista_decision.py         regenera la vista para quien decide
 ├── visor/                           maqueta 3D del gemelo (three.js), sin instalar nada
-│   ├── gemelo_3d.html               doble clic: reproduce agosto; con Docker en marcha, también en directo
+│   ├── gemelo_3d.html               doble clic: reproduce agosto y la simulación con riego; con Docker en marcha, también en directo
 │   ├── maqueta/finca_arnesano.glb   la maqueta en glTF 2.0, con el identificador y los tags de cada equipo
 │   ├── app/                         su código fuente (npm install && npm run build)
 │   ├── pruebas/                     pruebas de la maqueta, del directo y de la exportación glTF
@@ -69,7 +82,8 @@ kit-finca/
 │   └── copia_seguridad.* · restaurar.*   copia y restauración de InfluxDB, Node-RED y Grafana
 ├── pruebas/                         pruebas del flujo de Node-RED (node --test) y del gemelo (pytest)
 ├── docs/                            documentación técnica de la rúbrica y trazabilidad
-└── capturas/                        cómo se ve cada pestaña y la página del asistente; vivo/: el ensayo del 3-dic
+└── capturas/                        cómo se ve cada pestaña (con el flujo de la versión 7), la página del asistente y la
+                                     maqueta en sus dos grabaciones; vivo/: los ensayos del 3 y del 4-dic
 ```
 
 ## El sistema y sus subsistemas
@@ -113,10 +127,14 @@ kit-finca/
 2. En esta carpeta: `docker compose up -d --build`. La primera vez construye dos imágenes, la del gemelo y la
    del Node-RED de la finca (unos minutos). Comprueba que los cinco contenedores están en marcha con
    `docker compose ps`, que el gemelo ha arrancado con `docker compose logs gemelo` («Conectado al broker») y que
-   Node-RED ha cargado el flujo con `docker compose logs nodered` («[finca] Flujo de la finca cargado»).
+   Node-RED ha cargado el flujo con `docker compose logs nodered` («[finca] Flujo de la finca cargado»; si
+   vienes de la versión 6 o 6.1, «[finca] El flujo del volumen era el del kit 6 o 6.1 […]: actualizado al de esta
+   versión»).
 3. Abre Node-RED en <http://localhost:1880>. **Ya viene montado**: las 5 pestañas, el nodo de InfluxDB
    instalado y el token puesto. No hay que instalar, importar ni pulsar *Deploy*.
-4. En la pestaña *1 · Reproductor (el Excel)*, pulsa el cuadradito de **▶ Demo: agosto**.
+4. En la pestaña *1 · Reproductor (el Excel)*, pulsa el cuadradito de **▶ Demo: agosto** (el registro real de la
+   finca). Para ver las plantas regarse solas, el botón es **▶ Demo: riego automático (simulación)**: es una finca
+   simulada, no la real (ver *La finca simulada con riego automático*).
 5. Mira cómo llega todo (en la pestaña 4, *Modelos cargados* tiene que decir «en marcha · 4 sectores»):
    - la barra lateral *debug* enseña las alertas a medida que saltan;
    - **Grafana** en <http://localhost:3000> (usuario `lab`, contraseña `lab-finca-2026`) → *Dashboards* →
@@ -133,10 +151,11 @@ kit-finca/
    ```
 
    Repasa el broker, los sensores, la sombra digital, el gemelo, las órdenes, el asistente, los avisos (provoca
-   una caída de red y mira que se avise), InfluxDB, las 19 consultas de Grafana y que la tabla «Qué hacer» no se
-   contradiga: 56 comprobaciones. Dice qué funciona y qué no, y deja el resultado en
-   `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del despliegue. **No es la simulación**:
-   termina sola (ver *Si no ves nada moverse*).
+   una caída de red y mira que se avise), InfluxDB, las 21 consultas de Grafana, que la tabla «Qué hacer» no se
+   contradiga y de dónde salen los datos (registro real o simulación): 61 comprobaciones. Dice qué funciona y qué
+   no, y deja el resultado en `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del
+   despliegue. **No es la simulación**: termina sola (ver *Si no ves nada moverse*). Con `--simulacion` para lo
+   que haya, arranca la finca simulada y la comprueba (riego automático incluido).
 
 ### Si no ves nada moverse
 
@@ -154,8 +173,11 @@ kit-finca/
 - **A los 15 s de empezar, la humedad deja de moverse y salta «Red caída».** No se ha roto nada: es un corte real
   de los datos (el 25-jul-2025 la finca estuvo sin lecturas de 12:50 a 20:20). A los 25 s vuelve solo. Hay otro
   a los 46 s. Los tiempos están en *Lo que sale en la demo de agosto*.
-- **Sin Docker** también hay simulación: `visor/gemelo_3d.html` trae grabado agosto entero (botón ▶ o barra
-  espaciadora).
+- **En «▶ Demo: agosto» el tomate no se riega en todo el mes y el arándano pasa en «Estrés» más de la mitad del
+  tiempo.** No es un fallo: es lo que pasó en la finca, y es justo lo que el gemelo detecta. Si lo que quieres
+  enseñar es el riego poniéndose en marcha solo, usa **▶ Demo: riego automático (simulación)**.
+- **Sin Docker** también hay simulación: `visor/gemelo_3d.html` trae grabados agosto entero y la finca simulada
+  con riego (botón ▶ o barra espaciadora).
 
 ### Si Node-RED sale vacío
 
@@ -173,44 +195,196 @@ Si aun así lo ves vacío, tienes dos salidas:
 
 ### Si ya tenías una versión anterior del kit
 
-Descomprime este zip **encima** de la carpeta anterior (o en una carpeta nueva llamada `kit-finca`): Docker
-reutiliza los volúmenes y conservas los datos de InfluxDB y Grafana. **No uses `docker compose down -v`**:
-borraría los datos. Después, en la carpeta del kit:
+Descomprime este zip en una carpeta nueva (o **encima** de la anterior): Docker reutiliza los volúmenes y
+conservas los datos de InfluxDB y Grafana. **No uses `docker compose down -v`**: borraría los datos.
 
-```
-docker compose rm -sf nodered
-docker volume rm kit-finca_nodered_data
-docker compose up -d --build
-docker compose restart mosquitto gemelo
-```
-
-Las tres primeras órdenes hacen que Node-RED cargue el flujo nuevo (borran solo el volumen de Node-RED). La
-cuarta hace que Mosquitto lea su configuración nueva y que el servicio cargue los modelos y el código nuevos.
-
-**Si vienes de la versión 6** (3-dic), el flujo de Node-RED no ha cambiado y basta con esto, en la carpeta nueva:
+**Si vienes de la versión 6 o de la 6.1** (3 y 4-dic), en la carpeta del kit nuevo:
 
 ```
 docker compose up -d --build
 docker compose restart gemelo grafana
 docker compose exec gemelo python verificar.py --con-fallo
 ```
-Para saber si el flujo cargado es el actual: `docker compose exec gemelo python verificar.py` lo dice en el
-bloque 3.
+
+- La primera orden reconstruye Node-RED, que **actualiza el flujo solo**: al arrancar reconoce que el flujo del
+  volumen es el de la 6 o la 6.1 sin cambios, lo sustituye por el de esta versión y deja el anterior en
+  `flows_anterior.json`, dentro del volumen. El token de InfluxDB se conserva. Lo dice en
+  `docker compose logs nodered`: «[finca] El flujo del volumen era el del kit 6 o 6.1 […]: actualizado al de esta
+  versión (copia en flows_anterior.json)».
+- La segunda hace que el gemelo y Grafana carguen el código, los modelos y los paneles nuevos.
+- La tercera comprueba el resultado: 61 comprobaciones. El bloque 3 dice si el flujo cargado es el actual y el
+  bloque 4, si el servicio del gemelo es el de esta versión.
+
+**Si habías cambiado algo en el flujo** (y pulsaste *Deploy*), no se pisa: el registro dice «[finca] Ya hay un
+flujo con nodos […] se deja como está» y `verificar.py` avisa de que el flujo es antiguo. Entonces empieza
+Node-RED de cero con las órdenes de abajo (guarda antes tu flujo: menú ☰ → *Export*).
+
+**Si vienes de una versión anterior a la 6**:
+
+```
+docker compose rm -sf nodered
+docker volume rm kit-finca_nodered_data
+docker compose up -d --build
+docker compose restart mosquitto gemelo grafana
+```
+
+Las tres primeras órdenes hacen que Node-RED cargue el flujo nuevo (borran solo el volumen de Node-RED). La
+cuarta hace que Mosquitto lea su configuración nueva y que el servicio y Grafana carguen lo nuevo.
 
 ### Velocidad y hora
 
 | Botón | Ventana | Filas | Velocidad | Dura | Hora que se guarda |
 |---|---|---|---|---|---|
 | ▶ Demo: agosto | 25-jul → 1-sep-2025 | 5 472 | 200 ms/fila (un día en ~29 s) | ~18 min | la de ahora (demo en vivo) |
+| ▶ Demo: riego automático (simulación) | 25-jul 06:00 → 1-sep-2025, **finca simulada** | 5 436 | 200 ms/fila | ~18 min | la de ahora |
 | ▶ Temporada completa | 9-feb → 27-sep-2025 | 33 259 | 100 ms/fila | ~55 min | la original del dataset |
 
+- Los dos primeros leen el registro real (`datos/finca_arnesano_10min.csv`); el tercero, la finca simulada
+  (`datos/finca_simulada_riego_auto.csv`). El fichero lo decide el campo `origen` del botón y nada más, y cada
+  reproducción lo anuncia en `finca/origen` al arrancar.
 - Para cambiar la velocidad o las fechas: doble clic en el botón y edita `ms_por_fila`, `desde` y `hasta`.
 - **⏹ Parar** vacía la cola del nodo *Ritmo* y la reproducción se detiene. Para volver a empezar una demo que
-  está en marcha, pulsa primero **⏹ Parar** y después **▶ Demo: agosto**: si pulsas ▶ dos veces seguidas, la
-  segunda reproducción se pone a la cola de la primera y no empieza hasta que esa acaba.
+  está en marcha, o para pasar de una demo a la otra, pulsa primero **⏹ Parar** y después el ▶ que quieras: si
+  pulsas ▶ dos veces seguidas, la segunda reproducción se pone a la cola de la primera y no empieza hasta que esa
+  acaba.
 - Con `"hora_original": false` cada punto se guarda con la hora actual: en Grafana usa *Last 30 minutes* y
   refresco de 5 s. Con `true` se guarda la fecha real de 2025: en Grafana elige el rango 9-feb-2025 → 28-sep-2025.
   En ese modo la regla de alerta de Grafana (que mira los últimos 5 minutos) no salta: es para analizar la temporada.
+
+## La finca simulada con riego automático
+
+> **No son datos de la finca.** Es un escenario calculado para enseñar lo que la finca real no tiene: un riego
+> que se pone en marcha solo cuando la planta entra en estrés. Todo lo que sale de él va rotulado como
+> **simulación**: en la maqueta, en MQTT, en InfluxDB, en Grafana y en `verificar.py`. Las cifras y el hallazgo
+> del proyecto salen del registro real, que sigue igual.
+
+**Por qué existe.** En el registro real de agosto el tomate en suelo (S1 y S2) no se riega ni una vez (el último
+riego es del 15-jul), el arándano (S5) pasa el 63,5 % del tiempo por debajo de su umbral de estrés y la sonda del
+S3 está caída. Eso es lo que el gemelo detecta y es el hallazgo del proyecto, pero no deja ver el lazo completo:
+estrés → decisión → riego → recuperación. La finca simulada responde a «¿y si se hubiera regado al entrar en
+estrés?».
+
+**Qué es real y qué no.**
+
+| Qué | De dónde sale |
+|---|---|
+| El tiempo (temperatura, humedad del aire, viento, radiación, lluvia) y el invernadero | Del dataset: es el de la finca, del 25-jul al 1-sep-2025 |
+| Los umbrales de cada cultivo y el caudal de cada válvula | Del README del dataset |
+| El coeficiente de cultivo Kc | FAO-56, tabla 12: tomate 1,15 · calabacín 0,95 · bayas en arbusto 1,05 |
+| El agua útil de la zona de raíces y la superficie que riega cada válvula | **Supuestos** (tabla de parámetros, más abajo) |
+| La humedad del suelo y el riego de los cinco sectores | **Simulados**, con la ecuación del balance hídrico del kit |
+
+**Cómo riega.** El controlador (`python/finca_simulada.py`, clase `Controlador`) usa la misma condición con la
+que Node-RED recomienda «regar»: cuando la sonda lleva 3 lecturas seguidas (30 min) por debajo del umbral, abre la
+válvula en la lectura siguiente. Riega al entrar en **estrés** (el MADP de cada cultivo), cierra a tres cuartos de
+la franja óptima y dosifica el último tramo para no pasarse. Tiene tres enclavamientos: sin lectura válida no
+riega, si lleva 30 min sin lectura cierra, y no pasa de 8 h de válvula abierta al día. Se enciende a las 07:00 del
+25-jul; hasta entonces la finca simulada está como la real, en estrés y sin regar.
+
+**Qué sale** (`python/resultados/simulacion_riego.md`; 37,8 días, 5 436 lecturas por sector):
+
+| Sector | En «Óptimo», registro real | En «Óptimo», simulada | Hasta «Óptimo» desde el encendido | Riegos | Agua simulada | Agua real (telemetría en bruto) |
+|---|---|---|---|---|---|---|
+| S1 · tomate (suelo) | 0,0 % | 98,7 % | 2,0 h | 13 | 58,7 L/día | 0 |
+| S2 · tomate (suelo) | 0,0 % | 98,5 % | 2,3 h | 12 | 56,1 L/día | 0 |
+| S3 · tomate (maceta) | sonda caída | 97,0 % | 0,3 h | 51 | 45,6 L/día | 0 |
+| S4 · calabacín | 54,8 % | 97,5 % | 0,7 h | 26 | 60,8 L/día | 62,8 L/día |
+| S5 · arándano | 23,5 % | 96,9 % | parte en «Óptimo» | 26 | 32,1 L/día | 34,9 L/día |
+
+Después del primer día, cada sector pasa entre el 1,0 % y el 2,9 % del tiempo en «Estrés» y ningún episodio dura
+más de 30 minutos: es lo que tarda la regla en confirmar (3 lecturas) antes de abrir.
+
+![Humedad del suelo de cada sector, del 25-jul al 1-sep-2025: registro real (gris) y finca simulada con riego automático (verde); la banda es la franja óptima de cada cultivo](python/resultados/finca_real_y_simulada.png)
+
+**Parámetros de cada sector simulado.**
+
+| Sector | Kc (FAO-56) | Agua útil (supuesto) | Superficie (supuesto) | Caudal (dataset) | Riega por debajo de | Para en | Sube regando | Baja sin regar |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 1,15 | 40 mm | 9,0 m² | 1,1 L/min | 40 % | 55,0 % | 6,6 pp/h | 5,6 pp/día |
+| S2 | 1,15 | 45 mm | 8,0 m² | 1,1 L/min | 40 % | 55,0 % | 6,6 pp/h | 5,0 pp/día |
+| S3 | 1,15 | 12 mm | 8,0 m² | 1,1 L/min | 60 % | 75,0 % | 30,9 pp/h | 23,3 pp/día |
+| S4 | 0,95 | 40 mm | 12,0 m² | 1,1 L/min | 80 % | 87,5 % | 6,2 pp/h | 5,8 pp/día |
+| S5 | 1,05 | 20 mm | 6,5 m² | 0,4 L/min | 70 % | 85,0 % | 9,1 pp/h | 14,0 pp/día |
+
+El agua útil del suelo sale de 0,15 m³/m³ (suelo franco, FAO-56 tabla 19: 0,13–0,18) × 0,5 m de raíces con goteo
+× la mitad del suelo mojado ≈ 40 mm; la maceta y el sustrato del arándano tienen mucho menos volumen (12 y 20 mm).
+La superficie se ha elegido para que el calabacín y el arándano simulados gasten un agua del orden de la que
+gastaron de verdad en agosto. Además: eficiencia del goteo 0,90, lluvia efectiva 0,8 (solo le llega al arándano,
+como en los datos reales) y un ruido de sonda de 0,15 pp. En el dataset el arándano tiene el riego en 50 %, por
+debajo de su umbral de estrés (70 %); en la simulación se riega al entrar en estrés, y la regla «regar» de
+Node-RED usa ese mismo 70 % mientras dura (lo lleva el botón).
+
+**Cómo verla.**
+
+- **Sin Docker**: `visor/gemelo_3d.html` → botón **Simulación con riego** → ▶. Arriba queda fijo el rótulo ámbar
+  «Simulación · riego automático ficticio. No son datos de la finca.». A las 07:10 se abren las válvulas y hacia
+  las 09:20 los cinco sectores están en «Óptimo».
+- **En directo**: Node-RED, pestaña 1 → **⏹ Parar** si hay otra reproducción en marcha → cuadradito de
+  **▶ Demo: riego automático (simulación)**. En la maqueta, **En directo**: sale el mismo rótulo. Dura 18 minutos.
+  Para volver al registro real: **⏹ Parar** y **▶ Demo: agosto**.
+- **Con una orden**: `docker compose exec gemelo python verificar.py --simulacion` para lo que haya, arranca la
+  simulación y comprueba, entre otras cosas, que el reproductor dice «simulación», que la regla recomienda regar,
+  que una válvula se abre y que el gemelo ha cambiado a los modelos de la finca simulada. La deja en marcha.
+
+Lo importante pasa en los primeros 4 segundos (a 200 ms por fila): a los 0,4 s saltan los avisos «regar» de S1 a
+S4, a los 1,4 s se abren sus válvulas y a los 4 s los cinco sectores están en «Óptimo». Ten la maqueta ya en
+**En directo** antes de pulsar ▶, o usa la grabada y avanza con las flechas.
+
+![La maqueta en el modo «Simulación con riego», 25 de julio a las 07:30: rótulo ámbar, cuatro sectores regando y el arándano en «Óptimo»](capturas/8_visor_simulacion.png)
+
+La misma maqueta en directo, con la simulación reproducida por Node-RED, está en
+`capturas/vivo/simulacion_en_directo.png`.
+
+**Cómo se sabe siempre qué se está viendo.**
+
+- El reproductor publica `finca/origen` (retenido, QoS 1) al arrancar cada reproducción. El fichero que se
+  reproduce lo decide ese origen y nada más: no se puede reproducir la finca simulada diciendo que es el registro.
+- Node-RED lo guarda en la medida `origen` de InfluxDB, y los dos paneles de Grafana lo enseñan en una franja
+  arriba del todo: «Registro real de la finca» o «SIMULACIÓN · riego automático ficticio · no son datos de la
+  finca».
+- El servicio del gemelo cambia de modelos al cambiar el origen (cada finca tiene su gemelo: `modelos/gemelo.json`
+  y `modelos/gemelo_simulada.json`) y vacía su memoria, para no mezclar lecturas de una y otra. Lo dice en
+  `finca/gemelo/estado` (`origen`, `finca`).
+- La maqueta pone el rótulo ámbar en cuanto recibe cualquiera de las dos cosas.
+
+**Lo que hace la cadena con ella** (grabada con el flujo y el servicio del kit:
+`python/resultados/gemelo_en_simulacion.md`). Saltan 128 avisos y todos son «regar», uno por riego; ninguna alarma
+de residuo, de sonda ni de red. El residuo del gemelo es de 0,22 pp (RMS) y nunca llega a 1 pp (umbral: 2 pp). El
+KPI de horas de estrés no pasa de 2 h en 24 h después del primer día (avisa a partir de 6 h). La habilidad a 7
+días tiene una mediana de 0,86 en el tomate en suelo, 0,68 y 0,67 en el calabacín y el arándano, y 0,46 en la
+maceta; en la maceta y el arándano baja del umbral (0,1) durante 47 y 34 horas.
+
+**Límites.**
+
+- **No está validada contra la finca**, y con estos datos no puede estarlo: en agosto el tomate no se regó y al
+  registro del arándano le falta el 89 % del riego. Que el agua simulada del calabacín y del arándano se parezca a
+  la real (60,8 frente a 62,8 L/día y 32,1 frente a 34,9) es un ajuste de la superficie, no una validación.
+- **Las cifras dependen de los dos supuestos; la forma del resultado, no.** Repetida con la mitad y el doble de
+  agua útil y con un 30 % menos y más de superficie (`python/resultados/simulacion_sensibilidad.md`), todos los
+  sectores siguen por encima del 94 % del tiempo en «Óptimo», pero los riegos van de 67 a 254 y el agua, de 161 a
+  357 L/día. Con la mitad de agua útil, el estrés después del primer día sube al 5,6 %.
+- **El gemelo acierta en ella por construcción**: la planta simulada usa la misma ecuación que el gemelo. Sirve
+  para comprobar que la cadena hace lo que debe y para enseñar los KPI con un riego que funciona. Lo bien o mal
+  que el gemelo predice la finca real está en *Resultados*, y no cambia.
+- **El lazo se cierra dentro del simulador.** El CSV simulado ya trae el riego decidido; Node-RED lo reproduce y
+  no manda ninguna orden a ninguna válvula. Por eso los botones ⚡ no cambian el riego simulado: si provocas una
+  sonda caída durante la simulación, salta el aviso, pero la válvula simulada sigue su guion. Los enclavamientos
+  se prueban en `pruebas/test_simulacion.py`, no en directo.
+- **La finca real sigue sin actuarse.** El sistema desplegado es una sombra digital con recomendación: avisa y
+  recomienda, y el riego lo decide una persona.
+- **En Grafana, la franja dice de dónde sale lo que se escribe ahora.** Las gráficas enseñan una ventana de
+  tiempo: al pasar de una reproducción a otra, durante esa ventana (30 min en el panel técnico, 1 h en la vista
+  para quien decide) hay puntos de las dos.
+
+**Regenerarla** (con el entorno de `python/requirements.txt` y Node.js):
+
+```
+python python/finca_simulada.py                     # el CSV, el gemelo de la simulada y el resumen (misma semilla → mismo fichero)
+python python/finca_simulada.py --sensibilidad      # qué cambia con otra agua útil y otra superficie
+node visor/herramientas/grabar.js --simulacion      # la pasa por el flujo y el servicio del kit, sin MQTT
+python visor/herramientas/compactar.py --simulacion # la deja lista para la maqueta
+python python/evaluar_simulacion.py                 # cómo se porta el gemelo en ella
+```
 
 ## Topics MQTT
 
@@ -228,7 +402,8 @@ bloque 3.
 | `finca/gemelo/escenario/sectorN` | `humedad_ahora, humedad_24h, horas_hasta_umbral_riego, horas_hasta_estres, horas_hasta_marchitez, trayectoria, resumen` (o `limitacion` si el modelo no conoce el riego) | 1 |
 | `finca/cmd/asistente` | `{"id": "...", "pregunta": "¿cuándo tengo que regar el arándano?"}` | 1 |
 | `finca/asistente/respuesta` | `id, pregunta, filtros, origen (ia/reglas/vacio), respuesta, confianza, evidencia, ignorado, versiones, registro_n, actua_sobre_la_finca: false` | 1 |
-| `finca/gemelo/estado` | modelos cargados y sus ecuaciones (retenido; `en_marcha: false` si el servicio se cae) | 1 |
+| `finca/gemelo/estado` | modelos cargados y sus ecuaciones, `origen` y `finca` (con qué finca trabaja), `version` (retenido; `en_marcha: false` si el servicio se cae) | 1 |
+| `finca/origen` | de dónde salen los datos que se reproducen: `origen` (`registro` o `simulacion`), `simulacion` (true/false), `nombre, desde, hasta, ts` (retenido; lo publica el reproductor al arrancar) | 1 |
 
 QoS 1 significa «al menos una vez»: el mismo mensaje puede llegar repetido. El servicio del gemelo y la maqueta
 reconocen un aviso o una pregunta repetidos y no los cuentan dos veces. Cada pulsación de un botón del asistente
@@ -249,6 +424,7 @@ lleva un identificador distinto.
 | `escenario` | `humedad_ahora, humedad_24h, humedad_final, horas_hasta_umbral_riego, horas_hasta_estres, horas_hasta_marchitez` | `sector, escenario` |
 | `kpi` | `horas_estres_24h, disponibilidad_24h, habilidad_7d, humedad, edad_dato_min, caducado, ultima_lectura, estado_estres, estado_disponibilidad, estado_habilidad, lecturas_24h, pares_7d, rmse_gemelo_7d, rmse_persistencia_7d` | `sector, modelo` |
 | `servicio` | `en_marcha` (1/0, del mensaje de estado y del testamento MQTT) | `servicio` |
+| `origen` | `simulacion` (0 = registro real, 1 = finca simulada), `nombre`; un punto cada vez que arranca una reproducción | `origen` |
 | `asistente` | `pregunta, respuesta, registro_n` | `origen, confianza` |
 
 ### Umbrales de cada sector (README del dataset, escala 0–100 de la sonda)
@@ -342,6 +518,11 @@ Grafana lee la carpeta `grafana/` del kit (aprovisionamiento) y crea la fuente d
 **Finca InfluxDB (Flux)** y el panel **Gemelo del riego · finca de Arnesano** (carpeta *Finca Arnesano*).
 Arriba se elige el sector; el rango por defecto es «últimos 30 minutos» (demo en vivo).
 
+Los dos paneles llevan arriba del todo una franja, **De dónde salen los datos que se ven**: «Registro real de la
+finca» o, en ámbar, «SIMULACIÓN · riego automático ficticio · no son datos de la finca». Lee la medida `origen`,
+que Node-RED escribe cada vez que arranca una reproducción. Dice de dónde sale lo que se escribe ahora; lo
+anterior al último ▶ puede ser de la otra reproducción (ver *La finca simulada con riego automático*, límites).
+
 | Panel | Qué enseña | Regla de frescura (S12) |
 |---|---|---|
 | Servicio del gemelo | EN MARCHA / PARADO (estado y testamento MQTT del servicio) | R4: la pérdida de conexión se ve |
@@ -383,10 +564,11 @@ hacer*. Tres detalles que se corrigieron el 4-dic, después de la primera compro
 - **Un salto sin confirmar no decide.** Si la última lectura salta, el gemelo espera a la siguiente; mientras,
   la tabla deja la previsión en blanco (—).
 
-Las consultas Flux pasan el analizador oficial de Flux (sintaxis y tipos). Las de la versión 6 se ejecutaron
-contra InfluxDB el 3-dic en el PC del autor. **La tabla corregida no se ha ejecutado aún contra InfluxDB**: su
-regla está emulada sobre agosto entero (`grafana/pruebas/emular_tabla.py`) y `verificar.py` comprueba, al
-ejecutarla, que ninguna fila se contradiga. Para cambiar la vista,
+Las 21 consultas Flux pasan el analizador oficial de Flux (sintaxis y tipos). Las de la versión 6 se ejecutaron
+contra InfluxDB el 3-dic en el PC del autor. **La tabla corregida (6.1) y la franja del origen (7) no se han
+ejecutado aún contra InfluxDB**: la regla de la tabla está emulada sobre agosto entero
+(`grafana/pruebas/emular_tabla.py`) y `verificar.py` comprueba, al ejecutarlas, que ninguna fila se contradiga y
+que lo apuntado en `origen` coincide con lo que dice el reproductor. Para cambiar la vista,
 edita `grafana/generar_vista_decision.py` y ejecútalo (`python grafana/generar_vista_decision.py`): Grafana la
 recarga sola en 30 s. Los dos paneles se enlazan entre sí (arriba a la derecha).
 
@@ -525,12 +707,18 @@ clic en Chrome, Edge o Firefox, sin Docker ni instalar nada.
   código del kit (las funciones de Node-RED del flujo y el núcleo del gemelo con `modelos/gemelo.json`), así que
   enseña los mismos avisos que la demo en vivo: 8 alarmas de residuo de 10 min y 182 de 1 h, 43 «regar», la red
   caída, la sonda del S3… Arranca el 13 de agosto a las 07:10 con el calabacín (S4) seleccionado.
+- **Simulación con riego** (sin Docker): reproduce la finca simulada con riego automático, del 25-jul a las 06:00
+  al 1-sep. Lleva fijo arriba un rótulo ámbar, «Simulación · riego automático ficticio. No son datos de la
+  finca.», y la nota de cada sector lo repite. También sale del código del kit (el flujo y el servicio, con
+  `modelos/gemelo_simulada.json`): 128 avisos «regar» y ninguno más. Al volver a **Grabación de agosto**, la
+  maqueta sigue donde estaba.
 - **En directo** (con Docker en marcha): conecta al Mosquitto del kit por WebSocket (`ws://localhost:9001`),
   se suscribe a `finca/#` y pinta lo que llega. Pulsa **▶ Demo: agosto** en Node-RED y lo verás moverse.
   Solo funciona abriendo el fichero desde tu ordenador (una página publicada en internet no puede hablar con tu
   `localhost`). Los avisos no son retenidos: si conectas a mitad de la demo, solo verás los que salten desde entonces.
   En directo dice además si el servicio del gemelo está en marcha o caído, y si se cae el broker lo indica y
-  vuelve a conectar sola cada 3 s.
+  vuelve a conectar sola cada 3 s. Si lo que se reproduce es la finca simulada (**▶ Demo: riego automático
+  (simulación)**), pone el mismo rótulo ámbar: lo sabe por `finca/origen` y por el estado del gemelo.
 - **Exportar glTF** (botón de la esquina, al abrir el fichero del kit): descarga la maqueta en formato estándar,
   con el identificador y los tags MQTT de cada sonda y cada válvula. El kit ya trae una exportada y validada en
   `visor/maqueta/finca_arnesano.glb` (`docs/05_maqueta.md`).
@@ -553,7 +741,8 @@ El panel de la derecha es el del sector elegido (clic en un bancal, en su etique
 humedad con la **edad del dato** al lado (R1-R3: «al día», «hace 40 min · caducado»), lo que esperaba el gemelo,
 horas hasta regar, gráfica de 48 h (medida, esperada, umbral de riego, riego y avisos; con cursor y tabla), los tres
 KPI con su umbral y los últimos avisos. Barra espaciadora: reproducir/pausar; ← →: diez minutos (con Mayús, una hora).
-La dirección guarda el momento y el sector (`#paso=2779&sector=4`): sirve para preparar la presentación.
+La dirección guarda el momento, el sector y, si es la simulación, el modo (`#paso=2779&sector=4`,
+`#paso=8&sector=1&modo=simulacion`): sirve para preparar la presentación.
 
 Con el dato caducado o el sector «Sin datos», el panel sigue enseñando «Regar en» y «Dentro de 24 h»: es la
 previsión del gemelo calculada desde el último dato bueno, no una recomendación. La que recomienda es la vista
@@ -564,7 +753,9 @@ para quien decide de Grafana, y en ese caso dice «revisar la sonda: no decidir 
 ```
 node visor/herramientas/grabar.js                       # 8 s: reproduce agosto con el código del kit → grabacion.jsonl
 python visor/herramientas/compactar.py                  # → datos_visor.json (1,2 MB)
-cd visor/app && npm install && npm run build            # → visor/gemelo_3d.html
+node visor/herramientas/grabar.js --simulacion          # lo mismo con la finca simulada → grabacion_simulada.jsonl
+python visor/herramientas/compactar.py --simulacion     # → datos_visor_simulada.json
+cd visor/app && npm install && npm run build            # → visor/gemelo_3d.html (lleva dentro las dos grabaciones)
 ```
 
 `grabar.js` necesita Node 18+ y el Python del gemelo (`pip install -r python/requirements-servicio.txt`).
@@ -891,6 +1082,8 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
   registro no lo explica) y en el calabacín su previsión apenas mejora a la persistencia (0,06). Recomendar
   una dosis sería inventar. **No será autónomo por diseño**: el asistente y el gemelo solo leen; el riego lo
   programa una persona (S12: nada del nivel 4 escribe en el actuador).
+- **La finca simulada no sube ese nivel.** Enseña el lazo cerrado (estrés → riego → recuperación) solo en
+  simulación, con supuestos escritos y sin validar contra la finca. En la finca real nada actúa.
 - **Norma frente a hipótesis**: la ET0 FAO-56 Penman-Monteith es una norma; las ecuaciones del suelo, las
   causas de las alarmas y las etiquetas de los eventos son hipótesis ajustadas a estos datos; los umbrales
   agronómicos vienen del README del dataset y no están validados con el agrónomo.
@@ -907,12 +1100,17 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **La tabla «Qué hacer» corregida (versión 6.1) no se ha ejecutado contra InfluxDB.** La versión 6 se levantó
-  con Docker el 3-dic en el PC del autor y `verificar.py` pasó 53 de 53
-  (`docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`), pero su salida enseñó que esa tabla se
-  contradecía. La corrección pasa el analizador de Flux y la emulación de agosto, y el propio `verificar.py`
-  se probó sin Docker en cinco casos (`docs/evidencias/verificar_v61_sin_docker_2026-12-04.txt`). Repetir
-  `docker compose exec gemelo python verificar.py --con-fallo` lo cierra (56 comprobaciones).
+- **La versión 7 no se ha levantado todavía con Docker.** La versión 6 sí, el 3-dic en el PC del autor:
+  `verificar.py` pasó 53 de 53 (`docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`), pero su salida
+  enseñó que la tabla «Qué hacer» se contradecía. Desde entonces hay dos cosas sin ejecutar contra InfluxDB y
+  Grafana de verdad: la tabla corregida (6.1) y la franja del origen de los datos (7). Las dos pasan el
+  analizador de Flux, y el resto de la versión 7 (flujo que se actualiza solo, botón de la simulación, aviso
+  `finca/origen`, cambio de gemelo, riego automático simulado) se probó sin Docker con Mosquitto, Node-RED y el
+  servicio de verdad (`docs/evidencias/verificar_v7_sin_docker_2026-12-04.txt`). Repetir en el PC
+  `docker compose exec gemelo python verificar.py --con-fallo` (61 comprobaciones) y
+  `… verificar.py --simulacion` (61) lo cierra.
+- **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
+  automático*).
 - Falta una captura de cada panel de Grafana con datos.
 - Los guiones de copia y restauración, el asistente con un modelo de lenguaje real y abrir el `.glb` en Blender.
 

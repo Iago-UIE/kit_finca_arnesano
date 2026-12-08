@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A3 · Documento de diseño | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A3 · Documento de diseño | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 Este capítulo explica cómo está hecho el gemelo y, sobre todo, **por qué está hecho así**: cada decisión de
 diseño lleva la alternativa que se descartó y el motivo (§3.6). Lo que aquí se describe es lo que hay en el
@@ -47,6 +47,7 @@ asistente y escenarios. La línea discontinua es el lazo de retorno: el gemelo r
 | Fallos de la demo (sonda desconectada o congelada, red caída, pulso de agua) | **Provocados** | Cinco botones cambian lo que publica el reproductor. No tocan el registro |
 | Broker, validación, reglas, base de datos, modelos, paneles, maqueta, asistente | **Real** | Programas en marcha que no saben que el origen es una reproducción |
 | Actuación sobre las válvulas | **No existe** | El gemelo no manda nada a la finca (§1.7) |
+| Finca simulada con riego automático (versión 7) | **Simulada, y rotulada** | La humedad y el riego de los cinco sectores se calculan con el tiempo real de agosto, un suelo simulado y un controlador (§6.11). Se reproduce por la misma cadena con su propio botón, y en todas las pantallas dice que es una simulación (REQ-39). El riego lo decide el simulador, no la cadena |
 | Plano y medidas de la finca en la maqueta 3D | **Esquemático** | El dataset no publica el plano. La maqueta respeta el número de sectores, los equipos y sus identificadores |
 
 ## 3.4 Descomposición en hardware y software
@@ -58,23 +59,24 @@ invernadero (`STI`, `SUI`, `STE`, `SUE`), y la pasarela que lo envía todo a la 
 
 **Hardware del gemelo**: un PC con Docker (4 GB de RAM libres). No necesita nada más.
 
-*Tabla 3.3. Componentes de software. Fuente: repositorio (recuento del 3-dic-2026).*
+*Tabla 3.3. Componentes de software. Fuente: repositorio (recuento del 4-dic-2026, versión 7).*
 
 | ID | Componente | Tecnología y versión | Tamaño | Contenedor |
 |---|---|---|---|---|
-| COMP-01 | Reproductor (simulador del activo y conector) | Node-RED 4.1, pestaña 1 | 95 nodos y 19 funciones (454 líneas de JavaScript) en todo el flujo | `finca-nodered` |
+| COMP-01 | Reproductor (simulador del activo y conector) | Node-RED 4.1, pestaña 1 | 98 nodos y 20 funciones (480 líneas de JavaScript) en todo el flujo | `finca-nodered` |
 | COMP-02 | Broker MQTT | Eclipse Mosquitto 2 | Un fichero de configuración | `finca-mosquitto` |
 | COMP-03 | Sombra digital: lago, validación, estado | Node-RED, pestaña 2 | — | `finca-nodered` |
 | COMP-04 | Reglas de alerta y vigilante | Node-RED, pestaña 3 | — | `finca-nodered` |
-| COMP-05 | Base de series temporales | InfluxDB 2.7, bucket `finca` | 12 medidas | `finca-influxdb` |
-| COMP-06 | Servicio del gemelo en línea | Python 3.12, NumPy, paho-mqtt | 4400 líneas de Python en total (COMP-06 a 10 y sus guiones) | `finca-gemelo` |
+| COMP-05 | Base de series temporales | InfluxDB 2.7, bucket `finca` | 13 medidas | `finca-influxdb` |
+| COMP-06 | Servicio del gemelo en línea | Python 3.12, NumPy, paho-mqtt | 5240 líneas de Python en total (COMP-06 a 10, COMP-14 y sus guiones) | `finca-gemelo` |
 | COMP-07 | Modelos y entrenamiento | pandas, SciPy, PySINDy, PyTorch, scikit-learn | Fuera de línea | — |
 | COMP-08 | Detectores de residuo | Python y Node-RED, pestaña 4 | — | los dos |
 | COMP-09 | KPI y frescura | Python | — | `finca-gemelo` |
 | COMP-10 | Asistente gobernado | Python y Node-RED, pestaña 5 | — | los dos |
-| COMP-11 | Paneles | Grafana, 2 paneles y 19 consultas Flux | Aprovisionados desde el repositorio | `finca-grafana` |
-| COMP-12 | Maqueta 3D | three.js 0.170, un solo HTML de 1,8 MB | 1780 líneas | — (navegador) |
+| COMP-11 | Paneles | Grafana, 2 paneles y 21 consultas Flux | Aprovisionados desde el repositorio | `finca-grafana` |
+| COMP-12 | Maqueta 3D | three.js 0.170, un solo HTML de 3,0 MB (lleva dentro las dos grabaciones) | 1837 líneas | — (navegador) |
 | COMP-13 | Despliegue y operación | Docker Compose, guiones de copia y de pruebas | — | — |
+| COMP-14 | Finca simulada con riego automático | Python (NumPy y pandas): simulador, controlador y evaluación | Un CSV de 5 436 filas y un JSON con su gemelo | Fuera de línea; el CSV lo reproduce `finca-nodered` |
 
 ## 3.5 Interfaces y flujos de ejecución
 
@@ -140,13 +142,17 @@ de `python/resultados/` y del capítulo 8.*
 | D-09 | Detección por **umbral y confirmación en dos escalas** (10 min y 1 h) | EWMA, CUSUM, Isolation Forest | EWMA detecta todo, pero con 114 avisos por semana en S5. Isolation Forest da 31. CUSUM degenera porque la sonda mide de punto en punto (§6.6) |
 | D-10 | Tres KPI con fuente de datos | KPI de eficiencia del agua (kg por m³) y objetivo de ahorrar un 20 % | El dataset no trae cosecha ni superficie. Un KPI sin dato es una promesa |
 | D-11 | El modelo de lenguaje **traduce** la pregunta y el gemelo **calcula** | Un modelo de lenguaje que responda con los datos, o un agente con herramientas | No puede inventar una cifra porque no la calcula. No recibe datos de la finca (PRU-24). Es opcional: sin él responden unas reglas |
-| D-12 | **Recomendar con una persona en el lazo** | Abrir las válvulas automáticamente | No hay válvula a la que mandar, los modelos no saben dosificar y un riego equivocado cuesta más que uno tardío (§1.7) |
-| D-13 | Maqueta 3D propia en **un solo HTML**, exportable a glTF | Unity, Blender o un visor BIM | Se abre con doble clic, escucha el mismo bus por WebSocket y pesa 1,8 MB. El glTF da el formato estándar (capítulo 5) |
+| D-12 | **Recomendar con una persona en el lazo** | Abrir las válvulas automáticamente | No hay válvula a la que mandar, los modelos no saben dosificar y un riego equivocado cuesta más que uno tardío (§1.7). El lazo cerrado se enseña solo sobre una finca simulada (D-19) |
+| D-13 | Maqueta 3D propia en **un solo HTML**, exportable a glTF | Unity, Blender o un visor BIM | Se abre con doble clic, escucha el mismo bus por WebSocket y pesa 3,0 MB con las dos grabaciones dentro. El glTF da el formato estándar (capítulo 5) |
 | D-14 | Toda la lógica usa **la hora del dato** (`ts`), no la del ordenador | Usar la hora de llegada | Funciona igual a velocidad real que acelerado, y un retraso de la red no cambia el resultado. En la demo en vivo InfluxDB guarda además la hora de llegada, para poder verla en «últimos 30 minutos» (§4.5) |
 | D-15 | **Versiones fijadas** y Node-RED con su flujo dentro de la imagen | `latest` e importar el flujo a mano | El 23-nov el despliegue falló por las dos cosas (§7.7) |
 | D-16 | Cada aviso salta **una vez por episodio**, tras 3 lecturas, y se rearma con histéresis | Avisar en cada lectura fuera de umbral | Carga de alarmas [9]: en agosto, solo la regla de regar saltaría 12 098 veces en vez de 43 |
 | D-17 | Una lectura inválida **se guarda marcada**; no se borra ni se rellena | Borrarla o repetir el último valor | Un hueco borrado no se distingue de una sonda parada. Un valor repetido es un dato que nadie midió (S04) |
 | D-18 | En la vista para quien decide, **el aviso dice cuándo empezó un fallo y los datos dicen si sigue**: «Sin datos» dura hasta la primera lectura posterior al aviso | Fiarse del último aviso de cada sector (así estaba hasta el 3-dic) | La vuelta de una sonda puede ir dentro de un aviso de red y no traer aviso propio. Con la regla antigua, S1 salía «Sin datos» en el 71 % de agosto con lecturas recientes (§8.4.1) |
+| D-19 | El lazo cerrado se enseña sobre una **finca simulada**, calculada de antemano y reproducida como el registro | Abrir válvulas reales; o un simulador en línea que respondiera a órdenes de Node-RED | Lo primero no se puede (D-12). Lo segundo sería más fiel, pero es otro servicio con su propio estado que probar; reproducir un CSV usa la cadena ya probada tal cual y sale idéntico cada vez. Coste: los fallos provocados no cambian el riego simulado (§6.11) |
+| D-20 | **El origen de los datos viaja con ellos**: el reproductor lo anuncia retenido y la maqueta, la base de datos, los paneles y la comprobación lo enseñan. El fichero lo decide el origen | Decirlo solo en la documentación, o rotular solo la maqueta | Un dato simulado que parece real es peor que no tener dato. Tiene que verse en cualquier pantalla, también para quien llega tarde (por eso retenido), y no depender de que alguien se acuerde |
+| D-21 | **Cada finca, su gemelo**: al cambiar el origen, el servicio cambia de modelos y vacía la memoria | Usar sobre la finca simulada el gemelo entrenado con la real | Los modelos reales no conocen el riego del arándano ni tienen modelo para el S3: darían alarmas que no son de la simulación. Y mezclar lecturas de las dos fincas falsearía los KPI de 24 h y de 7 días |
+| D-22 | El flujo de Node-RED **se actualiza solo** si es el de una versión anterior sin tocar (se reconoce por una huella de su contenido) | Borrar el volumen a mano en cada versión | El 4-dic hubo que hacerlo a mano, y un flujo antiguo con el resto nuevo falla sin avisar. Un flujo cambiado por quien lo usa no se pisa, y se guarda copia del sustituido |
 
 ## 3.7 Qué vive en el borde y qué podría vivir en la nube
 
@@ -182,6 +188,12 @@ ningún conducto que escriba en el campo.** El detalle y lo que falta están en 
 - **Los consumidores de Node-RED se suscriben con QoS 0.** La entrega «al menos una vez» de avisos y órdenes cubre
   el tramo hasta el broker y hasta el servicio del gemelo, no hasta la base de datos (§4.6).
 - **Un solo punto de fallo por pieza.** No hay réplica del broker ni de la base de datos.
+- **El lazo cerrado solo existe en la finca simulada, y calculado de antemano.** La cadena no manda órdenes a
+  ninguna válvula. Si las hubiera, el siguiente paso sería un tema de órdenes con QoS 1 y confirmación del
+  actuador, y los enclavamientos del REQ-38 en el borde, junto a la válvula.
+- **En Grafana el origen se dice para ahora, no para cada punto.** La franja lee lo último apuntado; las gráficas
+  pueden enseñar a la vez puntos de la reproducción anterior (REQ-39). Siguiente paso: llevar el origen como
+  etiqueta en cada medida.
 
 ## 3.10 Cómo se comprueba que el diseño coincide con lo construido
 
@@ -191,6 +203,7 @@ ningún conducto que escriba en el campo.** El detalle y lo que falta están en 
    reprodujo agosto entero por la cadena real y los mensajes fueron idénticos, uno a uno, a los de esa grabación
    (§8.4). El 4-dic, con el broker sin espera de TCP, lo fueron salvo la hora de 10 avisos (§8.4.2).
 3. `python/verificar.py` recorre la cadena desplegada: broker, sensores, sombra digital, gemelo, órdenes,
-   asistente, avisos, InfluxDB y las 19 consultas de Grafana, y mira que la tabla de decisión no se contradiga.
+   asistente, avisos, InfluxDB y las 21 consultas de Grafana, y mira que la tabla de decisión no se contradiga
+   y que el origen de los datos sea el mismo en el reproductor, en el gemelo y en InfluxDB.
 4. La trazabilidad (capítulo 2) enlaza cada componente de la tabla 3.3 con sus requisitos y sus pruebas, y
    `trazabilidad.py --comprobar` falla si queda un hueco.

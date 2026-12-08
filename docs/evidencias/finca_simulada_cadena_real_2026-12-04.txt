@@ -1,0 +1,65 @@
+La finca simulada entera por la cadena real, comparada con su grabación · 4-dic-2026 (versión 7)
+==========================================================================================
+
+NO SON DATOS DE LA FINCA. Lo que se reproduce es datos/finca_simulada_riego_auto.csv (python/finca_simulada.py).
+
+QUÉ ES ESTO. La reproducción completa de la finca simulada (botón «▶ Demo: riego automático (simulación)», 200 ms por
+fila) por Mosquitto, Node-RED 4.1 con el flujo del kit y el servicio del gemelo, los tres de verdad, SIN Docker. Un cliente
+MQTT grabó cada mensaje con su hora de llegada y después se comparó, mensaje a mensaje, con la grabación hecha sin MQTT
+(node visor/herramientas/grabar.js --simulacion). En el lugar de InfluxDB había un programa que habla su API de escritura
+y apunta lo que recibe; no ejecuta Flux y no forma parte del kit.
+
+NOTA. Después de esta reproducción se recolocaron seis nodos de la pestaña 1 del flujo para que el botón nuevo no se
+montara sobre otro nodo. No cambió ninguna función ni ninguna conexión: la grabación sin MQTT sale idéntica byte a byte
+antes y después, y las pruebas del programa de comprobación (verificar_v7_sin_docker_2026-12-04.txt) se repitieron con el
+flujo definitivo.
+
+RESUMEN
+  Filas reproducidas ............................ 5436, en 1096 s (18 min 16 s)
+  Mensajes recibidos por el cliente de medida ... 124089
+  Mensajes que guardó en disco .................. 124053 (los de las dos últimas filas se recibieron y no llegó a escribirlos)
+  Mensajes de la grabación sin MQTT ............. 124086
+  Guardados y comparables, idénticos ............ 124051 de 124051
+  Solo en vivo (de más) ......................... 0
+  Solo en la grabación (los no escritos) ........ 35: {'estado': 10, 'suelo': 7, 'riego': 6, 'gemelo': 10, 'meteo': 1, 'invernadero': 1}
+  Avisos ........................................ 128 en vivo y 128 en la grabación: {'regar': {'en_vivo': 128, 'sin_mqtt': 128}}
+  QoS de los avisos ............................. {'1': 128} · repetidos: 0
+  Ritmo ......................................... 200.26 ms por fila de media (p50, p95 y máximo: [200.3, 202.3, 221.1])
+
+LATENCIA DENTRO DE LA CADENA (ms)
+  lectura → estado agronómico (Node-RED): n = 27170 · p50 41.7 · p95 49.9 · p99 53.0 · máximo 77.0
+  lectura → salida del gemelo (Python): n = 27165 · p50 1.5 · p95 44.2 · p99 47.7 · máximo 63.7
+  lectura → aviso de una regla (Node-RED): n = 128 · p50 44.9 · p95 51.9 · p99 52.0 · máximo 74.9
+  fila que cierra la hora → KPI (Python): n = 4525 · p50 2.1 · p95 45.6 · p99 48.1 · máximo 53.8
+
+LO QUE NODE-RED ESCRIBIÓ (API de escritura de InfluxDB, line protocol)
+  Escrituras: 124094 · sin token: 0 · organización ['lab'] · bucket ['finca'] · precisión ['ms'] · errores: []
+  alerta          128 puntos · campos: humedad, mensaje
+  crudo         27180 puntos · campos: ec, humedad, ph, ts_origen
+  gemelo        27175 puntos · campos: b, et0, fao, horas_hasta_riego, medida, pico, prevision_24h, residuo, residuo_1h, residuo_sindy, sindy, umbral_residuo, umbral_residuo_1h
+  invernadero    5282 puntos · campos: hr_ext, hr_int, temp_ext, temp_int
+  kpi            4525 puntos · campos: caducado, disponibilidad_24h, edad_dato_min, edad_max_min, estado_disponibilidad, estado_estres, estado_habilidad, habilidad_7d, horas_con_dato_24h, horas_estres_24h, humedad, lecturas_24h, pares_7d, rmse_gemelo_7d, rmse_persistencia_7d, ultima_lectura
+  meteo          5436 puntos · campos: hr, lluvia, presion, radiacion, temp, viento
+  origen            1 puntos · campos: nombre, simulacion
+  riego         27180 puntos · campos: litros, minutos, valvula
+  servicio          5 puntos · campos: en_marcha
+  suelo         27182 puntos · campos: clase, ec, humedad, ph
+  Ningún campo cambia de tipo. Dos de las escrituras de «suelo» son la repetición idéntica de un punto (el mismo instante y
+  los mismos valores, uno de S1 y otro de S2): InfluxDB los dejaría en un solo punto cada uno.
+  La medida «origen»: origen,origen=simulacion nombre="Finca simulada con riego automático",simulacion=1 1796369783378
+
+LO QUE DIJO EL SERVICIO DEL GEMELO AL CAMBIAR EL ORIGEN (su registro)
+  Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía
+
+RECUENTO POR TIPO DE MENSAJE (en vivo guardados / grabación sin MQTT)
+  alerta              128 /    128
+  estado            27170 /  27180
+  gemelo            27165 /  27175
+  gemelo_estado         1 /      0
+  invernadero        5281 /   5282
+  kpi                4525 /   4525
+  meteo              5435 /   5436
+  otro                  1 /      0
+  riego             27174 /  27180
+  suelo             27173 /  27180
+  «gemelo_estado» y «otro» son el estado del servicio y el aviso finca/origen: no están en la grabación sin MQTT y no se comparan.

@@ -2,15 +2,20 @@
 """Convierte la grabación (todas las líneas [topic, payload] que publicarían Node-RED y el gemelo) en el JSON
 compacto que lleva dentro el visor: una posición por cada 10 minutos, columnas por dato y sector, y las listas
 de KPI y de alertas con la posición en la que llegan.
-Uso: python compactar.py [grabacion.jsonl] [datos_visor.json]"""
+Uso: python compactar.py [grabacion.jsonl] [datos_visor.json]
+     python compactar.py --simulacion        grabacion_simulada.jsonl → datos_visor_simulada.json (finca simulada)"""
 import json
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-ENTRADA = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI / "grabacion.jsonl"
-SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else AQUI / "datos_visor.json"
+SIMULACION = len(sys.argv) > 1 and sys.argv[1] == "--simulacion"
+if SIMULACION:
+    ENTRADA, SALIDA = AQUI / "grabacion_simulada.jsonl", AQUI / "datos_visor_simulada.json"
+else:
+    ENTRADA = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI / "grabacion.jsonl"
+    SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else AQUI / "datos_visor.json"
 PASO = timedelta(minutes=10)
 FMT = "%Y-%m-%d %H:%M:%S"
 
@@ -22,6 +27,11 @@ UMBRALES = {  # los mismos del nodo «Estado agronómico» (README del dataset)
     5: {"cultivo": "arándano", "pmp": 35, "madp": 70, "cc": 90, "sat": 95, "inicio": 50},
 }
 ESTADO_KPI = {"ok": 0, "aviso": 1, "sin_dato": 2}
+if SIMULACION:      # en la finca simulada el riego empieza en el MADP de cada cultivo (python/finca_simulada.py)
+    _sim = json.loads((AQUI.parents[1] / "python" / "modelos" / "gemelo_simulada.json").read_text(encoding="utf-8"))
+    for _n, _u in _sim["umbrales"].items():
+        UMBRALES[int(_n)]["inicio"] = _u["inicio"]
+        UMBRALES[int(_n)]["fin"] = _u["fin"]
 
 
 def motivo(m):
@@ -95,6 +105,14 @@ datos = {
     "fuente": "Demo de agosto reproducida con el código del kit: funciones de Node-RED (flujo_finca_arnesano.json) "
               "y Núcleo del gemelo (gemelo_servicio.py, modelos/gemelo.json).",
     "t0": ts_meteo[0], "paso_min": 10, "n": N,
+} if not SIMULACION else {
+    "origen": "simulacion",
+    "fuente": "SIMULACIÓN, no son datos de la finca: finca simulada con riego automático (python/finca_simulada.py) "
+              "reproducida con el código del kit: funciones de Node-RED y Núcleo del gemelo (modelos/gemelo_simulada.json).",
+    "t0": ts_meteo[0], "paso_min": 10, "n": N,
+}
+datos = {
+    **datos,
     "umbrales": UMBRALES, "meteo": meteo, "sectores": S, "pico": pico, "kpi": kpi, "alertas": alertas,
 }
 SALIDA.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

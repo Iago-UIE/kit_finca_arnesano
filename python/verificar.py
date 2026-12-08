@@ -6,6 +6,8 @@ Con Docker en marcha, desde la carpeta del kit (no hay que instalar nada: se eje
 
     docker compose exec gemelo python verificar.py                 comprobación normal (unos 30 s)
     docker compose exec gemelo python verificar.py --con-fallo     además provoca una caída de red y mira que se avise
+    docker compose exec gemelo python verificar.py --simulacion    lo mismo, con la finca simulada con riego automático
+                                                                   (para lo que hubiera y la arranca desde el principio)
 
 Fuera de Docker (con paho-mqtt instalado): python python/verificar.py --local
 Si la reproducción no está en marcha, la arranca (▶ Demo: agosto). Termina con código 0 si todo va bien.
@@ -33,7 +35,10 @@ MEDIDAS = ("crudo", "suelo", "riego", "meteo", "gemelo", "kpi")   # las que debe
 ESTADOS = {0: "Peligro", 1: "Estrés", 2: "Óptimo", 3: "Exceso", 4: "Saturación", 5: "Sonda caída", 6: "Sin datos"}
 ACCIONES = {0: "nada que hacer", 1: "regar en las próximas 6 h", 2: "no regar: sobra agua", 3: "revisar la sonda: no decidir con este dato", 4: "regar ya"}
 FUNCIONES = ("Publicar como sensores", "Guardar en bruto (lago)", "Validar sonda", "Estado agronómico", "Reglas de alerta",
-             "Vigilante de sondas", "Alarma de residuo", "Guardar KPI", "Fallos provocados")
+             "Vigilante de sondas", "Alarma de residuo", "Guardar KPI", "Fallos provocados", "Registrar origen")
+ORIGENES = {"registro": "registro real de la finca",
+            "simulacion": "SIMULACIÓN: finca simulada con riego automático (no son datos de la finca)"}
+TITULO_ORIGEN = "De dónde salen los datos que se ven"          # la franja de arriba de los dos paneles de Grafana
 
 
 class Informe:
@@ -212,6 +217,8 @@ def main():
     ap.add_argument("--org", default="lab")
     ap.add_argument("--grafana-usuario", default="lab:lab-finca-2026")
     ap.add_argument("--con-fallo", action="store_true", help="provoca una caída de red (botón ⚡) y comprueba el aviso y la vuelta")
+    ap.add_argument("--simulacion", action="store_true",
+                    help="arranca la finca simulada con riego automático (para lo que hubiera en marcha) y la comprueba")
     ap.add_argument("--salida", default=None, help="fichero donde dejar el resultado (por defecto, en registro/)")
     a = ap.parse_args()
     try:
@@ -253,8 +260,19 @@ def main():
     # ------------------------------------------------------------------ 2 · sensores (reproductor)
     I.bloque("2. Sensores: el reproductor publica la finca")
     es_meteo = lambda t, p: t == "finca/meteo" and isinstance(p, dict)
-    m = E.esperar(es_meteo, 0, 4)
-    if not m:
+    desde = 0                                           # a partir de qué mensaje se mira (todo, salvo con --simulacion)
+    if a.simulacion:
+        http(f"{nodered}/inject/inject004", b"", metodo="POST")            # ⏹ Parar lo que hubiera
+        time.sleep(1.2)
+        desde = E.marca()
+        codigo, _ = http(f"{nodered}/inject/injectSim", b"", metodo="POST")
+        a.simulacion_arrancada = codigo == 200
+        I.punto(codigo == 200, "Node-RED tiene el botón «▶ Demo: riego automático (simulación)» y lo ha pulsado", f"HTTP {codigo}"
+                + (": el flujo cargado es el de una versión anterior → README, «Si ya tenías una versión anterior del kit»" if codigo == 404 else ""))
+        m = E.esperar(es_meteo, desde, 15)
+    else:
+        m = E.esperar(es_meteo, 0, 4)
+    if not m and not a.simulacion:
         codigo, _ = http(f"{nodered}/inject/inject002", b"", metodo="POST")
         I.aviso(f"no llegaban datos: he pulsado «▶ Demo: agosto» por la API de Node-RED (HTTP {codigo})")
         m = E.esperar(es_meteo, 0, 15)
@@ -263,8 +281,8 @@ def main():
         m2 = E.esperar(lambda t, p: es_meteo(t, p) and p.get("ts") != m[2].get("ts"), 0, 6)
         I.punto(bool(m2), "el reloj de la finca avanza", f"{m[2].get('ts')} → {m2[2].get('ts')}" if m2 else "siempre la misma hora")
         time.sleep(4)                                   # 4 s de reproducción: unas 20 filas (más de 3 h de datos)
-        suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"))}
-        if len(suelo) < 3:
+        suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"), desde)}
+        if len(suelo) < 3 and not a.simulacion:
             # La demo ya estaba en marcha y pasa por un corte real de los datos: en la grabación hay siete tramos de
             # 4 s o más con menos de 3 sectores (el más largo dura 14 s de demo; el primero empieza a los 16 s).
             # Se vuelve a empezar desde el principio, donde hay 15 s seguidos de datos, y se mira otra vez.
@@ -275,12 +293,25 @@ def main():
             i0 = E.marca()
             time.sleep(6)
             suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"), i0)}
-        riego = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/riego"))}
+        riego = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/riego"), desde)}
         I.punto(len(riego) == 5, "llega el riego de los 5 sectores", ", ".join(sorted(riego)))
         I.punto(len(suelo) >= 3, "llegan lecturas de suelo", f"{len(suelo)} sectores en 4 s: {', '.join(sorted(suelo)) or 'ninguno'}"
                 + ("" if len(suelo) == 5 else " (si faltan, puede ser un corte real de los datos)"))
         con_ts = E.todos(lambda t, p: (t.endswith("/suelo") or t.endswith("/riego")) and isinstance(p, dict))
         I.punto(bool(con_ts) and all("ts" in p for _t, t, p, r, q in con_ts), "cada lectura trae su hora de origen (ts)")
+    # De dónde salen los datos: lo dice el reproductor al arrancar (finca/origen, retenido) y lo repite el gemelo en su estado
+    avisos_origen = E.todos(lambda t, p: t == "finca/origen" and isinstance(p, dict))
+    origen = avisos_origen[-1][2].get("origen") if avisos_origen else None
+    I.punto(origen in ORIGENES, "el reproductor dice de dónde salen los datos (finca/origen, retenido)",
+            ORIGENES.get(origen, "no llega: pulsa ⏹ Parar y ▶ otra vez en Node-RED; si sigue sin llegar, el flujo cargado es el de una "
+                                 "versión anterior → README, «Si ya tenías una versión anterior del kit»"))
+    if a.simulacion:
+        r = E.esperar(lambda t, p: t.startswith("finca/alerta/regar/") and isinstance(p, dict), desde, 8)
+        I.punto(bool(r), "en la simulación, la regla recomienda regar los sectores que están en estrés",
+                f"{r[2].get('sector')} a las {str(r[2].get('ts'))[11:16]}: {str(r[2].get('mensaje'))[:70]}" if r else "sin aviso «regar» en 8 s")
+        r = E.esperar(lambda t, p: t.endswith("/riego") and isinstance(p, dict) and (p.get("minutos") or 0) > 0, desde, 10)
+        I.punto(bool(r), "en la simulación, el riego automático abre la válvula",
+                f"{r[1].split('/')[1]} a las {str(r[2].get('ts'))[11:16]}: {r[2].get('minutos')} min, {r[2].get('litros')} L" if r else "ninguna válvula abierta en 10 s")
 
     # ------------------------------------------------------------------ 3 · sombra digital
     I.bloque("3. Sombra digital (Node-RED)")
@@ -299,13 +330,21 @@ def main():
 
     # ------------------------------------------------------------------ 4 · gemelo
     I.bloque("4. Gemelo (servicio en Python)")
-    est = E.esperar(lambda t, p: t == "finca/gemelo/estado" and isinstance(p, dict), 0, 3)
+    E.esperar(lambda t, p: t == "finca/gemelo/estado" and isinstance(p, dict), 0, 3)
+    estados_gemelo = E.todos(lambda t, p: t == "finca/gemelo/estado" and isinstance(p, dict))
+    est = estados_gemelo[-1] if estados_gemelo else None          # el último: al cambiar de finca lo vuelve a publicar
     I.punto(bool(est) and est[2].get("en_marcha") is not False, "el servicio dice que está en marcha (mensaje retenido)",
             "sin mensaje de estado" if not est else ("en_marcha: false → está caído" if est[2].get("en_marcha") is False else ""))
     en_marcha = (est[2].get("version") if est else None) or "anterior a la 6.1"
     I.punto(en_marcha == VERSION, f"el servicio en marcha es el de esta versión del kit ({VERSION})",
-            "" if en_marcha == VERSION else f"el que está en marcha es de la versión {en_marcha}: reinícialo con  docker compose restart gemelo")
-    sal = {t.split("/")[2]: p for _t, t, p, r, q in E.todos(lambda t, p: t.startswith("finca/gemelo/sector") and isinstance(p, dict))}
+            "" if en_marcha == VERSION else f"el que está en marcha es de la versión {en_marcha}: desde la carpeta de este kit,  docker compose up -d --build")
+    origen_gemelo = est[2].get("origen") if est else None
+    I.punto(origen is not None and origen_gemelo == origen, "el gemelo usa los modelos de la finca que se está reproduciendo",
+            "el servicio no dice con qué finca trabaja" if not origen_gemelo
+            else f"usa los de «{origen_gemelo}», pero el reproductor no ha dicho de dónde salen los datos (bloque 2)" if origen is None
+            else f"{origen_gemelo}: {', '.join(sorted((est[2].get('sectores') or {})))}"
+                 + ("" if origen_gemelo == origen else f" · pero se está reproduciendo «{origen}»: reinicia el gemelo (docker compose restart gemelo)"))
+    sal = {t.split("/")[2]: p for _t, t, p, r, q in E.todos(lambda t, p: t.startswith("finca/gemelo/sector") and isinstance(p, dict), desde)}
     if not I.punto(len(sal) >= 2, "publica el valor esperado y el residuo de cada lectura", f"{len(sal)} sectores: {', '.join(sorted(sal))}"):
         I.aviso("si el servicio acaba de arrancar, necesita unos segundos de datos")
     for s, p in sorted(sal.items())[:1]:
@@ -381,6 +420,17 @@ def main():
             ultimo = filas[-1].get("_value") if filas else None
             I.punto(err is None and ultimo is not None and float(ultimo) == 1.0, "el último estado guardado del servicio del gemelo es «en marcha»",
                     err or ("no hay ningún estado guardado: reinicia el gemelo (docker compose restart gemelo)" if ultimo is None else f"en_marcha = {ultimo}"))
+            # de dónde salen los datos: se apunta cada vez que arranca una reproducción; es lo que enseña la franja de arriba de los paneles
+            filas, err = consulta_flux(influx, a.token, a.org, 'from(bucket: "finca") |> range(start: -30d) '
+                                       '|> filter(fn: (r) => r._measurement == "origen" and r._field == "simulacion") '
+                                       '|> group() |> sort(columns: ["_time"]) |> last()')
+            ultimo = filas[-1].get("_value") if filas else None
+            esperado = {"registro": 0.0, "simulacion": 1.0}.get(origen)
+            apuntado = None if ultimo is None else ("simulación" if float(ultimo) == 1.0 else "registro real de la finca")
+            I.punto(err is None and ultimo is not None and esperado is not None and float(ultimo) == esperado,
+                    "InfluxDB tiene apuntado de dónde salen los datos (es lo que rotula la franja de arriba de Grafana)",
+                    err or ("no hay nada apuntado: pulsa ⏹ Parar y ▶ otra vez en Node-RED" if ultimo is None
+                            else f"apuntado: {apuntado}" + ("" if float(ultimo) == esperado else f" · pero el reproductor dice: {ORIGENES.get(origen, 'nada')}")))
 
     # ------------------------------------------------------------------ 9 · Grafana y sus consultas
     I.bloque("9. Grafana y las consultas de sus paneles")
@@ -401,10 +451,12 @@ def main():
                 tableros[uid] = json.loads(ruta.read_text(encoding="utf-8"))
     decision = next((o.get("query", "") for pn in tableros.get("finca-decision", {}).get("panels", [])
                      if pn.get("title", "").startswith("Qué hacer") for o in pn.get("targets", []) if o.get("refId") == "A"), "")
-    if decision:                                        # ¿el panel cargado es el corregido? (confirma «Sin datos» con los datos)
-        I.punto("t_sin" in decision and "salto" in decision, f"el panel de decisión cargado es el de esta versión del kit ({VERSION})",
-                "" if "t_sin" in decision else "Grafana tiene cargado el panel antiguo: comprueba que Docker arranca desde la carpeta nueva; "
-                                                "Grafana lo recarga en 30 s, o  docker compose restart grafana")
+    if decision:                                        # ¿el panel cargado es el de esta versión? (tabla corregida y franja del origen)
+        franja = all(any(pn.get("title") == TITULO_ORIGEN for pn in tb.get("panels", [])) for tb in tableros.values())
+        al_dia = "t_sin" in decision and "salto" in decision and franja
+        I.punto(al_dia, f"los paneles cargados en Grafana son los de esta versión del kit ({VERSION})",
+                "" if al_dia else "Grafana tiene cargados los paneles antiguos: comprueba que Docker arranca desde la carpeta nueva; "
+                                  "Grafana los recarga en 30 s, o  docker compose restart grafana")
     if hay_influx and tableros:
         for uid, tablero in tableros.items():
             for panel in tablero.get("panels", []):
@@ -443,7 +495,10 @@ def main():
 
 def terminar(I, a):
     I.decir("")
-    I.decir(f" {'✔' if not I.mal else '✘'} {I.bien} comprobaciones bien" + (f", {I.mal} fallan" if I.mal else "") + ".")
+    if getattr(a, "simulacion_arrancada", False):
+        I.decir(" · La simulación sigue en marcha. Para volver al registro real de la finca: en Node-RED, «⏹ Parar» y «▶ Demo: agosto».")
+        I.decir("")
+    I.decir(f" {'✔' if not I.mal else '✘'} {I.bien} comprobaciones bien" + (f", {I.mal} falla{'' if I.mal == 1 else 'n'}" if I.mal else "") + ".")
     ruta = a.salida
     if ruta is None:
         for carpeta in (Path("/registro"), Path(__file__).resolve().parents[1] / "registro"):

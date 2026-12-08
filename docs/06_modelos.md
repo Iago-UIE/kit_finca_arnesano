@@ -2,10 +2,10 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A6 · Fichas de modelo y resultados de calibración y validación | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
+| A6 · Fichas de modelo y resultados de calibración y validación | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 Código en `python/`. Resultados en `python/resultados/` (tablas, figuras y series). Modelos desplegados en
-`python/modelos/gemelo.json`.
+`python/modelos/gemelo.json`. La finca simulada (§6.11) tiene los suyos en `python/modelos/gemelo_simulada.json`.
 
 ## 6.1 Qué modelos hay y a qué servicio sirven
 
@@ -22,6 +22,7 @@ Los modelos forman una cadena: cada uno alimenta al siguiente.
 | 4 | Indicadores de confianza (§6.7) | Histórico de una semana | Habilidad, disponibilidad, estrés | CAP-06 saber cuándo no decidir | En línea, cada hora |
 | — | **M5** · PINN | Serie con huecos y ET0 | Humedad en los huecos | CAP-03, relleno de datos | Fuera de línea |
 | — | Referencias: persistencia y *gradient boosting* | — | — | Contra qué se compara | Fuera de línea |
+| — | **M6** · Finca simulada con riego automático (§6.11) | El tiempo real de agosto y parámetros de cultivo | Humedad y riego simulados de los cinco sectores | CAP-07: enseñar el lazo completo. **No son datos de la finca** | Fuera de línea; después se reproduce como el registro |
 
 ## 6.2 Datos, partición y protocolo de validación
 
@@ -241,6 +242,7 @@ umbrales y todas las cifras a seis días de entregar.
 | S4 calabacín | Detectar subidas y bajadas que no cuadran; dar el estado | Decidir el riego con su previsión | Habilidad de 0,06 en prueba y de −0,17 en línea; al registro le falta el 48 % del riego |
 | S1 y S2 tomate | Estado, avisos y KPI | Prever | La humedad no cambia: ningún modelo mejora a la persistencia |
 | S3 tomate en maceta | Avisar de que la sonda está averiada | Todo lo demás | No hay dato |
+| Finca simulada (M6), los cinco sectores | Enseñar el lazo completo y probar la cadena con un riego que funciona | Afirmar nada de la finca real: ni cuánta agua haría falta ni cuánto estrés se evitaría | El agua útil y la superficie son supuestos y no hay datos con los que validarla (§6.11) |
 
 Tres errores propios encontrados y corregidos, con su fecha: el modelo lineal con suelo de humedad libre
 inventaba un mínimo que no existía fuera del entrenamiento (noviembre; se fijó en 0); la regla de residuo no se
@@ -259,3 +261,126 @@ incompleta (3-dic, §6.8).
 - **No se ha exportado a FMU.** El modelo es una ecuación de un estado con cuatro parámetros: el JSON es más
   fácil de reutilizar que un FMU. Si hubiera que integrarlo en una herramienta de simulación, el paso sería
   envolver `GemeloSector` con PythonFMU.
+
+## 6.11 Ficha M6 · Finca simulada con riego automático
+
+**No son datos de la finca.** Es un escenario calculado que responde a una pregunta: ¿qué se vería si cada
+sector se regara solo al entrar en estrés? En el registro real de agosto no se puede ver: el tomate en suelo no
+se riega ni una vez, el arándano pasa el 63,5 % del tiempo por debajo de su umbral de estrés y la sonda del S3
+está caída. La finca simulada se reproduce por la misma cadena que el registro, siempre rotulada (§4.5 y REQ-39),
+y no cambia ninguna cifra de las fichas anteriores.
+
+*Tabla 6.12. Ficha del modelo M6. Fuente: `python/finca_simulada.py` y `python/resultados/simulacion_riego.md`.*
+
+| Campo | Valor |
+|---|---|
+| Propósito | Enseñar el lazo completo (estrés, decisión, riego y recuperación) y probar la cadena con un riego que funciona (CAP-07) |
+| Tipo | Simulación de la planta y de un controlador. Caja blanca: la ecuación del balance M2 con coeficientes deducidos de parámetros de cultivo, no ajustados a datos |
+| Ecuación de la planta | `dθ/dt = a·q·(1 − θ/100) − b·ET0·max(θ − θr, 0) − k·max(θ − CC, 0) + c·P`, en pp/h, con θr = PMP del cultivo. Es la de M2 (en los modelos entrenados θr vale 0) |
+| Entradas | El tiempo real de la finca del 25-jul al 1-sep-2025 (de él salen la ET0, con M1, y la lluvia), los umbrales y el caudal de cada válvula del README del dataset [8] y el coeficiente de cultivo Kc de FAO-56 [4] |
+| Salidas | Un CSV con las 36 columnas del registro. La humedad y el riego de los cinco sectores son simulados; el tiempo y el invernadero, los reales |
+| De dónde salen los coeficientes | S = (CC − PMP) / agua útil: puntos de sonda por cada mm de agua. En el centro de la franja de trabajo, `b·ET0·(θref − PMP) = S·Kc·ET0` (la evapotranspiración del cultivo sin estrés, ETc = Kc·ET0 [4]) y `a·q·(1 − θref/100) = S·eficiencia·q/superficie` (los mm que deja el riego) |
+| Controlador | Abre la válvula cuando la sonda lleva 3 lecturas seguidas (30 min) por debajo del umbral de estrés (MADP), en la lectura siguiente: es la condición de la alerta `regar`. Cierra a tres cuartos de la franja óptima y dosifica el último paso con el modelo. Se enciende el 25-jul a las 07:00 |
+| Enclavamientos | Sin lectura válida no riega; a los 30 min sin lectura cierra; como mucho 480 min de válvula abierta al día por sector (REQ-38) |
+| Lo que se supone | El agua útil de la zona de raíces y la superficie regada (tabla 6.13), la eficiencia del goteo (0,90), la lluvia efectiva (0,8, y solo en el arándano, como en los datos reales), el drenaje (k = 0,5 1/h), el ruido de la sonda (0,15 pp) y una demanda que oscila un 12 % |
+| Reproducible | Semilla fija: sale el mismo fichero cada vez (PRU-31) |
+| Validación | **Ninguna contra la finca**, y con estos datos no puede haberla: en agosto el tomate no se regó y al registro del arándano le falta el 89 % del riego (§6.8). Lo único comparable es el agua: calabacín, 60,8 L/día simulados frente a 62,8 reales; arándano, 32,1 frente a 34,9. La superficie se eligió para que se parecieran: es un ajuste, no una validación |
+| Decisión que se toma con ella | Ninguna sobre la finca. Sirve para la demostración y para probar la cadena |
+
+*Tabla 6.13. Parámetros de cada sector simulado. Kc: FAO-56, tabla 12 [4]. Umbrales y caudal: README del dataset [8]. Agua útil y superficie: supuestos. Las dos últimas columnas se deducen de las demás.*
+
+| Sector | Kc | Agua útil | Superficie | Caudal | Riega por debajo de | Para en | Sube regando | Baja sin regar |
+|---|---|---|---|---|---|---|---|---|
+| S1 · tomate (suelo) | 1,15 | 40 mm | 9,0 m² | 1,1 L/min | 40 % | 55,0 % | 6,6 pp/h | 5,6 pp/día |
+| S2 · tomate (suelo) | 1,15 | 45 mm | 8,0 m² | 1,1 L/min | 40 % | 55,0 % | 6,6 pp/h | 5,0 pp/día |
+| S3 · tomate (maceta) | 1,15 | 12 mm | 8,0 m² | 1,1 L/min | 60 % | 75,0 % | 30,9 pp/h | 23,3 pp/día |
+| S4 · calabacín | 0,95 | 40 mm | 12,0 m² | 1,1 L/min | 80 % | 87,5 % | 6,2 pp/h | 5,8 pp/día |
+| S5 · arándano | 1,05 | 20 mm | 6,5 m² | 0,4 L/min | 70 % | 85,0 % | 9,1 pp/h | 14,0 pp/día |
+
+El agua útil del suelo sale de 0,15 m³/m³ (suelo franco: de 0,13 a 0,18 en la tabla 19 de FAO-56 [4]) por 0,5 m
+de raíces con goteo y por la mitad del suelo mojado: unos 40 mm. La maceta y el sustrato del arándano tienen mucho
+menos volumen. En el dataset, el arándano tiene el riego en 50 %, por debajo de su umbral de estrés (70 %): con
+esos umbrales pasaría el día en «Estrés» sin que nadie regara, que es lo que pasa en los datos reales. En la
+simulación se riega al entrar en estrés, y la alerta `regar` de Node-RED usa ese 70 % mientras dura.
+
+*Tabla 6.14. Registro real y finca simulada en la misma ventana (25-jul 06:00 → 1-sep-2025; 5 436 lecturas por sector en la simulada; en el registro, solo las lecturas válidas). Fuente: `python/resultados/simulacion_riego.md`.*
+
+| Sector | En «Óptimo», real | En «Óptimo», simulada | En «Estrés» o «Peligro» tras el primer día, simulada | Hasta «Óptimo» desde el encendido | Riegos | Duración mediana | Agua simulada | Agua real (bruto, §6.8) |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 0,0 % | 98,7 % | 1,0 % | 2,0 h | 13 | 146 min | 58,7 L/día | 0 |
+| S2 | 0,0 % | 98,5 % | 1,2 % | 2,3 h | 12 | 148 min | 56,1 L/día | 0 |
+| S3 | sonda caída | 97,0 % | 2,9 % | 0,3 h | 51 | 31 min | 45,6 L/día | 0 |
+| S4 | 54,8 % | 97,5 % | 2,3 % | 0,7 h | 26 | 80 min | 60,8 L/día | 62,8 L/día |
+| S5 | 23,5 % | 96,9 % | 1,6 % | parte en «Óptimo» | 26 | 118 min | 32,1 L/día | 34,9 L/día |
+
+Ningún episodio de estrés dura más de 30 minutos después del primer día: es lo que tarda el controlador en
+confirmar (3 lecturas) antes de abrir. El tope diario de riego no salta ninguna vez. El arándano simulado pasa un
+1,2 % del tiempo en «Exceso» y un 0,4 % en «Saturación»: son los 28 mm de lluvia del 30 de agosto.
+
+![Figura 6.2. Humedad del suelo de cada sector: registro real y finca simulada con riego automático.](../python/resultados/finca_real_y_simulada.png)
+
+*Figura 6.2. Humedad del suelo de cada sector del 25-jul al 1-sep-2025: registro real de la finca (gris) y finca
+simulada con riego automático (verde). La banda es la franja óptima de cada cultivo, del umbral de estrés a la
+capacidad de campo. Una lectura cada 10 minutos; del registro real, solo las válidas. En S3 no se dibuja el
+registro: su sonda estuvo caída. Cada panel tiene su escala. La finca simulada no son datos de la finca. Fuente:
+`datos/finca_arnesano_10min.csv` [8] y `python/finca_simulada.py`.*
+
+### El gemelo de la finca simulada
+
+Cada finca tiene su gemelo: al cambiar el origen de los datos, el servicio carga `gemelo_simulada.json` y vacía
+su memoria (REQ-39). Ese gemelo usa la ecuación y los coeficientes del simulador, con la recalibración en línea
+de `b`. **Acierta por construcción**, así que lo que sigue comprueba la cadena, no el modelo.
+
+*Tabla 6.15. El gemelo en la finca simulada, reproducida por el flujo y el servicio del kit (5 435 lecturas por sector). Fuente: `python/resultados/gemelo_en_simulacion.md` (PRU-33).*
+
+| Sector | Residuo RMS | Residuo máximo (umbral 2 pp) | Horas de estrés en 24 h: máximo tras el primer día (avisa con 6) | Habilidad a 7 días: mediana | mínima | Horas con la habilidad por debajo de 0,1 | Previsión del umbral: error absoluto mediano |
+|---|---|---|---|---|---|---|---|
+| S1 | 0,22 pp | 0,99 pp | 2 h | 0,86 | 0,84 | 0 | 1,5 h |
+| S2 | 0,22 pp | 0,86 pp | 2 h | 0,86 | 0,78 | 0 | 2,0 h |
+| S3 | 0,22 pp | 0,95 pp | 2 h | 0,46 | −0,09 | 47 | 0,7 h |
+| S4 | 0,22 pp | 0,80 pp | 1 h | 0,68 | 0,53 | 0 | 1,5 h |
+| S5 | 0,22 pp | 0,80 pp | 1 h | 0,67 | −0,31 | 34 | 1,3 h |
+
+Saltan 128 avisos y todos son `regar`, uno por riego. No hay ninguna alarma de residuo, de sonda ni de red. La
+habilidad baja del umbral durante 47 horas en la maceta y 34 en el arándano: son los dos sectores que más rápido
+cambian (la maceta pierde 23 pp al día y se riega 1,35 veces al día), y ahí un error pequeño en `b` pesa más a
+24 horas. El KPI lo marca, que es para lo que está.
+
+### Lo que enseña y lo que no
+
+- **Enseña** que la cadena hace lo que debe cuando hay un riego que responde: detecta el estrés, recomienda
+  regar, ve subir la humedad y deja de avisar. Y deja ver los KPI y la maqueta con cultivos sanos.
+- **No valida** el gemelo ni dice cuánta agua necesitaría la finca. La forma del resultado aguanta los dos
+  supuestos, pero las cifras no (tabla 6.16).
+- **El lazo se cierra dentro del simulador.** El CSV ya trae el riego decidido y la cadena lo reproduce: Node-RED
+  no manda ninguna orden. Los fallos provocados en directo (§7.8) no cambian el riego simulado.
+- **La finca real sigue sin actuarse** (§3.6): para cerrar el lazo de verdad haría falta, antes que nada, el
+  riego completo en el registro (§6.8) y un modelo que sepa cuánto sube la humedad con un riego.
+
+### Qué cambia si los supuestos fueran otros
+
+El agua útil y la superficie regada son supuestos, así que se ha repetido la simulación entera multiplicando las
+dos, en los cinco sectores a la vez, por otros factores (misma semilla).
+
+*Tabla 6.16. Sensibilidad de la finca simulada a sus dos supuestos. La fila en negrita es la del kit. Fuente: `python finca_simulada.py --sensibilidad` → `python/resultados/simulacion_sensibilidad.md`.*
+
+| Agua útil | Superficie | En «Óptimo»: el sector que menos | En «Estrés» tras el primer día: el que más | Hasta «Óptimo» desde el encendido: el que más tarda | Riegos (los cinco, 38 días) | Agua (los cinco) |
+|---|---|---|---|---|---|---|
+| ×0,5 | ×0,7 | 94,3 % | 5,6 % | 0,8 h | 254 | 161 L/día |
+| ×0,5 | ×1 | 94,4 % | 5,5 % | 1,2 h | 249 | 241 L/día |
+| ×0,5 | ×1,3 | 94,2 % | 5,6 % | 1,5 h | 244 | 315 L/día |
+| ×1 | ×0,7 | 96,8 % | 3,1 % | 1,7 h | 131 | 175 L/día |
+| **×1** | **×1** | **96,9 %** | **2,9 %** | **2,3 h** | **128** | **253 L/día** |
+| ×1 | ×1,3 | 96,7 % | 3,2 % | 3,2 h | 125 | 332 L/día |
+| ×2 | ×0,7 | 97,4 % | 1,8 % | 3,3 h | 68 | 189 L/día |
+| ×2 | ×1 | 97,6 % | 1,8 % | 4,8 h | 67 | 271 L/día |
+| ×2 | ×1,3 | 97,4 % | 1,6 % | 6,3 h | 67 | 357 L/día |
+
+Lo que se mantiene: en las nueve combinaciones todos los sectores pasan más del 94 % del tiempo en «Óptimo», y
+ningún episodio de estrés pasa de 40 minutos. Lo que cambia: el número de riegos va con el agua útil (con la
+mitad, el doble de riegos), el agua gastada va con la superficie (de 161 a 357 L/día) y el tiempo en recuperarse
+el primer día va de 0,8 a 6,3 horas. Con la mitad de agua útil, el estrés después del primer día sube al 5,6 %,
+por encima del 5 % que pide el REQ-38 para la simulación del kit: los 30 minutos de confirmación pesan más
+cuando el suelo se seca el doble de rápido. Con el doble, el tope diario de riego salta dos veces. Por eso las
+cifras de la tabla 6.14 son las de **esta** simulación, no una estimación para la finca.
+

@@ -20,7 +20,8 @@
       <p>Finca de Arnesano (Apulia) · 5 sectores · agosto de 2025</p>
     </div>
     <div class="modo" role="group" aria-label="De dónde salen los datos">
-      <button type="button" data-modo="grabacion" aria-pressed="true">Grabación de agosto</button>
+      <button type="button" data-modo="grabacion" aria-pressed="true" title="Lo que pasó de verdad en la finca en agosto de 2025">Grabación de agosto</button>
+      <button type="button" data-modo="simulacion" aria-pressed="false" title="Escenario ficticio: el mismo tiempo de agosto con un riego automático que abre la válvula al entrar en estrés">Simulación con riego</button>
       <button type="button" data-modo="directo" aria-pressed="false">En directo</button>
     </div>
   </header>
@@ -29,6 +30,7 @@
     <div class="escenario">
       <div class="escena" id="escena" aria-label="Maqueta 3D de la finca: cinco sectores en fila. Toca uno para verlo en el panel."></div>
       <div class="hud">
+        <p class="rotulo-sim" role="status" hidden></p>
         <div class="reloj"><p class="r-hora">--:--</p><p class="r-fecha"></p></div>
         <ul class="tiempo" aria-label="Tiempo en la finca">
           <li data-k="temp" title="Temperatura del aire"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a1.7 1.7 0 0 0-1.7 1.7v5.8a3.1 3.1 0 1 0 3.4 0V3.9A1.7 1.7 0 0 0 8 2.2z"/></svg><span class="k">Aire</span><span class="v">—</span></li>

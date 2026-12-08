@@ -26,13 +26,24 @@ class Datos {
 }
 
 export class Grabacion extends Datos {
-    constructor(d) { super(); this.d = d; this.base = aMs(d.t0); this.umbrales = d.umbrales; this.vivo = false; }
+    // origen: 'registro' (lo que pasó en la finca) o 'simulacion' (finca simulada con riego automático)
+    constructor(d) { super(); this.d = d; this.base = aMs(d.t0); this.umbrales = d.umbrales; this.vivo = false; this.origen = d.origen === 'simulacion' ? 'simulacion' : 'registro'; }
     get n() { return this.d.n; }
     ts(i) { return deMs(this.base + i * PASO); }
 }
 
 export class EnDirecto extends Datos {
-    constructor(umbrales) { super(); this.umbrales = umbrales; this.vivo = true; this.version = 0; this.servicio = null; this.reiniciar(); }
+    // umbralesSim: los de la finca simulada; se usan cuando el reproductor dice por finca/origen que manda la simulación
+    constructor(umbrales, umbralesSim) {
+        super(); this.porOrigen = { registro: umbrales, simulacion: umbralesSim || umbrales };
+        this.origen = 'registro'; this.umbrales = umbrales; this.vivo = true; this.version = 0; this.servicio = null; this.reiniciar();
+    }
+    ponerOrigen(o) {
+        o = o === 'simulacion' ? 'simulacion' : 'registro';
+        if (o === this.origen) return false;
+        this.origen = o; this.umbrales = this.porOrigen[o];
+        return true;
+    }
     reiniciar() {
         this.tss = []; this.idx = new Map(); this.version++;
         const m = {}; for (const k of CAMPOS_M) m[k] = [];
@@ -65,7 +76,13 @@ export class EnDirecto extends Datos {
             for (const k of CAMPOS_M) if (k !== 'et0') this.d.meteo[k][i] = num(p[k]);
             return true;
         }
-        if (topic === 'finca/gemelo/estado') { this.servicio = p.en_marcha !== false && p.en_marcha !== 0; return true; }
+        if (topic === 'finca/origen') return this.ponerOrigen(p.origen);
+        if (topic === 'finca/gemelo/estado') {
+            this.servicio = p.en_marcha !== false && p.en_marcha !== 0;
+            // el gemelo repite con qué finca trabaja: si se perdió el aviso retenido del reproductor, lo simulado sigue rotulado
+            if (p.origen === 'simulacion') this.ponerOrigen('simulacion');
+            return true;
+        }
         if (t[0] !== 'finca') return false;
         if (t.length === 3 && /^sector\d$/.test(t[1]) && p.ts) {
             const n = Number(t[1].slice(6)); const i = this._paso(String(p.ts), false);

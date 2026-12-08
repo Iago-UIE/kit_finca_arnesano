@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A9 · Glosario, siglas y bibliografía | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A9 · Glosario, siglas y bibliografía | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 9.1 Glosario
 
@@ -11,6 +11,7 @@
 | Término | Significado en este proyecto |
 |---|---|
 | Activo | Lo que se gemela: el riego de los cinco sectores de la finca de Arnesano. Aquí lo representa el registro real de 2025, reproducido por MQTT |
+| Agua útil | Agua que el suelo de la zona de raíces guarda entre la capacidad de campo y el punto de marchitez, en mm (TAW en FAO-56 [4]) |
 | Borde y nube | Borde: lo que se ejecuta junto al activo (broker, validación, reglas). Nube: lo que puede vivir lejos (histórico, analítica). Lo que decide en poco tiempo vive en el borde |
 | Bucket | Almacén de InfluxDB. El del proyecto se llama `finca` |
 | Caducado | Dato más viejo que su edad máxima admisible (30 min de la finca). No se decide con él |
@@ -18,22 +19,27 @@
 | CONOPS | Concepto de operación: para qué sirve el sistema, quién lo usa y en qué situaciones |
 | Cuarentena | Donde va una lectura imposible (por ejemplo, humedad de 104 %): se guarda con su motivo y su valor, y no llega a los modelos |
 | CUSUM | Detector que acumula las desviaciones pequeñas y avisa cuando la suma pasa un umbral [13] |
+| Enclavamiento | Condición que impide una acción aunque el controlador la pida. Aquí: no regar sin lectura válida y un tope de minutos al día (solo en la finca simulada) |
 | ET0 | Evapotranspiración de referencia: el agua que pierde por hora un cultivo tipo, en mm/h. Se calcula con la meteorología [4] |
 | EWMA | Media móvil con pesos que decaen. Detector de derivas lentas [11] |
 | Fallo abierto y fallo cerrado | Ante un fallo, lo informativo se sigue dando en modo degradado (abierto). Lo que tendría efecto físico no se ejecuta y pasa a una persona (cerrado) |
 | FAO-56 | Método de la FAO para calcular la ET0 (ecuación de Penman-Monteith) y el balance de agua del suelo [4] |
+| Finca simulada | Escenario calculado con el tiempo real de agosto, un suelo simulado y riego automático (§6.11). No son datos de la finca y va siempre rotulada |
 | Flux | Lenguaje de consulta de InfluxDB 2 |
 | Gemelo digital | Representación de un activo que se mantiene fiel con sus datos y devuelve decisiones o acciones. Ver «sombra digital» |
 | glTF | Formato estándar abierto para modelos 3D (ISO/IEC 12113) [15] |
 | Habilidad | 1 − RMSE del modelo / RMSE de la persistencia. Mayor que 0: el modelo mejora a «mañana igual que hoy». KPI 3 |
 | Idempotente | Que da el mismo resultado si el mismo mensaje llega dos veces |
 | Isolation Forest | Detector de anomalías por aprendizaje automático: aísla los puntos raros con pocos cortes [10] |
+| Kc | Coeficiente de cultivo: lo que evapotranspira un cultivo respecto a la referencia (ETc = Kc·ET0) [4] |
 | KPI | Indicador con fórmula, ventana, umbral y decisión que dispara. Aquí son tres: horas de estrés, disponibilidad del dato y habilidad del gemelo |
 | Lago de datos | Copia de cada lectura tal cual llega, antes de validarla (medida `crudo`) |
+| Lazo cerrado | Cuando la decisión vuelve al activo sin pasar por una persona. Aquí solo existe en la finca simulada |
 | MADP | Punto de agotamiento permitido: por debajo, el cultivo sufre estrés hídrico |
 | Measurement (medida) | «Tabla» de InfluxDB: `suelo`, `riego`, `gemelo`… |
 | MQTT | Protocolo de mensajes por publicación y suscripción [14]. Un *tema* (topic) es la dirección de un mensaje: `finca/sector4/suelo` |
 | OV-1 | Vista operacional de alto nivel: un dibujo del sistema, sus usuarios y su entorno |
+| Origen de los datos | De dónde sale lo que se reproduce: el registro real o la finca simulada. Lo anuncia el tema `finca/origen` |
 | p95 | Percentil 95: el valor que no se supera el 95 % de las veces. Se diseña con él y no con la media |
 | Persistencia | El modelo más simple: «dentro de 24 h, la humedad será la de ahora». Es la referencia que hay que mejorar |
 | PINN | Red neuronal informada por la física: aprende de los datos y a la vez cumple una ecuación [6] |

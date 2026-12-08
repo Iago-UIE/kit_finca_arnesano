@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A5 · Maqueta en formato estándar, estructura y configuración | 1.0 | 3-dic-2026 | Iago Casalderrey Casalderrey |
+| A5 · Maqueta en formato estándar, estructura y configuración | 1.1 | 4-dic-2026 | Iago Casalderrey Casalderrey |
 
 Ficheros: `visor/maqueta/finca_arnesano.glb` (la maqueta en glTF 2.0), `visor/gemelo_3d.html` (el visor que la
 dibuja y la exporta) y `visor/herramientas/estructura_maqueta.py` (lee el `.glb` y escribe la tabla 5.1).
@@ -18,6 +18,11 @@ servicios la usan:
   como «peligro», porque el fallo es del aparato y no de la planta.
 - **Decidir con la edad del dato a la vista**: al elegir un sector, el panel enseña su humedad, lo que esperaba
   el gemelo, las horas hasta regar y hace cuánto llegó el último dato.
+
+El visor tiene tres modos: la grabación de agosto (el registro real), el directo (lo que llega por MQTT) y,
+desde la versión 7, la **simulación con riego** (§6.11). En ese modo, y en directo cuando lo que se reproduce es
+la finca simulada, lleva fijo un rótulo ámbar: «Simulación · riego automático ficticio. No son datos de la
+finca.» (REQ-39, figura 8.2). El fichero `.glb` no cambia: describe la finca real.
 
 ## 5.2 Estructura e identificadores
 

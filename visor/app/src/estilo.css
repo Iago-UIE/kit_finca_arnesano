@@ -49,6 +49,9 @@ button { cursor: pointer; }
 .modo button[aria-pressed="true"] { background: var(--sup); color: var(--tinta); box-shadow: var(--sombra); }
 .modo button[data-modo="directo"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--tenue); vertical-align: 1px; }
 body[data-modo="directo"] .modo button[data-modo="directo"]::before { background: #2f9e44; box-shadow: 0 0 0 3px rgba(47, 158, 68, .2); }
+/* Lo simulado se distingue siempre: botón y rótulo en ámbar (no son datos de la finca) */
+.modo button[data-modo="simulacion"][aria-pressed="true"] { background: #F4C542; color: #2B2100; }
+.rotulo-sim { align-self: flex-start; max-width: 100%; padding: 6px 13px; border-radius: 999px; background: #F4C542; color: #2B2100; font-size: 13px; font-weight: 600; line-height: 1.3; box-shadow: var(--sombra); }
 
 .vista { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; min-height: 0; }
 .escenario { position: relative; min-height: 0; overflow: hidden; }

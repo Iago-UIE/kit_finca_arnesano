@@ -183,6 +183,39 @@ def objetivo(ref, consulta):
     return {"refId": ref, "datasource": DS, "query": consulta}
 
 
+# De dónde salen los datos: el reproductor lo dice por finca/origen y Node-RED lo guarda (measurement «origen»).
+# 0 = registro real de la finca · 1 = simulación (finca simulada con riego automático, python/finca_simulada.py)
+TITULO_ORIGEN = "De dónde salen los datos que se ven"
+Q_ORIGEN = '''from(bucket: "finca")
+    |> range(start: -30d)
+    |> filter(fn: (r) => r._measurement == "origen" and r._field == "simulacion")
+    |> group()
+    |> sort(columns: ["_time"])
+    |> last()
+    |> keep(columns: ["_time", "_value"])'''
+
+
+def panel_origen():
+    """Franja de arriba de los dos tableros: lo simulado no se enseña nunca sin decir que lo es."""
+    return {
+        "type": "stat", "title": TITULO_ORIGEN, "datasource": DS,
+        "gridPos": {"x": 0, "y": 0, "w": 24, "h": 2},
+        "description": "El botón que arranca la reproducción en Node-RED dice de dónde salen los datos: el registro real "
+                       "de la finca o la finca simulada con riego automático (un escenario ficticio, no datos de la finca).",
+        "targets": [objetivo("A", Q_ORIGEN)],
+        "fieldConfig": {"defaults": {
+            "noValue": "Sin dato: arranca una reproducción en Node-RED", "color": {"mode": "thresholds"},
+            "thresholds": {"mode": "absolute", "steps": [{"color": "#5E6660", "value": None}, {"color": "#B7791F", "value": 1}]},
+            "mappings": [{"type": "value", "options": {
+                "0": {"text": "Registro real de la finca", "color": "#5E6660", "index": 0},
+                "1": {"text": "SIMULACIÓN · riego automático ficticio · no son datos de la finca", "color": "#B7791F", "index": 1}}}]},
+            "overrides": []},
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                    "colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center",
+                    "orientation": "auto", "wideLayout": True, "text": {"valueSize": 22}},
+    }
+
+
 def mapa_valores(pares, colores=True):
     """[(texto, color), …] indexado por 0, 1, 2… → mapeo de valores de Grafana."""
     opciones = {}
@@ -338,7 +371,10 @@ def paneles():
     lista = [texto, estado, servicio, llega, tabla, avisos, litros]
     for i, p in enumerate(lista, start=1):
         p["id"] = i
-    return lista
+        p["gridPos"]["y"] += 2                       # sitio para la franja del origen
+    origen = panel_origen()
+    origen["id"] = len(lista) + 1
+    return [origen] + lista
 
 
 def main():
@@ -357,8 +393,26 @@ def main():
     tecnico = json.loads(TECNICO.read_text(encoding="utf-8"))
     enlace = {"title": "Vista para quien decide", "type": "link", "url": "/d/finca-decision",
               "icon": "dashboard", "targetBlank": False, "keepTime": True}
+    cambia = False
     if not any(l.get("url") == enlace["url"] for l in tecnico.get("links", [])):
         tecnico.setdefault("links", []).append(enlace)
+        cambia = True
+    # la misma franja del origen, arriba del panel técnico (se añade una vez)
+    if not any(p.get("title") == TITULO_ORIGEN for p in tecnico["panels"]):
+        for p in tecnico["panels"]:
+            p["gridPos"]["y"] += 2
+        origen = panel_origen()
+        origen["id"] = max(p["id"] for p in tecnico["panels"]) + 1
+        tecnico["panels"].insert(0, origen)
+        cambia = True
+    else:                                            # ya está: se deja al día
+        for i, p in enumerate(tecnico["panels"]):
+            if p.get("title") == TITULO_ORIGEN:
+                nuevo = panel_origen()
+                nuevo["id"] = p["id"]
+                if nuevo != p:
+                    tecnico["panels"][i], cambia = nuevo, True
+    if cambia:
         TECNICO.write_text(json.dumps(tecnico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Escrito {SALIDA.relative_to(AQUI.parent)} ({len(tablero['panels'])} paneles)")
 

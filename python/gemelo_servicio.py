@@ -17,6 +17,9 @@ Escucha:
                                  escenario = sin_riego | riego_ahora (con "litros") | ola_calor (con "factor_et0")
                                  sector = 1..5 o "todos"
     finca/cmd/asistente          preguntas: {"id": "...", "pregunta": "¿cuándo toca regar el arándano?"}
+    finca/origen                 (retenido) de dónde salen los datos: {"origen": "registro" | "simulacion"}.
+                                 Cada finca tiene su gemelo: con «simulacion» se cargan los modelos de
+                                 modelos/gemelo_simulada.json (finca_simulada.py) y se vacía la memoria.
 Publica:
     finca/gemelo/sectorN             una vez por lectura de humedad (previsto, residuo, previsión...)
     finca/gemelo/kpi/sectorN         los 3 KPI del sector, una vez por hora de datos
@@ -48,7 +51,17 @@ class Nucleo:
     """Toda la lógica del servicio, sin MQTT: cada entrada devuelve los mensajes que hay que publicar
     como (topic, payload, qos, retain). Así se prueba igual en línea que fuera de línea."""
 
-    def __init__(self, info, registro=None, llm=None):
+    def __init__(self, info, registro=None, llm=None, info_simulada=None):
+        # Dos fincas, cada una con su gemelo: el registro real y la finca simulada con riego automático
+        self.infos = {"registro": info, "simulacion": info_simulada}
+        self.origen = "registro"
+        self.cuenta = 0
+        self.respondidas = {}                         # id de pregunta → respuesta (las órdenes llegan con QoS 1)
+        self.asistente = Asistente(self, registro=registro, llm=llm)
+        self._montar(info)
+
+    def _montar(self, info):
+        """Carga los modelos de una finca y vacía la memoria (historial, KPI y ET0)."""
         self.info = info
         self.gemelos = {int(n): GemeloSector(int(n), c) for n, c in info["sectores"].items()}
         self.umbrales = {n: g.conf["umbrales"] for n, g in self.gemelos.items()}
@@ -59,12 +72,23 @@ class Nucleo:
         self.kpi = CalculadorKPI(self.historial, self.umbrales,
                                  prevision={n: g.f_prev for n, g in self.gemelos.items()},
                                  modelo_prevision={n: g.modelo_prevision for n, g in self.gemelos.items()})
-        self.asistente = Asistente(self, registro=registro, llm=llm)
         self.et0 = ET0EnVivo()
         self.ultimo_ts_meteo = None
         self.ultimo_gemelo, self.ultimos_kpi = {}, {}
-        self.cuenta = 0
-        self.respondidas = {}                         # id de pregunta → respuesta (las órdenes llegan con QoS 1)
+
+    def cambiar_origen(self, d):
+        """finca/origen: el reproductor dice de dónde salen los datos que va a mandar. Si cambia la finca,
+        cambia el gemelo. Devuelve el estado nuevo (retenido) para que el panel y la maqueta lo sepan."""
+        origen = str(d.get("origen") or "registro")
+        if origen == self.origen:
+            return []
+        if self.infos.get(origen) is None:
+            print(f"Origen «{origen}» sin modelos cargados: sigo con los de «{self.origen}»", flush=True)
+            return []
+        self.origen = origen
+        self._montar(self.infos[origen])
+        print(f"Cambia el origen de los datos → {origen}: gemelos de {sorted(self.gemelos)} cargados y memoria vacía", flush=True)
+        return [("finca/gemelo/estado", self.estado(), 1, True)]
 
     def reiniciar(self):
         for g in self.gemelos.values():
@@ -78,6 +102,8 @@ class Nucleo:
         return {
             "en_marcha": True,
             "version": VERSION,
+            "origen": self.origen,
+            "finca": self.info.get("nombre", "Registro real de la finca"),
             "creado": self.info.get("creado"),
             "ecuacion_fao": self.info.get("ecuacion_fao"),
             "asistente": {"llm": self.asistente.llm.modelo if self.asistente.llm else None,
@@ -179,6 +205,8 @@ class Nucleo:
             return self.escenario(datos)
         if topic == "finca/cmd/asistente":
             return self.pregunta(datos)
+        if topic == "finca/origen":
+            return self.cambiar_origen(datos)
         if partes[:2] == ["finca", "alerta"]:
             return self.alerta(datos)
         if len(partes) == 3 and partes[1].startswith("sector"):
@@ -214,7 +242,8 @@ class Servicio:
     def al_conectar(self, cliente, userdata, flags, reason_code, properties=None):
         print(f"Conectado al broker ({reason_code}). Sectores con gemelo: {sorted(self.nucleo.gemelos)}", flush=True)
         cliente.subscribe([("finca/meteo", 0), ("finca/+/riego", 0), ("finca/+/suelo", 0),
-                           ("finca/alerta/#", 1), ("finca/cmd/gemelo", 1), ("finca/cmd/asistente", 1)])
+                           ("finca/alerta/#", 1), ("finca/cmd/gemelo", 1), ("finca/cmd/asistente", 1),
+                           ("finca/origen", 1)])
         cliente.publish("finca/gemelo/estado", json.dumps(self.nucleo.estado(), ensure_ascii=False), qos=1, retain=True)
 
     def al_recibir(self, cliente, userdata, msg):
@@ -240,6 +269,8 @@ def main():
     ap.add_argument("--broker", default=os.environ.get("MQTT_BROKER", "localhost"))
     ap.add_argument("--puerto", type=int, default=int(os.environ.get("MQTT_PUERTO", 1883)))
     ap.add_argument("--modelos", default=str(AQUI / "modelos" / "gemelo.json"))
+    ap.add_argument("--modelos-simulada", default=str(AQUI / "modelos" / "gemelo_simulada.json"),
+                    help="modelos de la finca simulada con riego automático (finca_simulada.py)")
     ap.add_argument("--registro", default=os.environ.get("ASISTENTE_REGISTRO", str(AQUI.parent / "registro" / "asistente.jsonl")),
                     help="registro de solo añadir del asistente (JSONL encadenado con SHA-256)")
     args = ap.parse_args()
@@ -247,8 +278,10 @@ def main():
         sys.exit(f"No encuentro {args.modelos}. Ejecuta antes: python entrenar_gemelo.py")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     info = json.loads(Path(args.modelos).read_text(encoding="utf-8"))
+    simulada = Path(args.modelos_simulada)
+    info_simulada = json.loads(simulada.read_text(encoding="utf-8")) if simulada.exists() else None
     llm = TraductorLLM.desde_entorno()
-    nucleo = Nucleo(info, registro=Registro(args.registro), llm=llm)
+    nucleo = Nucleo(info, registro=Registro(args.registro), llm=llm, info_simulada=info_simulada)
     print(f"Gemelo cargado ({args.modelos}); asistente con {'LLM ' + llm.modelo if llm else 'reglas (sin LLM)'}; "
           f"registro en {args.registro}; conectando a {args.broker}:{args.puerto}", flush=True)
     Servicio(nucleo).conectar(args.broker, args.puerto)
