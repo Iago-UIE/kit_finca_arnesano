@@ -1,0 +1,19 @@
+# Node-RED de la finca, listo al arrancar: sin «Manage palette», sin «Import» y sin pegar el token.
+# Lo construye docker compose (servicio nodered: build: ./node-red).
+FROM nodered/node-red:latest
+
+# 1 · El nodo de InfluxDB, ya instalado en la imagen
+RUN npm install --no-audit --no-update-notifier --no-fund node-red-contrib-influxdb@0.7.0
+
+# 2 · El flujo de la finca y el token de InfluxDB. arrancar.sh los copia al volumen /data
+#     la primera vez (si ya hay un flujo tuyo, no lo pisa).
+USER root
+COPY flujo_finca_arnesano.json /opt/finca/flows.json
+COPY flows_cred.json /opt/finca/flows_cred.json
+COPY arrancar.sh /opt/finca/arrancar.sh
+RUN sed -i 's/\r$//' /opt/finca/arrancar.sh \
+ && chmod 755 /opt/finca/arrancar.sh \
+ && chmod 644 /opt/finca/flows.json /opt/finca/flows_cred.json
+USER node-red
+
+ENTRYPOINT ["/opt/finca/arrancar.sh"]

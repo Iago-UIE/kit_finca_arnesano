@@ -16,8 +16,10 @@ services:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
 
+  # Node-RED de la finca (node-red/Dockerfile): la imagen oficial con el nodo de InfluxDB instalado,
+  # y la primera vez carga solo el flujo de las 5 pestañas y el token. No hay que importar nada.
   nodered:
-    image: nodered/node-red:latest
+    build: ./node-red
     container_name: finca-nodered
     ports:
       - "1880:1880"

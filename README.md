@@ -21,7 +21,10 @@ kit-finca/
 ├── datos/
 │   └── finca_arnesano_10min.csv     el «Excel»: 33 259 filas (una cada 10 min, 9-feb → 27-sep-2025), 36 columnas
 ├── node-red/
-│   ├── flujo_finca_arnesano.json    el flujo completo (5 pestañas)
+│   ├── flujo_finca_arnesano.json    el flujo completo (5 pestañas); se carga solo al arrancar
+│   ├── Dockerfile                   Node-RED oficial + node-red-contrib-influxdb + el flujo y el token
+│   ├── arrancar.sh                  la primera vez copia el flujo al volumen; si ya hay uno tuyo, no lo toca
+│   ├── flows_cred.json              el token de InfluxDB del laboratorio (lab-finca-token-0001)
 │   └── pestanas_4_y_5.json          solo las pestañas 4 y 5, para quien ya tiene importadas las otras
 ├── python/                          el gemelo digital
 │   ├── fao56.py                     ET0 FAO-56 Penman-Monteith (horaria y al momento)
@@ -86,23 +89,31 @@ kit-finca/
 ## Puesta en marcha
 
 1. **Para el laboratorio de Helsinki** si lo tienes levantado (usa los mismos puertos): en su carpeta, `docker compose down`.
-2. En esta carpeta: `docker compose up -d --build`. La primera vez construye la imagen del gemelo (un minuto).
-   Comprueba que los cinco contenedores están en marcha con `docker compose ps`
-   y que el gemelo ha arrancado con `docker compose logs gemelo` («Conectado al broker»).
-3. Abre Node-RED en <http://localhost:1880>. Menú ☰ → *Manage palette* → *Install* → busca e instala
-   **`node-red-contrib-influxdb`**. Hay que hacerlo una vez, porque este Node-RED tiene un volumen nuevo.
-4. Menú ☰ → *Import* → *select a file to import* → `node-red/flujo_finca_arnesano.json` → *Import*.
-5. **Token de InfluxDB**: doble clic en cualquier nodo *bucket finca* → lápiz junto a *Server: InfluxDB finca* →
-   pega el token `lab-finca-token-0001` → *Update* → *Done*.
-6. **Deploy**.
-7. En la pestaña *1 · Reproductor (el Excel)*, pulsa el cuadradito de **▶ Demo: agosto**.
-8. Mira cómo llega todo (en la pestaña 4, *Modelos cargados* tiene que decir «en marcha · 4 sectores»):
+2. En esta carpeta: `docker compose up -d --build`. La primera vez construye dos imágenes, la del gemelo y la
+   del Node-RED de la finca (unos minutos). Comprueba que los cinco contenedores están en marcha con
+   `docker compose ps`, que el gemelo ha arrancado con `docker compose logs gemelo` («Conectado al broker») y que
+   Node-RED ha cargado el flujo con `docker compose logs nodered` («[finca] Flujo de la finca cargado»).
+3. Abre Node-RED en <http://localhost:1880>. **Ya viene montado**: las 5 pestañas, el nodo de InfluxDB
+   instalado y el token puesto. No hay que instalar, importar ni pulsar *Deploy*.
+4. En la pestaña *1 · Reproductor (el Excel)*, pulsa el cuadradito de **▶ Demo: agosto**.
+5. Mira cómo llega todo (en la pestaña 4, *Modelos cargados* tiene que decir «en marcha · 4 sectores»):
    - la barra lateral *debug* enseña las alertas a medida que saltan;
    - **Grafana** en <http://localhost:3000> (usuario `lab`, contraseña `lab-finca-2026`) → *Dashboards* →
      carpeta *Finca Arnesano* → **Gemelo del riego · finca de Arnesano** (ya viene hecho, ver más abajo);
    - el **asistente** en <http://localhost:1880/asistente>: «¿cuándo tengo que regar el arándano?»;
    - MQTT Explorer conectado a `localhost:1883`, suscrito a `finca/#`;
    - InfluxDB en <http://localhost:8086> (usuario `lab`, contraseña `lab-finca-2026`) → *Data Explorer* → bucket `finca`.
+
+### Si Node-RED sale vacío
+
+El flujo solo se carga solo si el volumen de Node-RED no tiene ninguno, para no pisar tus cambios. Si aun así
+lo ves vacío (por ejemplo, porque antes pulsaste *Deploy* con otro flujo), tienes dos salidas:
+
+- **A mano**: menú ☰ → *Import* → `node-red/flujo_finca_arnesano.json` → *Import* → **Deploy**. El nodo de
+  InfluxDB ya está instalado; si te pide el token: doble clic en un nodo *bucket finca* → lápiz junto a
+  *Server: InfluxDB finca* → `lab-finca-token-0001` → *Update* → *Done* → **Deploy**.
+- **Empezar Node-RED de cero** (borra solo lo de Node-RED; InfluxDB y Grafana no se tocan):
+  `docker compose rm -sf nodered`, `docker volume rm kit-finca_nodered_data` y `docker compose up -d`.
 
 ### Si ya tenías el kit montado (versión anterior, con 4 pestañas)
 
