@@ -22,7 +22,7 @@ elementos» con su página; para los números de página hace falta `pip install
 | [8. Verificación y sostenimiento](08_verificacion.md) | A8 · 3 % | Hecho: matriz, ensayos del 3 y del 4-dic (el último, con la finca simulada), el fallo del cambio de demo (6-dic), el despliegue en el portátil, el asistente con Ollama y la copia de seguridad (8-dic), límites y plan de sostenimiento |
 | [9. Glosario y bibliografía](09_glosario_bibliografia.md) | A9 · 3 % | Hecho. Cita completa del dataset (Mendeley Data, V2) desde el 8-dic. El PDF, con el formato de la plantilla de documentos de la UIE desde el 8-dic |
 | [10. Uso de inteligencia artificial](10_uso_ia.md) | — | Versión larga de la declaración. La que se entrega es la de una página, que firma el autor (no se ha encontrado plantilla en el campus) |
-| [Guion de la exposición](guion_exposicion.md) | B1 a B5 | 8 minutos con la finca simulada como eje de la demo: diez diapositivas (una dice qué temas de la asignatura hay dentro y otra, lo que enseñaron los datos), dieciséis de reserva (entre ellas los modelos parámetro por parámetro, la PINN y los avisos por correo) y una chuleta de conceptos y preguntas. No entra en el PDF |
+| [Guion de la exposición](guion_exposicion.md) | B1 a B5 | 15 minutos, siete de ellos con el programa en marcha: diez diapositivas (una dice qué temas de la asignatura hay dentro y otra, lo que enseñaron los datos), dieciséis de reserva (entre ellas los modelos parámetro por parámetro, la PINN y los avisos por correo) y una chuleta de conceptos y preguntas. No entra en el PDF |
 
 ## Cómo se mantiene
 

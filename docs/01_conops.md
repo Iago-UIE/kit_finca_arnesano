@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Estado |
 |---|---|---|---|---|
-| A1 · CONOPS, OV-1 y tabla de capacidades | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
+| A1 · CONOPS, OV-1 y tabla de capacidades | 1.3 | 8-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
 
 ## 1.1 El problema
 
@@ -177,24 +177,22 @@ sus servicios, los cuatro usuarios y el lazo de retorno con una persona en medio
 > proyecto (un compañero de otro grupo o una persona que cultive). Hay que anotar lo que diga, no lo que se
 > esperaba oír. Mientras la tabla 1.7 esté vacía, el contraste cuenta como no hecho.
 
-Preguntas para el contraste (las escribió el autor el 8-dic; van en una hoja aparte junto al CONOPS resumido en
-una página):
+Preguntas para el contraste (8-dic). Cada una se contesta con una frase y sin saber nada del proyecto; sustituyen
+a las cinco primeras, que pedían respuestas largas. La persona lee primero el CONOPS resumido en una página
+(documento 01), sin más explicación, y contesta en la hoja de las preguntas (documento 02). La columna «Lo esperado»
+se escribió antes de preguntar, para poder comparar sin arreglar la respuesta a posteriori.
 
-1. ¿Entiendes que el sistema está diseñado para ayudar a decidir, no para regar automáticamente? ¿Qué parte te
-   resulta menos clara?
-2. ¿Qué datos piensas que sería adecuado predecir en una finca?
-3. ¿Te parecería seguro que este sistema activara las válvulas por sí solo, o preferirías que una persona
-   revisara y aprobara siempre la recomendación? ¿Por qué?
-4. Como usuario o responsable de una finca, ¿qué capacidades te resultarían más útiles: recomendaciones, alertas,
-   previsión, detección de sensores estropeados o explicación del origen de cada aviso?
-5. ¿Qué criterio usarías para considerar que el sistema funciona bien: reducir fallos, ahorrar agua, detectar
-   antes los problemas o mejorar las decisiones de riego? ¿Qué limitación debería corregirse primero?
+*Tabla 1.7. Resultado del contraste (a rellenar). La respuesta se anota tal cual.*
 
-*Tabla 1.7. Resultado del contraste (a rellenar).*
+| Pregunta | Lo esperado | Lo que respondió |
+|---|---|---|
+| 1. En una frase, ¿para qué sirve este sistema? | Ayuda a decidir cuándo regar cada sector y avisa a tiempo de los fallos | *Por anotar* |
+| 2. ¿Quién lo usaría, y para qué? | Quien lleva el riego, para decidir cuándo regar; el técnico, para las averías de las sondas | *Por anotar* |
+| 3. Si el sistema dice que hay que regar un sector, ¿quién abre el agua? | Una persona: el sistema solo recomienda | *Por anotar* |
+| 4. ¿Qué hace el sistema cuando una sonda se estropea o se corta la conexión? | Lo detecta, avisa a quien corresponde y no da por bueno ese dato | *Por anotar* |
+| 5. ¿Qué es lo que menos se entiende, o qué cambiarías? | Abierta | *Por anotar* |
 
-| Persona y perfil | Fecha | Qué entendió | Qué cambiaría | Qué se ha cambiado en el CONOPS |
-|---|---|---|---|---|
-| | | | | |
+Persona y perfil: — · Fecha: — · Qué se ha cambiado en el CONOPS por sus respuestas: —
 
 ## 1.11 Evolución desde la propuesta de la S01
 
