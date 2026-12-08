@@ -1,0 +1,146 @@
+# Cambiar de demo sin «⏹ Parar»: antes (versión 7) y después de corregirlo (versión 7.1). 6-dic-2026.
+# Sin Docker, con Mosquitto 2.0.18, Node-RED 4.1.18 (el flujo, cargado por arrancar.sh) y el servicio del gemelo,
+# los tres de verdad; InfluxDB y Grafana los hace un servidor de pega (solo para los bloques 8 y 9 de verificar.py).
+# Guiones: cambio_demo.py (pulsa un ▶ y, 5 s después y sin «⏹ Parar», el otro; compara cada lectura de humedad
+# que llega con las dos tablas, el registro real y la finca simulada) y serie_v71.sh (la serie entera).
+# «salen de: registro y simulación» son lecturas cuyo valor coincide en las dos tablas (no dicen nada).
+
+== Lo que vio el autor en su PC (versión 7, Docker), 6-dic 21:22: la maqueta en directo con el rótulo
+   «Simulación · riego automático ficticio. No son datos de la finca.» y, el 26-jul a las 20:50, S1 25 %, S2 21 %,
+   S3 0 % («Sonda caída»), S4 68 % y S5 54 %. Son las lecturas del registro real a esa hora
+   (datos/finca_arnesano_10min.csv: 25,0 · 21,0 · 0,0 · 68,0 · 54,0). La finca simulada, a esa hora:
+   42,5 · 42,8 · 69,0 · 82,5 · 73,8 (datos/finca_simulada_riego_auto.csv).
+
+== ANTES · versión 7 (el kit del zip del 4-dic, con el flujo de la 7 en el volumen)
+== ANTES (kit 7): [finca] Ya hay un flujo con nodos en /data/flows.json: se deja como está · Conectado al broker
+
+-- De agosto a la simulación, sin «⏹ Parar»
+   1.0 s  pulsado ▶ Demo: agosto (HTTP 200)
+   6.0 s  pulsado ▶ Demo: riego automático (simulación) (HTTP 200)
+  18.0 s  pulsado ⏹ Parar (limpieza) (HTTP 200)
+
+   0.0 s  finca/gemelo/estado → origen registro (retenido)
+   1.0 s  finca/origen → registro
+   6.0 s  finca/origen → simulacion
+   6.0 s  finca/gemelo/estado → origen simulacion
+
+Lecturas de humedad antes de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «registro» · salen de: registro · 107 lecturas
+Lecturas de humedad despues de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «simulacion» · salen de: registro · 266 lecturas
+   rótulo «simulacion» · salen de: registro y simulación · 2 lecturas
+
+Primeras lecturas del sector 3 tras pulsar el segundo botón (hora de la finca, humedad, de dónde salen, rótulo):
+      6.2 s  2025-07-25 03:40  0 %  registro  rótulo «simulacion»
+      6.4 s  2025-07-25 03:50  0 %  registro  rótulo «simulacion»
+      6.8 s  2025-07-25 04:10  0 %  registro  rótulo «simulacion»
+      7.0 s  2025-07-25 04:20  0 %  registro  rótulo «simulacion»
+      7.2 s  2025-07-25 04:30  0 %  registro  rótulo «simulacion»
+
+-- De la simulación a agosto, sin «⏹ Parar» (lo simulado sale rotulado como registro real)
+   1.0 s  pulsado ▶ Demo: riego automático (simulación) (HTTP 200)
+   6.0 s  pulsado ▶ Demo: agosto (HTTP 200)
+  18.0 s  pulsado ⏹ Parar (limpieza) (HTTP 200)
+
+   0.0 s  finca/origen → simulacion (retenido)
+   0.0 s  finca/gemelo/estado → origen simulacion (retenido)
+   1.0 s  finca/origen → simulacion
+   6.1 s  finca/origen → registro
+   6.1 s  finca/gemelo/estado → origen registro
+
+Lecturas de humedad antes de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «simulacion» · salen de: simulación · 123 lecturas
+   rótulo «simulacion» · salen de: registro y simulación · 2 lecturas
+Lecturas de humedad despues de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «registro» · salen de: simulación · 285 lecturas
+
+Primeras lecturas del sector 3 tras pulsar el segundo botón (hora de la finca, humedad, de dónde salen, rótulo):
+      7.0 s  2025-07-25 10:10  70.4 %  simulación  rótulo «registro»
+      7.0 s  2025-07-25 10:20  69.9 %  simulación  rótulo «registro»
+      7.2 s  2025-07-25 10:30  69.1 %  simulación  rótulo «registro»
+      7.4 s  2025-07-25 10:40  68.5 %  simulación  rótulo «registro»
+      7.5 s  2025-07-25 10:50  68.2 %  simulación  rótulo «registro»
+
+-- verificar.py de la versión 7 con el kit 7 (no pulsaba un ▶ con otra demo en marcha, así que no lo veía)
+   ✔ están las funciones del flujo actual — 20 funciones
+   ✔ el servicio en marcha es el de esta versión del kit (7)
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7)
+ ✔ 61 comprobaciones bien.
+
+-- verificar.py de la 7.1 --simulacion contra la cadena de la 7: lo ve (y ve el flujo y el servicio antiguos)
+   ✘ al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación — 122 lecturas de agosto (la primera, 2025-07-25 01:20:00) salieron rotuladas como simulación: el flujo cargado es el de una versión anterior → README, «Si ya tenías una versión anterior del kit»
+   ✘ están las funciones del flujo actual — faltan: «Configurar reproducción» que para la demo en marcha (está el de la versión 7) → está cargado un flujo antiguo: README, «Si ya tenías una versión anterior del kit»
+   ✘ el servicio en marcha es el de esta versión del kit (7.1) — el que está en marcha es de la versión 7: desde la carpeta de este kit,  docker compose up -d --build
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7.1)
+ ✘ 59 comprobaciones bien, 3 fallan.
+
+== DESPUÉS · versión 7.1, arrancada sobre el volumen con el flujo de la 7 sin tocar
+[finca] El flujo del volumen era el del kit 7 (4-dic-2026), sin cambios: actualizado al de esta versión (copia en flows_anterior.json)
+flows.json del volumen = flujo de la versión 7.1
+flows_anterior.json = el flujo de la 7 que había
+
+-- De agosto a la simulación, sin «⏹ Parar»
+   1.0 s  pulsado ▶ Demo: agosto (HTTP 200)
+   6.0 s  pulsado ▶ Demo: riego automático (simulación) (HTTP 200)
+  18.0 s  pulsado ⏹ Parar (limpieza) (HTTP 200)
+
+   0.0 s  finca/gemelo/estado → origen registro (retenido)
+   1.0 s  finca/origen → registro
+   6.0 s  finca/origen → simulacion
+   6.0 s  finca/gemelo/estado → origen simulacion
+
+Lecturas de humedad antes de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «registro» · salen de: registro · 102 lecturas
+Lecturas de humedad despues de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «simulacion» · salen de: simulación · 298 lecturas
+   rótulo «simulacion» · salen de: registro y simulación · 2 lecturas
+
+Primeras lecturas del sector 3 tras pulsar el segundo botón (hora de la finca, humedad, de dónde salen, rótulo):
+      6.2 s  2025-07-25 06:00  51.8 %  simulación  rótulo «simulacion»
+      6.4 s  2025-07-25 06:10  51.9 %  simulación  rótulo «simulacion»
+      6.6 s  2025-07-25 06:20  51.8 %  simulación  rótulo «simulacion»
+      6.8 s  2025-07-25 06:30  51.8 %  simulación  rótulo «simulacion»
+      7.0 s  2025-07-25 06:40  52 %  simulación  rótulo «simulacion»
+
+-- De la simulación a agosto, sin «⏹ Parar»
+   1.0 s  pulsado ▶ Demo: riego automático (simulación) (HTTP 200)
+   6.0 s  pulsado ▶ Demo: agosto (HTTP 200)
+  18.0 s  pulsado ⏹ Parar (limpieza) (HTTP 200)
+
+   0.0 s  finca/origen → simulacion (retenido)
+   0.0 s  finca/gemelo/estado → origen simulacion (retenido)
+   1.0 s  finca/origen → simulacion
+   6.0 s  finca/origen → registro
+   6.0 s  finca/gemelo/estado → origen registro
+
+Lecturas de humedad antes de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «simulacion» · salen de: simulación · 123 lecturas
+   rótulo «simulacion» · salen de: registro y simulación · 2 lecturas
+Lecturas de humedad despues de pulsar el segundo botón (rótulo vigente, fichero del que salen): 
+   rótulo «registro» · salen de: registro · 275 lecturas
+   rótulo «registro» · salen de: registro y simulación · 2 lecturas
+
+Primeras lecturas del sector 3 tras pulsar el segundo botón (hora de la finca, humedad, de dónde salen, rótulo):
+      6.7 s  2025-07-25 00:00  0 %  registro  rótulo «registro»
+      6.9 s  2025-07-25 00:10  0 %  registro  rótulo «registro»
+      7.1 s  2025-07-25 00:20  0 %  registro  rótulo «registro»
+      7.3 s  2025-07-25 00:30  0 %  registro  rótulo «registro»
+      7.5 s  2025-07-25 00:40  0 %  registro  rótulo «registro»
+
+-- verificar.py de la 7.1 en cuatro casos
+caso A (): código 0 ·  ✔ 58 comprobaciones bien.
+caso B (--con-fallo): código 0 ·  ✔ 61 comprobaciones bien.
+caso C (--simulacion): código 0 ·  ✔ 62 comprobaciones bien.
+caso D (--simulacion --con-fallo): código 0 ·  ✔ 65 comprobaciones bien.
+
+-- Línea de la comprobación nueva, con --simulacion (caso C)
+   ✔ al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación — empieza en 2025-07-25 06:00:00 y no sale ninguna de agosto
+
+== E · el flujo de la 7 tocado a mano: no se pisa, y la comprobación lo dice
+== E (flujo de la 7 tocado a mano): [finca] Ya hay un flujo con nodos en /data/flows.json: se deja como está
+caso E (--simulacion): código 1 ·  ✘ 60 comprobaciones bien, 2 fallan.
+   ✘ al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación — 122 lecturas de agosto (la primera, 2025-07-25 01:20:00) salieron rotuladas como simulación: el flujo cargado es el de una versión anterior → README, «Si ya tenías una versión anterior del kit»
+   ✘ están las funciones del flujo actual — faltan: «Configurar reproducción» que para la demo en marcha (está el de la versión 7) → está cargado un flujo antiguo: README, «Si ya tenías una versión anterior del kit»
+   ✔ el servicio en marcha es el de esta versión del kit (7.1)
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7.1)
+ ✘ 60 comprobaciones bien, 2 fallan.

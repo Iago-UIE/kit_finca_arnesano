@@ -297,34 +297,41 @@ function fila(ts, h = { 1: 30, 2: 31, 3: 0, 4: 82, 5: 60 }) {
     return r;
 }
 const suelos = msgs => Object.fromEntries(msgs.filter(m => m.topic.endsWith('/suelo')).map(m => [m.topic.split('/')[1], m.payload.humedad]));
+// Una reproducción en marcha, como al pulsar ▶: «Publicar como sensores» solo saca las filas de la reproducción vigente
+// (msg.reproduccion). Devuelve la función que publica una fila de esa reproducción.
+function enMarcha(ctx, boton = {}) {
+    ctx.funciones['Configurar reproducción']({ payload: boton });
+    const id = ctx.global.get('reproduccion').id;
+    return f => salidas(ctx.funciones['Publicar como sensores']({ payload: f, reproduccion: id }));
+}
 
 test('PRU-18 · sonda desconectada: el reproductor deja de mandar ese sector y el resto sigue igual', () => {
-    const { funciones } = cargar();
+    const ctx = cargar(), { funciones } = ctx, publicar = enMarcha(ctx);
     funciones['Fallos provocados']({ payload: { tipo: 'desconectada', sector: 'sector4' } });
-    const [msgs] = salidas(funciones['Publicar como sensores']({ payload: fila(TS) }));
+    const [msgs] = publicar(fila(TS));
     const s = suelos(msgs);
     assert.equal(s.sector4, undefined);
     assert.deepEqual(Object.keys(s).sort(), ['sector1', 'sector2', 'sector3', 'sector5']);
     assert.ok(msgs.some(m => m.topic === 'finca/meteo'));
     funciones['Fallos provocados']({ payload: { tipo: 'quitar' } });
-    assert.equal(suelos(salidas(funciones['Publicar como sensores']({ payload: fila(mas(TS, 10)) }))[0]).sector4, 82);
+    assert.equal(suelos(publicar(fila(mas(TS, 10)))[0]).sector4, 82);
 });
 
 test('PRU-18 · red caída: ningún sector manda humedad, pero llegan la meteorología y el riego', () => {
-    const { funciones } = cargar();
+    const ctx = cargar(), { funciones } = ctx, publicar = enMarcha(ctx);
     funciones['Fallos provocados']({ payload: { tipo: 'red' } });
-    const [msgs] = salidas(funciones['Publicar como sensores']({ payload: fila(TS) }));
+    const [msgs] = publicar(fila(TS));
     assert.deepEqual(suelos(msgs), {});
     assert.ok(msgs.some(m => m.topic === 'finca/meteo') && msgs.filter(m => m.topic.endsWith('/riego')).length === 5);
 });
 
 test('PRU-18 · sonda congelada repite su primer valor; el pulso suma 15 puntos durante 1 h y se apaga solo', () => {
-    const { funciones, global } = cargar();
+    const ctx = cargar(), { funciones, global } = ctx, publicar = enMarcha(ctx);
     funciones['Fallos provocados']({ payload: { tipo: 'congelada', sector: 'sector2' } });
     funciones['Fallos provocados']({ payload: { tipo: 'pulso', sector: 'sector5' } });
     const vistos2 = [], vistos5 = [];
     for (let i = 0; i < 8; i++) {
-        const s = suelos(salidas(funciones['Publicar como sensores']({ payload: fila(mas(TS, 10 * i), { 1: 30, 2: 31 + i, 3: 0, 4: 82, 5: 60 }) }))[0]);
+        const s = suelos(publicar(fila(mas(TS, 10 * i), { 1: 30, 2: 31 + i, 3: 0, 4: 82, 5: 60 }))[0]);
         vistos2.push(s.sector2); vistos5.push(s.sector5);
     }
     assert.deepEqual(vistos2, [31, 31, 31, 31, 31, 31, 31, 31]);
@@ -333,10 +340,10 @@ test('PRU-18 · sonda congelada repite su primer valor; el pulso suma 15 puntos 
 });
 
 test('PRU-18 · de extremo a extremo en el flujo: desconectar S4 da sin_datos de S4 a los 130 min de datos', () => {
-    const { funciones } = cargar();
+    const ctx = cargar(), { funciones } = ctx, publicar = enMarcha(ctx);
     const alertas = [];
     const paso = ts => {
-        const [msgs] = salidas(funciones['Publicar como sensores']({ payload: fila(ts) }));
+        const [msgs] = publicar(fila(ts));
         for (const m of msgs) {
             if (m.topic.endsWith('/suelo')) funciones['Validar sonda'](m);
             if (m.topic === 'finca/meteo') for (const a of salidas(funciones['Vigilante de sondas']({ payload: m.payload }))[0] || []) alertas.push([ts, a.payload.tipo, a.payload.sector]);
@@ -423,7 +430,51 @@ test('PRU-32 · el nodo que lee el CSV toma el fichero del mensaje y el botón n
     const N = Object.fromEntries(nodos.map(n => [n.id, n]));
     assert.deepEqual([N.filein006.filename, N.filein006.filenameType], ['filename', 'msg']);
     assert.deepEqual(N.injectSim.wires, [['functi005']]);
-    assert.deepEqual(N.functi005.wires, [['filein006'], ['mqttou012']]);
+    assert.deepEqual(N.functi005.wires, [['filein006'], ['mqttou012'], ['delay009']]);
     assert.equal(N.mqttinOrigen.topic, 'finca/origen');
     assert.deepEqual(N.functiOrigen.wires, [['influx027']]);
+});
+
+// ---------------------------------------------------------------- PRU-35 · cambiar de demo sin «⏹ Parar»
+// El 6-dic, en el PC del autor, la maqueta rotuló «Simulación» lecturas del registro real: se pulsó la simulación con
+// agosto en marcha, el aviso finca/origen salió en el acto y las filas de agosto que quedaban en la cola siguieron saliendo.
+test('PRU-35 · cada ▶ vacía la cola del Ritmo, como «⏹ Parar», y marca las filas de su reproducción', () => {
+    const { funciones, global, nodos } = cargar();
+    const N = Object.fromEntries(nodos.map(n => [n.id, n]));
+    assert.equal(N.functi005.outputs, 3);
+    assert.deepEqual(N.functi005.wires[2], ['delay009'], 'la salida 3 va al nodo Ritmo');
+    assert.deepEqual(N.change010.wires, [['delay009']], '«⏹ Parar» va al mismo nodo');
+    for (const boton of [{}, BOTON_SIM()]) {
+        const [csv, , vaciar] = salidas(funciones['Configurar reproducción']({ payload: boton }));
+        assert.deepEqual(vaciar.map(m => m.reset), [true]);
+        assert.equal(csv[0].reproduccion, global.get('reproduccion').id);
+    }
+});
+
+test('PRU-35 · al pasar de agosto a la simulación sin parar, una fila de agosto que quedaba no sale y las nuevas sí', () => {
+    const ctx = cargar(), { funciones, global } = ctx;
+    const [[leerAgosto]] = salidas(funciones['Configurar reproducción']({ payload: {} }));
+    const agosto = leerAgosto.reproduccion;
+    const filaAgosto = { payload: fila('2025-07-25 03:30:00', { 1: 30, 2: 31, 3: 0, 4: 82, 5: 60 }), reproduccion: agosto };
+    assert.equal(salidas(funciones['Filtrar ventana'](filaAgosto)).length, 1, 'con agosto en marcha, su fila pasa');
+    assert.ok(salidas(funciones['Publicar como sensores'](filaAgosto))[0].length > 0);
+    const [[leerSim], [origen]] = salidas(funciones['Configurar reproducción']({ payload: BOTON_SIM() }));
+    assert.equal(origen.payload.origen, 'simulacion');
+    assert.notEqual(leerSim.reproduccion, agosto, 'dos ▶ seguidos, aunque sea en el mismo milisegundo, tienen marcas distintas');
+    assert.ok(leerSim.reproduccion > agosto);
+    // la fila de agosto que estaba en camino (antes del Ritmo) o en su cola (después) ya no sale
+    assert.equal(salidas(funciones['Filtrar ventana']({ ...filaAgosto, payload: { ...filaAgosto.payload, ts: '2025-07-25 06:10:00' } })).length, 0);
+    assert.equal(salidas(funciones['Publicar como sensores'](filaAgosto)).length, 0);
+    // la primera fila de la simulación, sí
+    const filaSim = { payload: fila('2025-07-25 06:00:00', { 1: 24.2, 2: 30, 3: 55, 4: 75, 5: 60 }), reproduccion: leerSim.reproduccion };
+    assert.equal(salidas(funciones['Filtrar ventana'](filaSim)).length, 1);
+    assert.equal(suelos(salidas(funciones['Publicar como sensores'](filaSim))[0]).sector3, 55);
+    assert.equal(global.get('reproduccion').origen, 'simulacion');
+});
+
+test('PRU-35 · una fila sin marca de reproducción no se publica', () => {
+    const ctx = cargar(), { funciones } = ctx;
+    assert.equal(salidas(funciones['Publicar como sensores']({ payload: fila(TS) })).length, 0, 'sin ningún ▶ pulsado');
+    funciones['Configurar reproducción']({ payload: {} });
+    assert.equal(salidas(funciones['Publicar como sensores']({ payload: fila(TS) })).length, 0, 'con una reproducción en marcha, pero sin su marca');
 });

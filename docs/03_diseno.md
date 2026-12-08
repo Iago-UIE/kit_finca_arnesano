@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A3 · Documento de diseño | 1.3 | 5-dic-2026 | Iago Casalderrey Casalderrey |
+| A3 · Documento de diseño | 1.4 | 6-dic-2026 | Iago Casalderrey Casalderrey |
 
 Este capítulo explica cómo está hecho el gemelo y, sobre todo, **por qué está hecho así**: cada decisión de
 diseño lleva la alternativa que se descartó y el motivo (§3.6). Lo que aquí se describe es lo que hay en el
@@ -153,6 +153,7 @@ de `python/resultados/` y del capítulo 8.*
 | D-20 | **El origen de los datos viaja con ellos**: el reproductor lo anuncia retenido y la maqueta, la base de datos, los paneles y la comprobación lo enseñan. El fichero lo decide el origen | Decirlo solo en la documentación, o rotular solo la maqueta | Un dato simulado que parece real es peor que no tener dato. Tiene que verse en cualquier pantalla, también para quien llega tarde (por eso retenido), y no depender de que alguien se acuerde |
 | D-21 | **Cada finca, su gemelo**: al cambiar el origen, el servicio cambia de modelos y vacía la memoria | Usar sobre la finca simulada el gemelo entrenado con la real | Los modelos reales no conocen el riego del arándano ni tienen modelo para el S3: darían alarmas que no son de la simulación. Y mezclar lecturas de las dos fincas falsearía los KPI de 24 h y de 7 días |
 | D-22 | El flujo de Node-RED **se actualiza solo** si es el de una versión anterior sin tocar (se reconoce por una huella de su contenido) | Borrar el volumen a mano en cada versión | El 4-dic hubo que hacerlo a mano, y un flujo antiguo con el resto nuevo falla sin avisar. Un flujo cambiado por quien lo usa no se pisa, y se guarda copia del sustituido |
+| D-23 | **Cada ▶ para la demo que esté en marcha**, y una fila de otra reproducción no se publica (versión 7.1) | Dejar que la segunda demo espere en la cola de la primera, que era lo que hacía la 7; o mandar el origen en cada mensaje en vez de anunciarlo | El 6-dic, usándolo, el rótulo y los datos fueron de fincas distintas: la segunda demo se anunciaba al pulsar y sus filas salían hasta 18 minutos después (§8.4.4). Parar la anterior hace verdad el anuncio sin cambiar ningún mensaje; llevar el origen en cada punto queda como límite (tabla 8.9) |
 
 ## 3.7 Qué vive en el borde y qué podría vivir en la nube
 

@@ -62,10 +62,12 @@ caso "el flujo de esta versión ya cargado: no hace nada" \
      'cp "$ORIGEN/flows.json" "$DATOS/flows.json"' \
      'cmp -s "$DATOS/flows.json" "$ORIGEN/flows.json" && [ ! -e "$DATOS/flows_anterior.json" ] && grep -q "se deja como está" "$TMP/log_$1"'
 
-# La huella del flujo de las versiones 6 y 6.1 (el que tiene cargado quien desplegó el 3 o el 4-dic) está en la lista del kit
+# Las huellas del flujo de las versiones 6 y 6.1 (desplegadas el 3 y el 4-dic) y de la 7 (4-dic; la que tenía cargada
+# el autor el 6-dic) están en la lista del kit, y el flujo de esta versión no lo está
 if grep -q "d4d0cfbdc64a948f8061fedefbc9773a1fd3c8cc0e624c6cf0785fae8654cb94" "$KIT/node-red/flujos_anteriores.json" \
+   && grep -q "d26fab9c1dd8a7a09aaf05f354f25968c2bbaa6438d7126540974a074ae5d70c" "$KIT/node-red/flujos_anteriores.json" \
    && ! node "$KIT/node-red/huella_flujo.js" "$KIT/node-red/flujo_finca_arnesano.json" "$KIT/node-red/flujos_anteriores.json" > /dev/null; then
-    echo "ok   · la lista del kit reconoce el flujo de las versiones 6 y 6.1, y no confunde con ellas el flujo actual"
+    echo "ok   · la lista del kit reconoce el flujo de las versiones 6, 6.1 y 7, y no confunde con ellas el flujo actual"
 else
     echo "FALLA · lista de flujos anteriores del kit"; fallos=$((fallos + 1))
 fi

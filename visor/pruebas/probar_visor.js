@@ -131,13 +131,6 @@ async function directo(nav) {
     broker.publicar('finca/gemelo/estado', { en_marcha: false }, 1, true); await pag.waitForTimeout(400);
     comprobar(await pag.evaluate(() => /caído/.test(document.querySelector('.d-gemelo').textContent) && document.body.dataset.gemelo === 'caido'),
         'directo: el testamento del gemelo se ve como «Gemelo caído»');
-    // el reproductor dice de dónde salen los datos (finca/origen, retenido): lo simulado se rotula también en directo
-    broker.publicar('finca/origen', { origen: 'simulacion', simulacion: true, nombre: 'Finca simulada con riego automático' }, 1, true); await pag.waitForTimeout(400);
-    comprobar(await pag.evaluate(() => !document.querySelector('.rotulo-sim').hidden && window.__visor.D.origen === 'simulacion' && window.__visor.D.umbrales[5].inicio === 70),
-        'directo: si el reproductor manda la simulación, la maqueta lo rotula y usa sus umbrales');
-    broker.publicar('finca/origen', { origen: 'registro', simulacion: false, nombre: 'Registro real de la finca' }, 1, true); await pag.waitForTimeout(400);
-    comprobar(await pag.evaluate(() => document.querySelector('.rotulo-sim').hidden && window.__visor.D.umbrales[5].inicio === 50),
-        'directo: al volver al registro real se quita el rótulo');
     // QoS 1 puede repetir un mensaje: el mismo aviso dos veces se apunta una sola
     const ultimoTs = filas[filas.length - 1][0][1].ts;
     const aviso = { ts: ultimoTs, sector: 'sector2', cultivo: 'tomate (suelo)', humedad: 19, tipo: 'peligro', nivel: 'alarma', mensaje: 'Peligro (aviso de prueba)' };
@@ -153,6 +146,20 @@ async function directo(nav) {
     await pag.waitForFunction(() => /Conectado/.test(document.querySelector('.d-estado').textContent), null, { timeout: 15000 }).catch(() => {});
     const vuelta = await pag.evaluate(() => ({ estado: document.querySelector('.d-estado').textContent, n: window.__visor.D.n }));
     comprobar(/Conectado/.test(vuelta.estado) && vuelta.n === filas.length, `directo: al volver el broker se reconecta sola y conserva los ${vuelta.n} pasos`);
+    // el reproductor dice de dónde salen los datos (finca/origen, retenido): lo simulado se rotula también en directo, y al
+    // cambiar de finca la maqueta empieza de cero, como el gemelo («memoria vacía»): nunca mezcla las dos (PRU-35)
+    broker.publicar('finca/origen', { origen: 'simulacion', simulacion: true, nombre: 'Finca simulada con riego automático' }, 1, true); await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(() => !document.querySelector('.rotulo-sim').hidden && window.__visor.D.origen === 'simulacion' && window.__visor.D.umbrales[5].inicio === 70),
+        'directo: si el reproductor manda la simulación, la maqueta lo rotula y usa sus umbrales');
+    const sinMezcla = await pag.evaluate(() => [window.__visor.D.n, window.__visor.D.d.alertas.length]);
+    for (const ts of ['2025-07-25 06:00:00', '2025-07-25 06:10:00']) broker.publicar('finca/meteo', { ts, temp: 24, hr: 60, lluvia: 0, viento: 5, radiacion: 10, presion: 1010 });
+    await pag.waitForTimeout(400);
+    const conSim = await pag.evaluate(() => window.__visor.D.n);
+    broker.publicar('finca/origen', { origen: 'registro', simulacion: false, nombre: 'Registro real de la finca' }, 1, true); await pag.waitForTimeout(400);
+    const vuelta2 = await pag.evaluate(() => ({ oculto: document.querySelector('.rotulo-sim').hidden, inicio: window.__visor.D.umbrales[5].inicio, n: window.__visor.D.n }));
+    comprobar(vuelta2.oculto && vuelta2.inicio === 50, 'directo: al volver al registro real se quita el rótulo');
+    comprobar(sinMezcla[0] === 0 && sinMezcla[1] === 0 && conSim === 2 && vuelta2.n === 0,
+        `directo: al cambiar de finca empieza de cero y no mezcla las dos (real → simulación: ${sinMezcla[0]} pasos y ${sinMezcla[1]} avisos; 2 filas simuladas → ${conSim}; vuelta al registro → ${vuelta2.n})`);
     const e2 = e.filter(x => !/WebSocket|ws:\/\//.test(x));
     comprobar(e2.length === 0, `directo sin errores${e2.length ? ' → ' + e2.join(' | ') : ''}`);
     await pag.close();

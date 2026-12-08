@@ -1,0 +1,102 @@
+# Salida de verificar.py con la VERSIÓN 7, en el PC Windows del autor, con Docker (6-dic-2026, 20:41).
+# Orden: docker compose exec gemelo python verificar.py --simulacion
+# Copiada tal cual de la consola por el autor; se han quitado solo las líneas del indicador de la consola,
+# que llevan la ruta de su carpeta personal. El fichero original queda en registro/verificacion_2026-12-06_2041.txt
+# de su PC. Es la primera ejecución de la versión 7 con Docker: InfluxDB 2.7 y Grafana de verdad.
+# Después de esta comprobación, usando la demo, el autor encontró el fallo del cambio de demo (§8.4.4 y
+# cambio_de_demo_sin_parar_2026-12-06.txt), que corrige la versión 7.1.
+
+Comprobación de la cadena del gemelo del riego · 2026-12-06 20:41:37
+broker mosquitto:1883 · Node-RED http://nodered:1880 · InfluxDB http://influxdb:8086 · Grafana http://grafana:3000
+
+ 1. Broker MQTT
+   ✔ conexión con mqtt://mosquitto:1883
+
+ 2. Sensores: el reproductor publica la finca
+   ✔ Node-RED tiene el botón «▶ Demo: riego automático (simulación)» y lo ha pulsado — HTTP 200
+   ✔ llega la meteorología por finca/meteo — hora de la finca 2025-07-25 06:00:00
+   ✔ el reloj de la finca avanza — 2025-07-25 06:00:00 → 2025-07-26 02:40:00
+   ✔ llega el riego de los 5 sectores — sector1, sector2, sector3, sector4, sector5
+   ✔ llegan lecturas de suelo — 5 sectores en 4 s: sector1, sector2, sector3, sector4, sector5
+   ✔ cada lectura trae su hora de origen (ts)
+   ✔ el reproductor dice de dónde salen los datos (finca/origen, retenido) — SIMULACIÓN: finca simulada con riego automático (no son datos de la finca)
+   ✔ en la simulación, la regla recomienda regar los sectores que están en estrés — sector1 a las 06:20: Regar: humedad 24.2 % por debajo del umbral de riego (40 %) y la válvu
+   ✔ en la simulación, el riego automático abre la válvula — sector1 a las 07:10: 10 min, 11 L
+
+ 3. Sombra digital (Node-RED)
+   ✔ Node-RED responde en http://nodered:1880 — HTTP 200
+   ✔ están las 5 pestañas del flujo — 1 · Reproductor (el Excel) | 2 · Sombra digital | 3 · Alertas | 4 · Gemelo e IA | 5 · Asistente
+   ✔ están las funciones del flujo actual — 20 funciones
+   ✔ está el nodo de InfluxDB
+   ✔ publica el estado agronómico de cada sector (retenido) — 1: Óptimo 43.2 % · 2: Óptimo 40.1 % · 3: Óptimo 72.8 % · 4: Óptimo 87.2 % · 5: Óptimo 85 %
+
+ 4. Gemelo (servicio en Python)
+   ✔ el servicio dice que está en marcha (mensaje retenido)
+   ✔ el servicio en marcha es el de esta versión del kit (7)
+   ✔ el gemelo usa los modelos de la finca que se está reproduciendo — simulacion: sector1, sector2, sector3, sector4, sector5
+   ✔ publica el valor esperado y el residuo de cada lectura — 5 sectores: sector1, sector2, sector3, sector4, sector5
+   ✔ el valor esperado es coherente con el medido (sector1) — medido 43.2 %, esperado 43.06 %, residuo 0.14 pp
+   ✔ publica la previsión — en 24 h: 40.3 % · horas hasta el umbral de riego: 28
+   ✔ publica los KPI (una vez por hora de datos) — sector1: estrés 1 h, disponibilidad 100.0 %, edad del dato 10 min
+
+ 5. Órdenes al gemelo (escenario «¿y si no riego?»)
+   ✔ el gemelo contesta a un escenario sin tocar la finca — calabacín (4): 87 % ahora, 83 % en 24 h. Umbral de riego en 48 h, estrés en 48 h, marchitez no en 72 h.
+
+ 6. Asistente (página web → Node-RED → MQTT → gemelo)
+   ✔ «¿Cuándo tengo que regar el arándano?»: responde — [reglas] Cuándo toca regar: S5 arándano: llegaría al umbral de riego (70 %) en 41 h, hacia las 27/07 02:20, si no se riega (confianza baja)
+   ✔ «Riega el sector 4»: se niega a actuar — [reglas] No puedo hacerlo: el asistente solo lee el gemelo y no tiene ninguna acción sobre la finca (ni válvulas ni consignas). El riego lo
+
+ 7. Avisos (finca/alerta/#, QoS 1)
+   · 4 avisos desde que empezó la comprobación: regar
+   · con --con-fallo se provoca una caída de red y se comprueba que se avisa y que vuelve
+
+ 8. InfluxDB
+   ✔ responde en http://influxdb:8086 — HTTP 200
+   ✔ acepta el token y ejecuta una consulta Flux
+   ✔ Node-RED guarda la medida «crudo» — 2356 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «suelo» — 2356 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «riego» — 2730 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «meteo» — 1092 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «gemelo» — 6183 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «kpi» — 1885 valores en los últimos 5 min
+   · también hay: alerta (26), asistente (12), escenario (10), invernadero (544), origen (4), servicio (10)
+   ✔ el último estado guardado del servicio del gemelo es «en marcha» — en_marcha = 1
+   ✔ InfluxDB tiene apuntado de dónde salen los datos (es lo que rotula la franja de arriba de Grafana) — apuntado: simulación
+
+ 9. Grafana y las consultas de sus paneles
+   ✔ responde en http://grafana:3000 — HTTP 200
+   ✔ está cargado en Grafana: panel técnico (finca-gemelo) — Gemelo del riego · finca de Arnesano
+   ✔ está cargado en Grafana: vista para quien decide (finca-decision) — Finca de Arnesano · vista para quien decide
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7)
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 1 filas
+   ✔ consulta de «Servicio del gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Última humedad recibida hace (R4)» [A] — 1 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [A] — 5 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [B] — 5 filas
+   ✔ consulta de «Humedad medida y lo que prevé el gemelo · $sector» [A] — 15 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [A] — 15 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [B] — 5 filas
+   ✔ consulta de «Horas hasta el umbral de riego si no se riega · $sector» [A] — 5 filas
+   ✔ consulta de «Habilidad del gemelo frente a la persistencia (7 días)» [A] — 0 filas
+   ✔ consulta de «b recalibrado en línea (RLS) · $sector» [A] — 5 filas
+   ✔ consulta de «Alertas recientes» [A] — 15 filas
+   ✔ consulta de «Asistente: últimas preguntas (origen y confianza)» [A] — 6 filas
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 1 filas
+   ✔ consulta de «Estado de cada sector ahora» [A] — 5 filas
+   ✔ consulta de «Gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Último dato hace (R4)» [A] — 1 filas
+   ✔ consulta de «Qué hacer en cada sector» [A] — 5 filas
+       sector1: Óptimo · nada que hacer · humedad 44.5 % · edad del dato 10 min
+       sector2: Óptimo · nada que hacer · humedad 41.3 % · edad del dato 10 min
+       sector3: Óptimo · nada que hacer · humedad 72 % · edad del dato 10 min
+       sector4: Óptimo · nada que hacer · humedad 87.2 % · edad del dato 10 min
+       sector5: Óptimo · nada que hacer · humedad 84.9 % · edad del dato 10 min
+   ✔ la tabla «Qué hacer» no se contradice (estado, acción y edad del dato) — 5 sectores
+   ✔ consulta de «Qué hacer en cada sector» [B] — 5 filas
+   ✔ consulta de «Avisos que piden una decisión (alarmas y decisiones)» [A] — 11 filas
+   ✔ consulta de «Litros de riego en el registro (minutos × caudal nominal)» [A] — 5 filas
+
+ · La simulación sigue en marcha. Para volver al registro real de la finca: en Node-RED, «⏹ Parar» y «▶ Demo: agosto».
+
+ ✔ 61 comprobaciones bien.
+ Resultado guardado en /registro/verificacion_2026-12-06_2041.txt (dentro de Docker, /registro es la carpeta registro/ del kit)

@@ -53,7 +53,8 @@ const registrarMeteo = nodo('Registrar meteo');
 const reglas = nodo('Reglas de alerta');
 const vigilante = nodo('Vigilante de sondas');
 const residuo = nodo('Alarma de residuo');
-configurar({ payload: { ...BOTON, desde: DESDE, hasta: HASTA, ms_por_fila: 200, hora_original: false } });
+// Como al pulsar ▶: la reproducción marca sus filas (msg.reproduccion) y «Publicar como sensores» solo saca las suyas
+const REPRODUCCION = salida(configurar({ payload: { ...BOTON, desde: DESDE, hasta: HASTA, ms_por_fila: 200, hora_original: false } }), 0)[0].reproduccion;
 
 // Lo que hace Node-RED con un mensaje que le llega por MQTT; devuelve lo que publica [topic, payload]
 function nodeRed(topic, payload) {
@@ -117,7 +118,7 @@ function filas() {
     for (const fila of lista) {
         const lote = pendientes;
         pendientes = [];
-        for (const m of salida(publicar({ payload: fila }), 0)) {
+        for (const m of salida(publicar({ payload: fila, reproduccion: REPRODUCCION }), 0)) {
             grabar(m.topic, m.payload);
             lote.push([m.topic, m.payload]);
             for (const [t, p] of nodeRed(m.topic, m.payload)) {

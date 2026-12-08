@@ -264,6 +264,12 @@ def main():
     if a.simulacion:
         http(f"{nodered}/inject/inject004", b"", metodo="POST")            # ⏹ Parar lo que hubiera
         time.sleep(1.2)
+        # Primero agosto y, con agosto en marcha, la simulación SIN «⏹ Parar», como haría cualquiera en la demo: el rótulo
+        # y las filas tienen que ser de la misma reproducción (el 6-dic, con la versión 7, no lo eran: PRU-35)
+        antes = E.marca()
+        http(f"{nodered}/inject/inject002", b"", metodo="POST")            # ▶ Demo: agosto
+        E.esperar(es_meteo, antes, 5)
+        time.sleep(1.5)
         desde = E.marca()
         codigo, _ = http(f"{nodered}/inject/injectSim", b"", metodo="POST")
         a.simulacion_arrancada = codigo == 200
@@ -306,6 +312,7 @@ def main():
             ORIGENES.get(origen, "no llega: pulsa ⏹ Parar y ▶ otra vez en Node-RED; si sigue sin llegar, el flujo cargado es el de una "
                                  "versión anterior → README, «Si ya tenías una versión anterior del kit»"))
     if a.simulacion:
+        cambio_de_demo(I, E, nodered, desde)
         r = E.esperar(lambda t, p: t.startswith("finca/alerta/regar/") and isinstance(p, dict), desde, 8)
         I.punto(bool(r), "en la simulación, la regla recomienda regar los sectores que están en estrés",
                 f"{r[2].get('sector')} a las {str(r[2].get('ts'))[11:16]}: {str(r[2].get('mensaje'))[:70]}" if r else "sin aviso «regar» en 8 s")
@@ -322,6 +329,9 @@ def main():
         I.punto(len(pestanas) == 5, "están las 5 pestañas del flujo", " | ".join(str(p) for p in pestanas))
         nombres = {n.get("name") for n in flujo if n.get("type") == "function"}
         faltan = [f for f in FUNCIONES if f not in nombres]
+        conf = next((n for n in flujo if n.get("type") == "function" and n.get("name") == "Configurar reproducción"), None)
+        if conf is not None and int(conf.get("outputs") or 1) < 3:      # el de la 7: un ▶ no paraba la demo en marcha
+            faltan.append("«Configurar reproducción» que para la demo en marcha (está el de la versión 7)")
         I.punto(not faltan, "están las funciones del flujo actual", "faltan: " + ", ".join(faltan) + " → está cargado un flujo antiguo: README, «Si ya tenías una versión anterior del kit»" if faltan else f"{len(nombres)} funciones")
         I.punto(any(n.get("type") == "influxdb out" for n in flujo), "está el nodo de InfluxDB")
     estados = {t.split("/")[1]: p for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/estado") and t.startswith("finca/sector") and isinstance(p, dict))}
@@ -493,10 +503,34 @@ def main():
     return terminar(I, a)
 
 
+def cambio_de_demo(I, E, nodered, desde):
+    """Tras pulsar la simulación con agosto en marcha: ninguna lectura de agosto sale ya con el rótulo de la simulación."""
+    codigo, texto = http(f"{nodered}/flows")
+    try:
+        inicio = json.loads(next(n for n in json.loads(texto) if n.get("id") == "injectSim")["payload"])["desde"]
+    except (TypeError, ValueError, StopIteration, KeyError):
+        inicio = "2025-07-25 06:00:00"
+    with E.cv:
+        msgs = E.msgs[desde:]
+    i = next((k for k, m in enumerate(msgs) if m[1] == "finca/origen" and isinstance(m[2], dict) and m[2].get("origen") == "simulacion"), None)
+    if i is None:
+        return I.punto(False, "al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación",
+                       "no llega el aviso de la simulación por finca/origen")
+    lecturas = [str(p.get("ts")) for _t, t, p, r, q in msgs[i + 1:]
+                if not r and isinstance(p, dict) and p.get("ts") and (t == "finca/meteo" or t.endswith("/suelo"))]
+    viejas = [ts for ts in lecturas if ts < inicio]
+    ok = bool(lecturas) and not viejas and lecturas[0] == inicio
+    return I.punto(ok, "al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación",
+                   f"empieza en {inicio} y no sale ninguna de agosto" if ok else
+                   (f"{len(viejas)} lecturas de agosto (la primera, {viejas[0]}) salieron rotuladas como simulación: el flujo cargado "
+                    "es el de una versión anterior → README, «Si ya tenías una versión anterior del kit»" if viejas
+                    else f"la primera lectura es la de {lecturas[0] if lecturas else '—'}, no la de {inicio}"))
+
+
 def terminar(I, a):
     I.decir("")
     if getattr(a, "simulacion_arrancada", False):
-        I.decir(" · La simulación sigue en marcha. Para volver al registro real de la finca: en Node-RED, «⏹ Parar» y «▶ Demo: agosto».")
+        I.decir(" · La simulación sigue en marcha. Para volver al registro real de la finca: en Node-RED, «▶ Demo: agosto».")
         I.decir("")
     I.decir(f" {'✔' if not I.mal else '✘'} {I.bien} comprobaciones bien" + (f", {I.mal} falla{'' if I.mal == 1 else 'n'}" if I.mal else "") + ".")
     ruta = a.salida

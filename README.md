@@ -82,7 +82,7 @@ kit-finca/
 │   └── copia_seguridad.* · restaurar.*   copia y restauración de InfluxDB, Node-RED y Grafana
 ├── pruebas/                         pruebas del flujo de Node-RED (node --test) y del gemelo (pytest)
 ├── docs/                            documentación técnica de la rúbrica y trazabilidad
-└── capturas/                        cómo se ve cada pestaña (con el flujo de la versión 7), la página del asistente y la
+└── capturas/                        cómo se ve cada pestaña (con el flujo de la versión 7.1), la página del asistente y la
                                      maqueta en sus dos grabaciones; vivo/: los ensayos del 3 y del 4-dic
 ```
 
@@ -128,7 +128,7 @@ kit-finca/
    del Node-RED de la finca (unos minutos). Comprueba que los cinco contenedores están en marcha con
    `docker compose ps`, que el gemelo ha arrancado con `docker compose logs gemelo` («Conectado al broker») y que
    Node-RED ha cargado el flujo con `docker compose logs nodered` («[finca] Flujo de la finca cargado»; si
-   vienes de la versión 6 o 6.1, «[finca] El flujo del volumen era el del kit 6 o 6.1 […]: actualizado al de esta
+   vienes de la versión 6, 6.1 o 7, «[finca] El flujo del volumen era el del kit […]: actualizado al de esta
    versión»).
 3. Abre Node-RED en <http://localhost:1880>. **Ya viene montado**: las 5 pestañas, el nodo de InfluxDB
    instalado y el token puesto. No hay que instalar, importar ni pulsar *Deploy*.
@@ -155,7 +155,8 @@ kit-finca/
    contradiga y de dónde salen los datos (registro real o simulación): 61 comprobaciones. Dice qué funciona y qué
    no, y deja el resultado en `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del
    despliegue. **No es la simulación**: termina sola (ver *Si no ves nada moverse*). Con `--simulacion` para lo
-   que haya, arranca la finca simulada y la comprueba (riego automático incluido).
+   que haya, arranca agosto y, con agosto en marcha, la finca simulada, y comprueba que no se cuela ninguna fila
+   de agosto con el rótulo de la simulación y que el riego automático funciona: 62 comprobaciones.
 
 ### Si no ves nada moverse
 
@@ -166,7 +167,7 @@ kit-finca/
   a empezar sola.
 - **Se ve en el navegador, no en la consola**, y mientras dura: la vista para quien decide de Grafana enseña la
   última hora y el panel técnico, los últimos 30 minutos. Si miras más tarde, saldrán vacíos («No data»): pulsa
-  otra vez **▶ Demo: agosto** (si la anterior sigue en marcha, antes **⏹ Parar**).
+  otra vez **▶ Demo: agosto** (cada ▶ para la reproducción que esté en marcha y empieza la suya).
 - Orden para verla: 1) <http://localhost:1880>, pestaña 1, cuadradito de **▶ Demo: agosto**; 2)
   <http://localhost:3000> → *Dashboards* → *Finca Arnesano* → **Finca de Arnesano · vista para quien decide**;
   3) `visor/gemelo_3d.html` con doble clic → **En directo**.
@@ -198,7 +199,7 @@ Si aun así lo ves vacío, tienes dos salidas:
 Descomprime este zip en una carpeta nueva (o **encima** de la anterior): Docker reutiliza los volúmenes y
 conservas los datos de InfluxDB y Grafana. **No uses `docker compose down -v`**: borraría los datos.
 
-**Si vienes de la versión 6 o de la 6.1** (3 y 4-dic), en la carpeta del kit nuevo:
+**Si vienes de la versión 6, la 6.1 o la 7** (del 3 al 5-dic), en la carpeta del kit nuevo:
 
 ```
 docker compose up -d --build
@@ -207,13 +208,14 @@ docker compose exec gemelo python verificar.py --con-fallo
 ```
 
 - La primera orden reconstruye Node-RED, que **actualiza el flujo solo**: al arrancar reconoce que el flujo del
-  volumen es el de la 6 o la 6.1 sin cambios, lo sustituye por el de esta versión y deja el anterior en
+  volumen es el de la 6, la 6.1 o la 7 sin cambios, lo sustituye por el de esta versión y deja el anterior en
   `flows_anterior.json`, dentro del volumen. El token de InfluxDB se conserva. Lo dice en
-  `docker compose logs nodered`: «[finca] El flujo del volumen era el del kit 6 o 6.1 […]: actualizado al de esta
-  versión (copia en flows_anterior.json)».
+  `docker compose logs nodered`: «[finca] El flujo del volumen era el del kit 7 (4-dic-2026), sin cambios:
+  actualizado al de esta versión (copia en flows_anterior.json)».
 - La segunda hace que el gemelo y Grafana carguen el código, los modelos y los paneles nuevos.
 - La tercera comprueba el resultado: 61 comprobaciones. El bloque 3 dice si el flujo cargado es el actual y el
-  bloque 4, si el servicio del gemelo es el de esta versión.
+  bloque 4, si el servicio del gemelo es el de esta versión. Después, `… verificar.py --simulacion` (62)
+  comprueba la simulación y el cambio de una demo a otra sin «⏹ Parar».
 
 **Si habías cambiado algo en el flujo** (y pulsaste *Deploy*), no se pisa: el registro dice «[finca] Ya hay un
 flujo con nodos […] se deja como está» y `verificar.py` avisa de que el flujo es antiguo. Entonces empieza
@@ -243,10 +245,14 @@ cuarta hace que Mosquitto lea su configuración nueva y que el servicio y Grafan
   (`datos/finca_simulada_riego_auto.csv`). El fichero lo decide el campo `origen` del botón y nada más, y cada
   reproducción lo anuncia en `finca/origen` al arrancar.
 - Para cambiar la velocidad o las fechas: doble clic en el botón y edita `ms_por_fila`, `desde` y `hasta`.
-- **⏹ Parar** vacía la cola del nodo *Ritmo* y la reproducción se detiene. Para volver a empezar una demo que
-  está en marcha, o para pasar de una demo a la otra, pulsa primero **⏹ Parar** y después el ▶ que quieras: si
-  pulsas ▶ dos veces seguidas, la segunda reproducción se pone a la cola de la primera y no empieza hasta que esa
-  acaba.
+- **Cada ▶ para la reproducción que esté en marcha** y empieza la suya desde el principio, aunque sea la misma: para
+  pasar de una demo a la otra no hace falta **⏹ Parar**. Las filas de la anterior que quedaban en la cola del nodo
+  *Ritmo* se descartan, y así el rótulo de `finca/origen` y las filas que salen son siempre de la misma
+  reproducción. **⏹ Parar** vacía esa cola y la reproducción se detiene.
+- Hasta la versión 7, un ▶ pulsado con otra demo en marcha se ponía a la cola de la anterior, pero su aviso de
+  origen salía en el acto. El 6-dic, en el PC del autor, la maqueta rotuló «Simulación» lecturas del registro
+  real: se pulsó la simulación con agosto en marcha. Lo corrige la versión 7.1 (`docs/08_verificacion.md`,
+  §8.4.4).
 - Con `"hora_original": false` cada punto se guarda con la hora actual: en Grafana usa *Last 30 minutes* y
   refresco de 5 s. Con `true` se guarda la fecha real de 2025: en Grafana elige el rango 9-feb-2025 → 28-sep-2025.
   En ese modo la regla de alerta de Grafana (que mira los últimos 5 minutos) no salta: es para analizar la temporada.
@@ -319,9 +325,9 @@ Node-RED usa ese mismo 70 % mientras dura (lo lleva el botón).
 - **Sin Docker**: `visor/gemelo_3d.html` → botón **Simulación con riego** → ▶. Arriba queda fijo el rótulo ámbar
   «Simulación · riego automático ficticio. No son datos de la finca.». A las 07:10 se abren las válvulas y hacia
   las 09:20 los cinco sectores están en «Óptimo».
-- **En directo**: Node-RED, pestaña 1 → **⏹ Parar** si hay otra reproducción en marcha → cuadradito de
-  **▶ Demo: riego automático (simulación)**. En la maqueta, **En directo**: sale el mismo rótulo. Dura 18 minutos.
-  Para volver al registro real: **⏹ Parar** y **▶ Demo: agosto**.
+- **En directo**: Node-RED, pestaña 1 → cuadradito de **▶ Demo: riego automático (simulación)**; si había otra
+  reproducción en marcha, se para sola. En la maqueta, **En directo**: sale el mismo rótulo y empieza de cero, sin
+  nada de la reproducción anterior. Dura 18 minutos. Para volver al registro real: **▶ Demo: agosto**.
 - **Con una orden**: `docker compose exec gemelo python verificar.py --simulacion` para lo que haya, arranca la
   simulación y comprueba, entre otras cosas, que el reproductor dice «simulación», que la regla recomienda regar,
   que una válvula se abre y que el gemelo ha cambiado a los modelos de la finca simulada. La deja en marcha.
@@ -565,10 +571,11 @@ hacer*. Tres detalles que se corrigieron el 4-dic, después de la primera compro
   la tabla deja la previsión en blanco (—).
 
 Las 21 consultas Flux pasan el analizador oficial de Flux (sintaxis y tipos). Las de la versión 6 se ejecutaron
-contra InfluxDB el 3-dic en el PC del autor. **La tabla corregida (6.1) y la franja del origen (7) no se han
-ejecutado aún contra InfluxDB**: la regla de la tabla está emulada sobre agosto entero
-(`grafana/pruebas/emular_tabla.py`) y `verificar.py` comprueba, al ejecutarlas, que ninguna fila se contradiga y
-que lo apuntado en `origen` coincide con lo que dice el reproductor. Para cambiar la vista,
+contra InfluxDB el 3-dic en el PC del autor, y las 21 de la versión 7 el 6-dic, con la finca simulada: la tabla
+corregida (6.1) salió coherente en los cinco sectores y la franja del origen (7) devolvió su fila. **Con agosto,
+la tabla corregida no se ha ejecutado aún contra InfluxDB**: su regla está emulada sobre agosto entero
+(`grafana/pruebas/emular_tabla.py`), y `verificar.py` comprueba, al ejecutarlas, que ninguna fila se contradiga y
+que lo apuntado en `origen` coincide con lo que dice el reproductor. Ningún panel se ha visto aún en pantalla. Para cambiar la vista,
 edita `grafana/generar_vista_decision.py` y ejecútalo (`python grafana/generar_vista_decision.py`): Grafana la
 recarga sola en 30 s. Los dos paneles se enlazan entre sí (arriba a la derecha).
 
@@ -1100,15 +1107,14 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **La versión 7 no se ha levantado todavía con Docker.** La versión 6 sí, el 3-dic en el PC del autor:
-  `verificar.py` pasó 53 de 53 (`docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`), pero su salida
-  enseñó que la tabla «Qué hacer» se contradecía. Desde entonces hay dos cosas sin ejecutar contra InfluxDB y
-  Grafana de verdad: la tabla corregida (6.1) y la franja del origen de los datos (7). Las dos pasan el
-  analizador de Flux, y el resto de la versión 7 (flujo que se actualiza solo, botón de la simulación, aviso
-  `finca/origen`, cambio de gemelo, riego automático simulado) se probó sin Docker con Mosquitto, Node-RED y el
-  servicio de verdad (`docs/evidencias/verificar_v7_sin_docker_2026-12-04.txt`). Repetir en el PC
-  `docker compose exec gemelo python verificar.py --con-fallo` (61 comprobaciones) y
-  `… verificar.py --simulacion` (61) lo cierra.
+- **La versión 7.1 no se ha levantado todavía con Docker.** La 7 sí: el 6-dic, en el PC del autor y con Docker,
+  `verificar.py --simulacion` pasó 61 de 61, con InfluxDB y las 21 consultas de Grafana de verdad, la tabla
+  «Qué hacer» coherente y la franja del origen apuntando «simulación»
+  (`docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`). Usándola, el autor encontró el fallo del
+  cambio de demo que corrige la 7.1. La 7.1 se ha probado sin Docker, con Mosquitto, Node-RED y el servicio de
+  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta en el PC, con la 7.1:
+  `docker compose exec gemelo python verificar.py --con-fallo` (61 comprobaciones) con agosto, y
+  `… verificar.py --simulacion` (62).
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
 - Falta una captura de cada panel de Grafana con datos.

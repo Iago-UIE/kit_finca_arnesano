@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.3 | 5-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.4 | 6-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -49,8 +49,13 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   5 s y el hueco se avisa (tabla 8.4). También responde a un fallo que nadie provoca: a los 18 s de la demo
   salta el aviso de un corte real, el del 25-jul-2025, y a los 25 s vuelven los datos (§8.4.2).
 - **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor y con la versión 6, `verificar.py`
-  pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). Las versiones
-  6.1 y 7 no se han levantado aún con Docker.
+  pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). El 6-dic, con
+  la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
+  franja del origen (§8.4.4). La versión 7.1 no se ha levantado aún con Docker.
+- **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
+  agosto en marcha, la maqueta rotuló «Simulación» lecturas del registro real; al revés, la finca simulada salía
+  rotulada como registro. La versión 7.1 hace que cada ▶ pare la demo en marcha, y una prueba lo comprueba en
+  los dos sentidos (§8.4.4).
 - **Un modelo está validado con datos que no vio.** En el arándano, la previsión a 24 h falla por 0,68 pp
   frente a 1,62 de «mañana igual que hoy» (habilidad 0,58), y a 72 h por 0,74 frente a 4,76 (§6.5).
 - **El gemelo encontró un fallo del dato y una fuente independiente lo confirmó.** Su residuo decía que en el
@@ -68,8 +73,9 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **La vista para quien decide estaba mal, y su corrección no se ha visto aún en Grafana.** Esa primera
   comprobación con Docker enseñó que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en
   el 71 % de la demo para S1) y «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y
-  comprobados con el analizador de Flux y con una emulación de agosto entero, pero no ejecutados contra InfluxDB
-  (tablas 8.7 y 8.8). Lo mismo pasa con la franja que dice de dónde salen los datos, nueva en la versión 7.
+  comprobados con el analizador de Flux y con una emulación de agosto entero. El 6-dic se ejecutaron contra
+  InfluxDB con la finca simulada, y la tabla salió coherente; con agosto, todavía no (tabla 8.8). La franja que
+  dice de dónde salen los datos da su fila, pero nadie la ha visto aún en pantalla.
 - **La finca simulada no está validada contra la finca.** Su agua útil y su superficie regada son supuestos, y el
   lazo se cierra dentro del simulador: la cadena reproduce un riego ya calculado y no manda ninguna orden (§6.11).
 - **El gemelo no prevé el arándano cuando se riega.** En agosto su habilidad es −6,4, peor que no prever: el
@@ -91,18 +97,18 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 ## Cómo está organizado el documento
 
-*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 5-dic-2026.*
+*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 6-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Sin contrastar con alguien ajeno (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos: 30 cumplen, 9 en parte y 1 no |
-| 3. Arquitectura y diseño | A3 | Hecho: 22 decisiones con su alternativa descartada |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos: 31 cumplen, 8 en parte y 1 no |
+| 3. Arquitectura y diseño | A3 | Hecho: 23 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 6 fichas (la sexta, la finca simulada), validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Sin historial de git. Desplegado con Docker el 3-dic en el PC del autor |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobación con Docker, la finca simulada por la cadena real, límites y plan |
+| 7. Código y despliegue | A7 | Hecho. Sin historial de git. Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7) |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker, la finca simulada por la cadena real, el fallo del cambio de demo, límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |
 
@@ -113,5 +119,5 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
-| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho el 3-dic con la versión 6 en el PC Windows del autor: `verificar.py`, 53 de 53 (`docs/evidencias/`). Sin repetir con la 6.1 ni con la 7 |
+| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho en el PC Windows del autor: el 3-dic con la versión 6 (`verificar.py`, 53 de 53) y el 6-dic con la 7 (`--simulacion`, 61 de 61) (`docs/evidencias/`). Sin repetir con la 7.1 |
 | Decisiones documentadas y trazadas | §3.6 y capítulo 2 | ✔ |

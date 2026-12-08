@@ -76,11 +76,12 @@ export class EnDirecto extends Datos {
             for (const k of CAMPOS_M) if (k !== 'et0') this.d.meteo[k][i] = num(p[k]);
             return true;
         }
-        if (topic === 'finca/origen') return this.ponerOrigen(p.origen);
+        // Cambia la finca: lo que había es de la otra y no se mezcla (el gemelo hace lo mismo: «memoria vacía»)
+        if (topic === 'finca/origen') { if (!this.ponerOrigen(p.origen)) return false; this.reiniciar(); return true; }
         if (topic === 'finca/gemelo/estado') {
             this.servicio = p.en_marcha !== false && p.en_marcha !== 0;
             // el gemelo repite con qué finca trabaja: si se perdió el aviso retenido del reproductor, lo simulado sigue rotulado
-            if (p.origen === 'simulacion') this.ponerOrigen('simulacion');
+            if (p.origen === 'simulacion' && this.ponerOrigen('simulacion')) this.reiniciar();
             return true;
         }
         if (t[0] !== 'finca') return false;

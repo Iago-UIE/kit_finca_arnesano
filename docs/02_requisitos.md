@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Fuente |
 |---|---|---|---|---|
-| A2 · Lista de requisitos y fichas REQ | 1.2 | 4-dic-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
+| A2 · Lista de requisitos y fichas REQ | 1.3 | 6-dic-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
 
 ## 2.1 Cómo se han obtenido
 
@@ -38,7 +38,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Prueba 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-04 | Cumple 30, Parcial 9, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-06 | Cumple 31, Parcial 8, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -88,7 +88,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-37** | Reconexión tras caer el broker | Funcional | Deseable | Demostración | CAP-10, CAP-06 | Cumple |
 | **REQ-38** | Finca simulada con riego automático y enclavamientos | Funcional | Deseable | Prueba | CAP-07, CAP-04 | Cumple |
 | **REQ-39** | Lo simulado va siempre rotulado y cada finca tiene su gemelo | Interfaz | Imprescindible | Demostración | CAP-07, CAP-09, CAP-03 | Parcial |
-| **REQ-40** | Actualización del flujo sin pasos manuales | Despliegue | Deseable | Demostración | CAP-10 | Parcial |
+| **REQ-40** | Actualización del flujo sin pasos manuales | Despliegue | Deseable | Demostración | CAP-10 | Cumple |
 <!-- fin:lista -->
 
 ## 2.4 Trazabilidad
@@ -153,8 +153,8 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-36** | CAP-08 | COMP-10 | PRU-24 | Cumple |
 | **REQ-37** | CAP-10, CAP-06 | COMP-02, COMP-04, COMP-06, COMP-12 | PRU-28, PRU-16 | Cumple |
 | **REQ-38** | CAP-07, CAP-04 | COMP-14, COMP-03, COMP-04, COMP-06 | PRU-31, PRU-33, PRU-34 | Cumple |
-| **REQ-39** | CAP-07, CAP-09, CAP-03 | COMP-01, COMP-03, COMP-06, COMP-11, COMP-12, COMP-14 | PRU-32, PRU-16, PRU-17, PRU-34, PRU-26 | Parcial |
-| **REQ-40** | CAP-10 | COMP-13 | PRU-14, PRU-34 | Parcial |
+| **REQ-39** | CAP-07, CAP-09, CAP-03 | COMP-01, COMP-03, COMP-06, COMP-11, COMP-12, COMP-14 | PRU-32, PRU-35, PRU-16, PRU-17, PRU-34, PRU-26 | Parcial |
+| **REQ-40** | CAP-10 | COMP-13 | PRU-14, PRU-34, PRU-35, PRU-26 | Cumple |
 <!-- fin:directa -->
 
 <!-- inicio:inversa -->
@@ -206,7 +206,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-23** | Mensajes repetidos (QoS 1): avisos, preguntas y escenarios | REQ-35 |
 | **PRU-24** | Qué sale hacia el modelo de lenguaje y qué pasa si no contesta | REQ-36 |
 | **PRU-25** | Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación | REQ-01, REQ-04, REQ-06, REQ-16 |
-| **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34, REQ-39 |
+| **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34, REQ-39, REQ-40 |
 | **PRU-27** | Riego en la telemetría en bruto frente al registro procesado | REQ-18 |
 | **PRU-28** | Caída del broker con la demo en marcha | REQ-37 |
 | **PRU-29** | Umbral de riego estricto en el gemelo: justo en el umbral todavía no toca regar | REQ-06 |
@@ -215,6 +215,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-32** | Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca | REQ-39 |
 | **PRU-33** | Finca simulada por el flujo y el servicio del kit, sin MQTT | REQ-38 |
 | **PRU-34** | Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro | REQ-38, REQ-39, REQ-40 |
+| **PRU-35** | Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción | REQ-39, REQ-40 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -572,7 +573,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario |
 | Componentes | COMP-12 Maqueta 3D; COMP-02 Broker MQTT |
 | Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
-| Estado y evidencia | **Cumple**. 40 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo, reconexión y el modo de simulación rotulado. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
+| Estado y evidencia | **Cumple**. 41 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo, reconexión, el modo de simulación rotulado y, en directo, empezar de cero al cambiar de finca. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
 
 #### REQ-28 · Maqueta en formato estándar vinculada a los tags
 
@@ -624,7 +625,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-20 Trazabilidad completa en los dos sentidos; PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-06 ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56 |
-| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 80 comprobaciones en 4 bloques (39 de Python, 30 del flujo, 10 de arranque y la trazabilidad); con --todo, además 21 consultas, la tabla de decisión emulada sobre agosto, 40 de la maqueta, 11 del glTF, la grabación de agosto y la de la finca simulada. Integración continua en .github/workflows/pruebas.yml. |
+| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 83 comprobaciones en 4 bloques (39 de Python, 33 del flujo, 10 de arranque y la trazabilidad); con --todo, además 21 consultas, la tabla de decisión emulada sobre agosto, 41 de la maqueta, 11 del glTF, la grabación de agosto y la de la finca simulada. Integración continua en .github/workflows/pruebas.yml. |
 
 #### REQ-32 · Versiones fijadas y reproducibles
 
@@ -721,14 +722,14 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 
 | Campo | Valor |
 |---|---|
-| Enunciado | Cada reproducción anunciará de dónde salen sus datos (registro real o simulación) en finca/origen, retenido y con QoS 1, y el fichero que se reproduce lo decidirá ese origen y nada más. La maqueta, InfluxDB, Grafana y la comprobación de la cadena lo enseñarán. Al cambiar el origen, el servicio del gemelo cargará los modelos de esa finca, vaciará su memoria y lo dirá en su estado. |
+| Enunciado | Cada reproducción anunciará de dónde salen sus datos (registro real o simulación) en finca/origen, retenido y con QoS 1, y el fichero que se reproduce lo decidirá ese origen y nada más. La maqueta, InfluxDB, Grafana y la comprobación de la cadena lo enseñarán. Al cambiar el origen, el servicio del gemelo cargará los modelos de esa finca, vaciará su memoria y lo dirá en su estado. Si se pulsa otro botón con una demo en marcha, la anterior se parará y ninguna de sus filas saldrá con el rótulo de la nueva. |
 | Tipo · prioridad | Interfaz · Imprescindible |
-| Criterio de aceptación | Con la simulación en marcha: finca/origen dice «simulacion», la maqueta enseña el rótulo en la grabación y en directo, la medida origen vale 1, verificar.py lo dice y finca/gemelo/estado da origen «simulacion» y sectores 1 a 5; al volver, «registro» y sectores 1, 2, 4 y 5. Un botón que declare «registro» no puede leer el fichero simulado. |
+| Criterio de aceptación | Con la simulación en marcha: finca/origen dice «simulacion», la maqueta enseña el rótulo en la grabación y en directo, la medida origen vale 1, verificar.py lo dice y finca/gemelo/estado da origen «simulacion» y sectores 1 a 5; al volver, «registro» y sectores 1, 2, 4 y 5. Un botón que declare «registro» no puede leer el fichero simulado. Al pasar de una demo a la otra sin «⏹ Parar», en los dos sentidos, 0 lecturas de la anterior después del aviso de origen de la nueva. |
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-07 Simular escenarios «¿y si…?» sin tocar la finca; CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-03 Prever la humedad y las horas hasta el umbral de riego |
 | Componentes | COMP-01 Reproductor del CSV (simulador del activo); COMP-03 Sombra digital: validar, clasificar y guardar; COMP-06 Servicio del gemelo en línea; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D; COMP-14 Finca simulada con riego automático |
-| Pruebas | PRU-32 Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Parcial**. PRU-32 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». La franja de Grafana pasa el analizador de Flux (PRU-17) pero no se ha ejecutado contra InfluxDB ni se ha visto en Grafana: pendiente en el PC (PRU-26). Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
+| Pruebas | PRU-32 Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca; PRU-35 Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Falta: la 7.1 con Docker y ver la franja en pantalla. Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
 
 #### REQ-40 · Actualización del flujo sin pasos manuales
 
@@ -736,10 +737,10 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 |---|---|
 | Enunciado | Al actualizar el kit, si el flujo del volumen de Node-RED es el de una versión anterior sin cambios, se sustituirá solo por el nuevo, con copia del anterior y sin perder el token. Un flujo cambiado por quien lo usa no se tocará, y la comprobación de la cadena lo avisará. |
 | Tipo · prioridad | Despliegue · Deseable |
-| Criterio de aceptación | Flujo de la 6 o la 6.1 intacto → flujo de esta versión, copia en flows_anterior.json y el mismo flows_cred.json. Flujo con cualquier cambio → igual que estaba, y verificar.py falla diciendo que es antiguo. |
+| Criterio de aceptación | Flujo de la 6, la 6.1 o la 7 intacto → flujo de esta versión, copia en flows_anterior.json y el mismo flows_cred.json. Flujo con cualquier cambio → igual que estaba, y verificar.py falla diciendo que es antiguo. |
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
-| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro |
-| Estado y evidencia | **Parcial**. PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker (PRU-34): el volumen con el flujo de la 6.1 queda con el de la 7 y la copia; con un flujo tocado a mano no cambia nada y verificar.py --simulacion da 11 fallos que señalan el flujo antiguo. Falta verlo con Docker: la imagen nueva no se ha construido en el entorno de trabajo. |
+| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-35 Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos). Con Node-RED 4.1 de verdad y sin Docker: el volumen con el flujo de la 6.1 queda con el de la 7 y la copia (PRU-34, 4-dic), y el de la 7 con el de la 7.1 y la copia (§8.4.4, 6-dic); con un flujo tocado a mano no cambia nada y verificar.py lo señala. Con Docker, el 6-dic en el PC del autor: tras docker compose up -d --build sobre el volumen de la 6.1, sin pasos a mano, verificar.py encuentra el flujo de la 7 (bloque 3) y Node-RED escribe en InfluxDB con el token de siempre (bloque 8). La copia flows_anterior.json se ha visto sin Docker, no en el PC. |
 <!-- fin:fichas -->

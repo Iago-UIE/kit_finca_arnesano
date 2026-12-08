@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A7 · Repositorio, fichero de orquestación y procedimientos | 1.4 | 5-dic-2026 | Iago Casalderrey Casalderrey |
+| A7 · Repositorio, fichero de orquestación y procedimientos | 1.5 | 6-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 7.1 Qué hay en el repositorio
 
@@ -50,7 +50,7 @@ además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita
 | Para qué | Entrenar y evaluar modelos, cambiar el flujo o la maqueta, pasar las pruebas | Servir el gemelo: datos, modelos, avisos, paneles y asistente |
 | Modelos | `python entrenar_gemelo.py` reescribe `modelos/gemelo.json` y `resultados/` | El servicio lee `modelos/gemelo.json` al arrancar (solo lectura) |
 | Datos | El CSV y los resultados de evaluación | Volúmenes de InfluxDB, Node-RED y Grafana |
-| Comprobación | `sh scripts/probar.sh` (80 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
+| Comprobación | `sh scripts/probar.sh` (83 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
 
 **Paso de un modelo de desarrollo a producción.** Se reentrena en desarrollo. Antes de pasarlo hay que
 comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeorar la del modelo desplegado
@@ -72,9 +72,9 @@ laboratorio, con el broker abierto y el token en el repositorio. El plan para se
 | Parar (sin perder datos) | `docker compose down` | Se paran y se borran los contenedores; los volúmenes se quedan |
 | Reiniciar una pieza | `docker compose restart gemelo` (o `mosquitto`, `nodered`, `grafana`…) | Vuelve en segundos; el gemelo recarga `gemelo.json` y Mosquitto, su configuración |
 | Comprobar la cadena | `docker compose exec gemelo python verificar.py` | Lista de comprobaciones con ✔ o ✘ y un fichero en `registro/` (§7.9) |
-| Actualizar desde la versión 6 o 6.1 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-40) |
+| Actualizar desde la versión 6, 6.1 o 7 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-40) |
 | Cargar el flujo nuevo a la fuerza (versión anterior a la 6, o flujo tocado) | `docker compose rm -sf nodered` · `docker volume rm kit-finca_nodered_data` · `docker compose up -d --build` | Node-RED arranca con el flujo del repositorio (borra solo el volumen de Node-RED) |
-| Ver la finca simulada | Node-RED, pestaña 1: ⏹ Parar y ▶ Demo: riego automático (simulación). O `docker compose exec gemelo python verificar.py --simulacion` | Todas las pantallas dicen «Simulación». Para volver al registro real: ⏹ Parar y ▶ Demo: agosto |
+| Ver la finca simulada | Node-RED, pestaña 1: ▶ Demo: riego automático (simulación); la demo que estuviera en marcha se para sola. O `docker compose exec gemelo python verificar.py --simulacion` | Todas las pantallas dicen «Simulación». Para volver al registro real: ▶ Demo: agosto |
 | **Nunca** | `docker compose down -v` | Borra **todos** los volúmenes, también los datos de InfluxDB |
 
 ## 7.5 Copia de seguridad y restauración
@@ -107,15 +107,15 @@ sh scripts/probar.sh            # o: powershell -ExecutionPolicy Bypass -File sc
 sh scripts/probar.sh --todo     # además la maqueta 3D, las consultas de Grafana y la grabación (npm install)
 ```
 
-*Tabla 7.5. Bloques de pruebas automáticas (4-dic-2026, versión 7: todas pasan).*
+*Tabla 7.5. Bloques de pruebas automáticas (6-dic-2026, versión 7.1: todas pasan).*
 
 | Bloque | Qué comprueba | Comprobaciones |
 |---|---|---|
 | `python -m pytest pruebas` | ET0 frente al FAO-56, regla de residuo, KPI, escenarios, registro encadenado, mensajes repetidos, lo que sale al modelo de lenguaje, la tabla de decisión y el umbral estricto; y la finca simulada: formato, controlador, enclavamientos y el gemelo de cada finca | 39 |
-| `node --test pruebas/flujo.test.js` | Las funciones reales del flujo de Node-RED: lago, validación, clasificación, reglas, vigilante, alarma de residuo, fallos provocados y el origen de los datos (botón de la simulación, aviso retenido, fichero) | 30 |
-| `sh pruebas/arranque_nodered.sh` | Carga del flujo en un volumen nuevo, actualización del de una versión anterior sin tocar y respeto de un flujo propio | 10 |
+| `node --test pruebas/flujo.test.js` | Las funciones reales del flujo de Node-RED: lago, validación, clasificación, reglas, vigilante, alarma de residuo, fallos provocados, el origen de los datos (botón de la simulación, aviso retenido, fichero) y el cambio de demo sin «⏹ Parar» | 33 |
+| `sh pruebas/arranque_nodered.sh` | Carga del flujo en un volumen nuevo, actualización del de una versión anterior sin tocar (6, 6.1 o 7) y respeto de un flujo propio | 10 |
 | `trazabilidad.py --comprobar` | Ningún requisito sin capacidad, componente o prueba, y al revés | 1 |
-| `--todo`: `grafana/pruebas`, `visor/pruebas`, `grabar.js`, `evaluar_simulacion.py` | 21 consultas Flux, la tabla de decisión emulada, 40 comprobaciones de la maqueta (con el directo, la reconexión y el modo de simulación), 11 del glTF, la grabación de agosto idéntica y la finca simulada por el código del kit (un aviso `regar` por riego y ninguno más) | 6 bloques |
+| `--todo`: `grafana/pruebas`, `visor/pruebas`, `grabar.js`, `evaluar_simulacion.py` | 21 consultas Flux, la tabla de decisión emulada, 41 comprobaciones de la maqueta (con el directo, la reconexión, el modo de simulación y el cambio de finca en directo), 11 del glTF, la grabación de agosto idéntica y la finca simulada por el código del kit (un aviso `regar` por riego y ninguno más) | 6 bloques |
 
 Las pruebas del flujo cargan `node-red/flujo_finca_arnesano.json` y ejecutan su código, no una copia. La
 integración continua (`.github/workflows/pruebas.yml`) las lanza en cada push.
@@ -160,9 +160,10 @@ medidos al ejecutarlo el 3-dic-2026 están en la tabla 8.4.*
 Los pasos 3 a 6 tienen su parte automática en `pruebas/flujo.test.js`, que comprueba la misma lógica sin
 Docker. Si algo falla en directo, la maqueta reproduce agosto sin conexión como respaldo.
 
-**Para repetir el guion** con una demo en marcha, primero ⏹ Parar y después ▶ Demo: agosto. Si se pulsa ▶ dos
-veces seguidas, la segunda reproducción se pone a la cola de la primera y no empieza hasta que esa acaba (18
-minutos). La reproducción no vuelve a empezar sola al terminar.
+**Para repetir el guion**, ▶ Demo: agosto otra vez: desde la versión 7.1, cada ▶ para la reproducción que esté
+en marcha y empieza la suya desde el principio. Hasta la 7, la segunda reproducción se ponía a la cola de la
+primera y su aviso de origen salía en el acto, y así se llegaron a rotular datos de una finca con el nombre de la
+otra (§8.4.4). La reproducción no vuelve a empezar sola al terminar.
 
 **Los datos traen sus propios cortes de red, y los dos primeros caen al principio de la demo.** Contando desde
 que se pulsa ▶:
@@ -182,9 +183,9 @@ Ese primer corte sirve como paso 4 sin pulsar nada: es un fallo real y el sistem
 «⚡ Se cae la red» mientras dura un corte real, no cambia nada (el aviso ya ha saltado), y «✔ Quitar los
 fallos» no trae lecturas hasta que el corte real termina.
 
-**La otra demo: la finca simulada con riego automático** (versión 7, §6.11). Primero ⏹ Parar y después
-▶ Demo: riego automático (simulación). No son datos de la finca, y la maqueta, los paneles y `verificar.py` lo
-dicen. Contando desde que se pulsa ▶:
+**La otra demo: la finca simulada con riego automático** (versión 7, §6.11). ▶ Demo: riego automático
+(simulación), aunque agosto esté en marcha. No son datos de la finca, y la maqueta, los paneles y `verificar.py`
+lo dicen. Contando desde que se pulsa ▶:
 
 *Tabla 7.8. La demo de la finca simulada, segundo a segundo. Fuente: grabación de la finca simulada con el
 código del kit (PRU-33) y ensayo en vivo del 4-dic-2026 (§8.4.3).*
@@ -202,8 +203,8 @@ Todo lo importante pasa en los primeros 4 segundos: conviene tener la maqueta ya
 ▶. En la maqueta grabada («Simulación con riego») se puede ir paso a paso con las flechas.
 
 Los botones ⚡ siguen cambiando lo que se publica, y los avisos saltan igual, pero no cambian el riego de la
-simulación: va calculado de antemano. Para volver al registro real, ⏹ Parar y ▶ Demo: agosto; el servicio del
-gemelo cambia de modelos solo, en los dos sentidos.
+simulación: va calculado de antemano. Para volver al registro real, ▶ Demo: agosto; el servicio del gemelo
+cambia de modelos solo, en los dos sentidos, y la maqueta en directo empieza de cero.
 
 ## 7.9 Comprobar la cadena desplegada
 
@@ -229,17 +230,20 @@ Docker (§8.4) y, el mismo día a las 22:11, con Docker y la versión 6 en el PC
 | 6. Asistente | Responde a una pregunta y se niega a regar | ✔ Comprobado |
 | 7. Avisos | Con `--con-fallo`: `red_caida` con QoS 1 y `red_recuperada`. Antes de provocar el fallo espera a que estén llegando lecturas, por si hay un corte real (desde la 6.1) | ✔ Comprobado (2,5 s y 0,4 s) |
 | 8. InfluxDB | Acepta el token y hay puntos recientes de cada medida | ✔ Comprobado con Docker (PC del autor) |
-| 9. Grafana | Los dos paneles están cargados y sus consultas se ejecutan sin error (19 el 3-dic; 21 desde la versión 7) | ✔ Comprobado con Docker (PC del autor), con las 19 |
-| 4 y 9, desde la versión 6.1 | El servicio en marcha y el panel de decisión cargado en Grafana son los de esta versión del kit | **Sin ejecutar con Docker**. Sin Docker pasan las dos; la del panel, contra un servidor de pega (`docs/evidencias/verificar_v61_sin_docker_2026-12-04.txt`) |
-| 9. Grafana, desde la versión 6.1 | Ninguna fila de la tabla «Qué hacer» se contradice: estado, acción y edad del dato. Si algo no cuadra, lo mira otra vez 1,5 s después para separar una lectura a medio llegar de un fallo | **Sin ejecutar con Docker**. Su prueba unitaria pasa con las dos filas malas del 3-dic. Contra el servidor de pega, falla con una tabla mala y pasa con una buena |
+| 9. Grafana | Los dos paneles están cargados y sus consultas se ejecutan sin error (19 el 3-dic; 21 desde la versión 7) | ✔ Comprobado con Docker (PC del autor): las 19 el 3-dic y las 21 el 6-dic |
+| 4 y 9, desde la versión 6.1 | El servicio en marcha y el panel de decisión cargado en Grafana son los de esta versión del kit | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7) |
+| 9. Grafana, desde la versión 6.1 | Ninguna fila de la tabla «Qué hacer» se contradice: estado, acción y edad del dato. Si algo no cuadra, lo mira otra vez 1,5 s después para separar una lectura a medio llegar de un fallo | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, con la finca simulada): 5 sectores coherentes. Con agosto, sin ejecutar con Docker |
 
-| 2, 3, 4, 8 y 9, desde la versión 7 | De dónde salen los datos: el reproductor lo dice en `finca/origen`, el gemelo usa los modelos de esa finca, InfluxDB lo tiene apuntado y los dos paneles llevan la franja. Con `--simulacion`: arranca la finca simulada y mira que la regla recomiende regar y que una válvula se abra | **Sin ejecutar con Docker**. Sin Docker pasan, en siete casos, dos de ellos con los fallos esperados; los bloques 8 y 9, contra un servidor de pega (`docs/evidencias/verificar_v7_sin_docker_2026-12-04.txt`) |
+| 2, 3, 4, 8 y 9, desde la versión 7 | De dónde salen los datos: el reproductor lo dice en `finca/origen`, el gemelo usa los modelos de esa finca, InfluxDB lo tiene apuntado y los dos paneles llevan la franja. Con `--simulacion`: arranca la finca simulada y mira que la regla recomiende regar y que una válvula se abra | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, `--simulacion`: 61 de 61; `docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`) |
+| 2 y 3, desde la versión 7.1 | Con `--simulacion`, la simulación se pulsa con agosto en marcha y no sale ninguna fila de agosto con su rótulo; el bloque 3 reconoce el flujo de la 7 como antiguo | **Sin ejecutar con Docker**. Sin Docker pasan (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`) |
 
 El resultado se guarda en `registro/verificacion_AAAA-MM-DD_HHMM.txt`. Ese fichero es la evidencia del
 despliegue (PRU-15 y PRU-26). El del 3-dic, con sus 53 comprobaciones, está copiado en
 `docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt`. Con la versión 6.1 son 56: se añaden que la tabla no se contradiga y que el servicio en marcha y el panel
 cargado en Grafana sean los de esta versión (para no dar por buena una carpeta nueva con los contenedores viejos).
-Con la versión 7 son 58 sin opciones, 61 con `--con-fallo` o con `--simulacion` y 64 con las dos.
+Con la versión 7 son 58 sin opciones, 61 con `--con-fallo` o con `--simulacion` y 64 con las dos. Con la 7.1,
+`--simulacion` arranca agosto, pulsa la simulación con agosto en marcha y añade una: que no salga ninguna fila de
+agosto con el rótulo de la simulación. Son 58, 61, 62 y 65. El bloque 3 reconoce además el flujo de la 7.
 
 **Una comprobación que pasa no basta si mira poco.** Las 53 del 3-dic pasaron con la tabla «Qué hacer»
 equivocada, porque solo se miraba que la consulta devolviera filas. Lo cuenta §8.4.1.
@@ -262,3 +266,4 @@ reconstruye un historial que no existió.
 | 6.1 | 4-dic-2026 | Tras la primera comprobación con Docker: la tabla «Qué hacer» confirma con los datos los fallos de sonda; umbral de riego estricto en el gemelo; `verificar.py` comprueba que la tabla no se contradiga y reconoce los cortes reales de los datos; pruebas PRU-29 y PRU-30. No cambia el flujo de Node-RED |
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
 | 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |
+| 7.1 | 6-dic-2026 | Tras usar la 7 con Docker en el PC del autor (`verificar.py --simulacion`: 61 de 61): cada ▶ para la demo en marcha y las filas de la anterior se descartan, porque un ▶ pulsado con otra demo en marcha rotulaba con el nombre de una finca los datos de la otra (§8.4.4); la maqueta en directo empieza de cero al cambiar de finca; el flujo de la 7 se actualiza solo. Prueba PRU-35 |
