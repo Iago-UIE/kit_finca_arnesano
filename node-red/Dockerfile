@@ -1,6 +1,7 @@
 # Node-RED de la finca, listo al arrancar: sin «Manage palette», sin «Import» y sin pegar el token.
 # Lo construye docker compose (servicio nodered: build: ./node-red).
-FROM nodered/node-red:latest
+# Versión fija (4.1), la misma con la que se ha probado el flujo; «latest» ya es Node-RED 5 y cambia sin avisar.
+FROM nodered/node-red:4.1
 
 # 1 · El nodo de InfluxDB, ya instalado en la imagen
 RUN npm install --no-audit --no-update-notifier --no-fund node-red-contrib-influxdb@0.7.0

@@ -5,6 +5,8 @@
 # Uso:  docker compose up -d --build   /   docker compose down   /   docker compose down -v (¡borra los datos!)
 # Si tienes levantado el laboratorio de Helsinki, páralo antes (docker compose down en su carpeta):
 # usan los mismos puertos.
+# Nombre fijo del proyecto: da igual cómo se llame la carpeta, siempre usa los mismos contenedores y volúmenes.
+name: kit-finca
 services:
   mosquitto:
     image: eclipse-mosquitto:2

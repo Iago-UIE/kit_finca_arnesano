@@ -22,8 +22,8 @@ kit-finca/
 │   └── finca_arnesano_10min.csv     el «Excel»: 33 259 filas (una cada 10 min, 9-feb → 27-sep-2025), 36 columnas
 ├── node-red/
 │   ├── flujo_finca_arnesano.json    el flujo completo (5 pestañas); se carga solo al arrancar
-│   ├── Dockerfile                   Node-RED oficial + node-red-contrib-influxdb + el flujo y el token
-│   ├── arrancar.sh                  la primera vez copia el flujo al volumen; si ya hay uno tuyo, no lo toca
+│   ├── Dockerfile                   Node-RED 4.1 oficial + node-red-contrib-influxdb + el flujo y el token
+│   ├── arrancar.sh                  carga el flujo si el volumen no tiene uno con nodos; si hay uno tuyo, no lo toca
 │   ├── flows_cred.json              el token de InfluxDB del laboratorio (lab-finca-token-0001)
 │   └── pestanas_4_y_5.json          solo las pestañas 4 y 5, para quien ya tiene importadas las otras
 ├── python/                          el gemelo digital
@@ -106,8 +106,11 @@ kit-finca/
 
 ### Si Node-RED sale vacío
 
-El flujo solo se carga solo si el volumen de Node-RED no tiene ninguno, para no pisar tus cambios. Si aun así
-lo ves vacío (por ejemplo, porque antes pulsaste *Deploy* con otro flujo), tienes dos salidas:
+El flujo se carga solo cuando el volumen de Node-RED no tiene un flujo con nodos: si no hay ninguno, si está
+vacío o si solo está la nota de ejemplo «WARNING: please check you have started this container…» que trae la
+imagen oficial. Si hay un flujo tuyo, no lo pisa. Primero comprueba que estás en la carpeta nueva: `dir node-red`
+tiene que listar `Dockerfile` y `arrancar.sh`, y `docker compose logs nodered` tiene que decir «[finca] …».
+Si aun así lo ves vacío, tienes dos salidas:
 
 - **A mano**: menú ☰ → *Import* → `node-red/flujo_finca_arnesano.json` → *Import* → **Deploy**. El nodo de
   InfluxDB ya está instalado; si te pide el token: doble clic en un nodo *bucket finca* → lápiz junto a
