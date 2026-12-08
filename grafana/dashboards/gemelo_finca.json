@@ -1368,5 +1368,15 @@
       },
       "id": 11
     }
+  ],
+  "links": [
+    {
+      "title": "Vista para quien decide",
+      "type": "link",
+      "url": "/d/finca-decision",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": true
+    }
   ]
 }

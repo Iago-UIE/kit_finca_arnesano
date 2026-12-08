@@ -1,0 +1,1181 @@
+{
+  "uid": "finca-decision",
+  "title": "Finca de Arnesano · vista para quien decide",
+  "tags": [
+    "finca",
+    "gemelo",
+    "riego",
+    "decision"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 0,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "Detalle técnico: Gemelo del riego",
+      "type": "link",
+      "url": "/d/finca-gemelo",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Para quien decide.** Una fila por sector: en qué estado está, qué conviene hacer, cuándo habrá que regar y si te puedes fiar del dato. El color solo aparece cuando algo pide atención; lo normal se queda en gris (S12 §A8.2).\n\nRango por defecto: la última hora (demo en vivo). El detalle técnico está en el panel **Gemelo del riego**; la maqueta 3D, en `visor/gemelo_3d.html`. **Si una fila dice «Revisar la sonda», no se decide con ese sector.**"
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Estado de cada sector ahora",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 18,
+        "h": 5
+      },
+      "description": "Clase agronómica de la última lectura válida (umbrales del README del dataset). Si la sonda está caída o no llegan datos, eso manda: un fallo del aparato no es un estado del cultivo (S12 §A7.5).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "import \"array\"\n\ndesde = v.timeRangeStart\nhasta = v.timeRangeStop\nultimo = (tables=<-, campo) => tables\n    |> group(columns: [\"sector\"])\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> map(fn: (r) => ({sector: r.sector, _field: campo, _value: float(v: r._value)}))\nleer = (m, f) => from(bucket: \"finca\")\n    |> range(start: desde, stop: hasta)\n    |> filter(fn: (r) => r._measurement == m and r._field == f)\n\nhumedad = leer(m: \"suelo\", f: \"humedad\") |> ultimo(campo: \"humedad\")\nclase = leer(m: \"suelo\", f: \"clase\") |> ultimo(campo: \"clase\")\nestres = leer(m: \"kpi\", f: \"horas_estres_24h\") |> ultimo(campo: \"estres\")\ndisp = leer(m: \"kpi\", f: \"disponibilidad_24h\") |> ultimo(campo: \"disp\")\nhab = leer(m: \"kpi\", f: \"habilidad_7d\") |> ultimo(campo: \"hab\")\ncaducado = leer(m: \"kpi\", f: \"caducado\") |> ultimo(campo: \"caducado\")\nedad = leer(m: \"kpi\", f: \"edad_dato_min\") |> ultimo(campo: \"edad\")\n\n// Fallo de la sonda: el último aviso de sonda o de datos, desde el principio (el de S3 sale una sola vez)\nfallo = from(bucket: \"finca\")\n    |> range(start: 0, stop: hasta)\n    |> filter(fn: (r) => r._measurement == \"alerta\" and r._field == \"mensaje\")\n    |> filter(fn: (r) => r.tipo == \"sonda_caida\" or r.tipo == \"sonda_recuperada\" or r.tipo == \"sin_datos\" or r.tipo == \"datos_recuperados\")\n    |> group(columns: [\"sector\"])\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> map(fn: (r) => ({sector: r.sector, _field: \"fallo\", _value: if r.tipo == \"sonda_caida\" then 1.0 else if r.tipo == \"sin_datos\" then 2.0 else 0.0}))\n\n// Gemelo: si no hay horas_hasta_riego en su último punto es que faltan más de 72 h (no se guarda el nulo)\ngem = from(bucket: \"finca\")\n    |> range(start: desde, stop: hasta)\n    |> filter(fn: (r) => r._measurement == \"gemelo\")\n    |> filter(fn: (r) => r._field == \"medida\" or r._field == \"horas_hasta_riego\" or r._field == \"prevision_24h\")\n    |> group(columns: [\"sector\"])\n    |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> sort(columns: [\"_time\"])\n    |> last(column: \"medida\")\nregar = gem |> map(fn: (r) => ({sector: r.sector, _field: \"regar\", _value: if exists r.horas_hasta_riego then float(v: r.horas_hasta_riego) else 999.0}))\nen24 = gem |> filter(fn: (r) => exists r.prevision_24h) |> map(fn: (r) => ({sector: r.sector, _field: \"en24\", _value: float(v: r.prevision_24h)}))\n\nrelleno = array.from(rows: [\n    {sector: \"zz\", _field: \"humedad\", _value: 0.0}, {sector: \"zz\", _field: \"clase\", _value: 0.0},\n    {sector: \"zz\", _field: \"estres\", _value: 0.0}, {sector: \"zz\", _field: \"disp\", _value: 0.0},\n    {sector: \"zz\", _field: \"hab\", _value: 0.0}, {sector: \"zz\", _field: \"caducado\", _value: 0.0},\n    {sector: \"zz\", _field: \"edad\", _value: 0.0}, {sector: \"zz\", _field: \"fallo\", _value: 0.0},\n    {sector: \"zz\", _field: \"regar\", _value: 0.0}, {sector: \"zz\", _field: \"en24\", _value: 0.0},\n]) |> group(columns: [\"sector\"])\n\ntabla = union(tables: [relleno, humedad, clase, estres, disp, hab, caducado, edad, fallo, regar, en24])\n    |> group()\n    |> pivot(rowKey: [\"sector\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> filter(fn: (r) => r.sector != \"zz\" and r.sector != \"todos\")\n    |> map(fn: (r) => {\n        f = if exists r.fallo then r.fallo else 0.0\n        cad = if exists r.caducado then r.caducado else 0.0\n        estado = if f == 1.0 then 5.0 else if f == 2.0 then 6.0 else if exists r.clase then r.clase else 6.0\n        horas = if exists r.regar then r.regar else 999.0\n        accion = if f > 0.0 or cad == 1.0 or estado == 6.0 then 3.0\n            else if estado == 0.0 or horas == 0.0 then 4.0\n            else if horas <= 6.0 then 1.0\n            else if estado == 3.0 or estado == 4.0 then 2.0\n            else 0.0\n        return {r with estado: estado, accion: accion}\n    })\nnombre = (s) => if s == \"sector1\" then \"S1 · Tomate\" else if s == \"sector2\" then \"S2 · Tomate\"\n    else if s == \"sector3\" then \"S3 · Tomate en maceta\" else if s == \"sector4\" then \"S4 · Calabacín\"\n    else if s == \"sector5\" then \"S5 · Arándano\" else s\n\ntabla\n    |> map(fn: (r) => ({nombre: nombre(s: r.sector), _time: hasta, _value: r.estado}))\n    |> group(columns: [\"nombre\"])\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.nombre}",
+          "noValue": "sin datos",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5E6660",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Peligro",
+                  "index": 0,
+                  "color": "#A4501B"
+                },
+                "1": {
+                  "text": "Estrés",
+                  "index": 1,
+                  "color": "#D9925F"
+                },
+                "2": {
+                  "text": "Óptimo",
+                  "index": 2,
+                  "color": "#5E9E6E"
+                },
+                "3": {
+                  "text": "Exceso",
+                  "index": 3,
+                  "color": "#8DB6E6"
+                },
+                "4": {
+                  "text": "Saturación",
+                  "index": 4,
+                  "color": "#2B6CB0"
+                },
+                "5": {
+                  "text": "Sonda caída",
+                  "index": 5,
+                  "color": "#5E6660"
+                },
+                "6": {
+                  "text": "Sin datos",
+                  "index": 6,
+                  "color": "#5E6660"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Gemelo (R4)",
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 3,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "description": "Lo publica el servicio al arrancar y su testamento MQTT si se cae (measurement servicio).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"servicio\" and r._field == \"en_marcha\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "sin noticias",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "PARADO",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "EN MARCHA",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Último dato hace (R4)",
+      "gridPos": {
+        "x": 21,
+        "y": 3,
+        "w": 3,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "description": "Segundos desde la última lectura guardada. Solo tiene sentido en la demo en vivo (hora_original: false).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"suelo\" and r._field == \"humedad\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({ _time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 }))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "noValue": "sin datos",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "Qué hacer en cada sector",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "description": "«Regar en»: horas hasta el umbral de riego si no se riega (previsión del gemelo). «Qué hacer»: revisar la sonda si está caída, sin datos o caducada; regar ya si está en peligro o bajo el umbral; regar en las próximas 6 h; no regar si sobra agua. R1: 30 min de edad máxima · R2: hora de la finca del último dato · R3: «CADUCADO» en rojo.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "import \"array\"\n\ndesde = v.timeRangeStart\nhasta = v.timeRangeStop\nultimo = (tables=<-, campo) => tables\n    |> group(columns: [\"sector\"])\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> map(fn: (r) => ({sector: r.sector, _field: campo, _value: float(v: r._value)}))\nleer = (m, f) => from(bucket: \"finca\")\n    |> range(start: desde, stop: hasta)\n    |> filter(fn: (r) => r._measurement == m and r._field == f)\n\nhumedad = leer(m: \"suelo\", f: \"humedad\") |> ultimo(campo: \"humedad\")\nclase = leer(m: \"suelo\", f: \"clase\") |> ultimo(campo: \"clase\")\nestres = leer(m: \"kpi\", f: \"horas_estres_24h\") |> ultimo(campo: \"estres\")\ndisp = leer(m: \"kpi\", f: \"disponibilidad_24h\") |> ultimo(campo: \"disp\")\nhab = leer(m: \"kpi\", f: \"habilidad_7d\") |> ultimo(campo: \"hab\")\ncaducado = leer(m: \"kpi\", f: \"caducado\") |> ultimo(campo: \"caducado\")\nedad = leer(m: \"kpi\", f: \"edad_dato_min\") |> ultimo(campo: \"edad\")\n\n// Fallo de la sonda: el último aviso de sonda o de datos, desde el principio (el de S3 sale una sola vez)\nfallo = from(bucket: \"finca\")\n    |> range(start: 0, stop: hasta)\n    |> filter(fn: (r) => r._measurement == \"alerta\" and r._field == \"mensaje\")\n    |> filter(fn: (r) => r.tipo == \"sonda_caida\" or r.tipo == \"sonda_recuperada\" or r.tipo == \"sin_datos\" or r.tipo == \"datos_recuperados\")\n    |> group(columns: [\"sector\"])\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> map(fn: (r) => ({sector: r.sector, _field: \"fallo\", _value: if r.tipo == \"sonda_caida\" then 1.0 else if r.tipo == \"sin_datos\" then 2.0 else 0.0}))\n\n// Gemelo: si no hay horas_hasta_riego en su último punto es que faltan más de 72 h (no se guarda el nulo)\ngem = from(bucket: \"finca\")\n    |> range(start: desde, stop: hasta)\n    |> filter(fn: (r) => r._measurement == \"gemelo\")\n    |> filter(fn: (r) => r._field == \"medida\" or r._field == \"horas_hasta_riego\" or r._field == \"prevision_24h\")\n    |> group(columns: [\"sector\"])\n    |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> sort(columns: [\"_time\"])\n    |> last(column: \"medida\")\nregar = gem |> map(fn: (r) => ({sector: r.sector, _field: \"regar\", _value: if exists r.horas_hasta_riego then float(v: r.horas_hasta_riego) else 999.0}))\nen24 = gem |> filter(fn: (r) => exists r.prevision_24h) |> map(fn: (r) => ({sector: r.sector, _field: \"en24\", _value: float(v: r.prevision_24h)}))\n\nrelleno = array.from(rows: [\n    {sector: \"zz\", _field: \"humedad\", _value: 0.0}, {sector: \"zz\", _field: \"clase\", _value: 0.0},\n    {sector: \"zz\", _field: \"estres\", _value: 0.0}, {sector: \"zz\", _field: \"disp\", _value: 0.0},\n    {sector: \"zz\", _field: \"hab\", _value: 0.0}, {sector: \"zz\", _field: \"caducado\", _value: 0.0},\n    {sector: \"zz\", _field: \"edad\", _value: 0.0}, {sector: \"zz\", _field: \"fallo\", _value: 0.0},\n    {sector: \"zz\", _field: \"regar\", _value: 0.0}, {sector: \"zz\", _field: \"en24\", _value: 0.0},\n]) |> group(columns: [\"sector\"])\n\ntabla = union(tables: [relleno, humedad, clase, estres, disp, hab, caducado, edad, fallo, regar, en24])\n    |> group()\n    |> pivot(rowKey: [\"sector\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> filter(fn: (r) => r.sector != \"zz\" and r.sector != \"todos\")\n    |> map(fn: (r) => {\n        f = if exists r.fallo then r.fallo else 0.0\n        cad = if exists r.caducado then r.caducado else 0.0\n        estado = if f == 1.0 then 5.0 else if f == 2.0 then 6.0 else if exists r.clase then r.clase else 6.0\n        horas = if exists r.regar then r.regar else 999.0\n        accion = if f > 0.0 or cad == 1.0 or estado == 6.0 then 3.0\n            else if estado == 0.0 or horas == 0.0 then 4.0\n            else if horas <= 6.0 then 1.0\n            else if estado == 3.0 or estado == 4.0 then 2.0\n            else 0.0\n        return {r with estado: estado, accion: accion}\n    })\n\ntabla\n    |> keep(columns: [\"sector\", \"estado\", \"accion\", \"humedad\", \"regar\", \"en24\", \"estres\", \"disp\", \"hab\", \"edad\", \"caducado\"])\n    |> sort(columns: [\"sector\"])\n"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n    |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n    |> filter(fn: (r) => r._measurement == \"kpi\" and r._field == \"ultima_lectura\")\n    |> group(columns: [\"sector\"])\n    |> sort(columns: [\"_time\"])\n    |> last()\n    |> group()\n    |> keep(columns: [\"sector\", \"_value\"])\n    |> rename(columns: {_value: \"ultima_lectura\"})\n    |> sort(columns: [\"sector\"])\n"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "sector",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "sector": 0,
+              "estado": 1,
+              "accion": 2,
+              "humedad": 3,
+              "regar": 4,
+              "en24": 5,
+              "estres": 6,
+              "disp": 7,
+              "hab": 8,
+              "ultima_lectura": 9,
+              "edad": 10,
+              "caducado": 11
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sector"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sector"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sector1": {
+                        "text": "S1 · Tomate",
+                        "index": 0
+                      },
+                      "sector2": {
+                        "text": "S2 · Tomate",
+                        "index": 1
+                      },
+                      "sector3": {
+                        "text": "S3 · Tomate en maceta",
+                        "index": 2
+                      },
+                      "sector4": {
+                        "text": "S4 · Calabacín",
+                        "index": 3
+                      },
+                      "sector5": {
+                        "text": "S5 · Arándano",
+                        "index": 4
+                      },
+                      "todos": {
+                        "text": "Toda la finca",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Estado"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Peligro",
+                        "index": 0,
+                        "color": "#A4501B"
+                      },
+                      "1": {
+                        "text": "Estrés",
+                        "index": 1,
+                        "color": "#D9925F"
+                      },
+                      "2": {
+                        "text": "Óptimo",
+                        "index": 2,
+                        "color": "#5E9E6E"
+                      },
+                      "3": {
+                        "text": "Exceso",
+                        "index": 3,
+                        "color": "#8DB6E6"
+                      },
+                      "4": {
+                        "text": "Saturación",
+                        "index": 4,
+                        "color": "#2B6CB0"
+                      },
+                      "5": {
+                        "text": "Sonda caída",
+                        "index": 5,
+                        "color": "#5E6660"
+                      },
+                      "6": {
+                        "text": "Sin datos",
+                        "index": 6,
+                        "color": "#5E6660"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Qué hacer"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Nada que hacer",
+                        "index": 0,
+                        "color": "transparent"
+                      },
+                      "1": {
+                        "text": "Regar en las próximas 6 h",
+                        "index": 1,
+                        "color": "#2B6CB0"
+                      },
+                      "2": {
+                        "text": "No regar: sobra agua",
+                        "index": 2,
+                        "color": "#8DB6E6"
+                      },
+                      "3": {
+                        "text": "Revisar la sonda: no decidir con este dato",
+                        "index": 3,
+                        "color": "#5E6660"
+                      },
+                      "4": {
+                        "text": "Regar ya",
+                        "index": 4,
+                        "color": "#C2410C"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 330
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "humedad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Humedad (%)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "regar"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Regar en"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "999": {
+                        "text": "más de 72 h",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "ya",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#2B6CB0",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": 6.01
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "en24"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dentro de 24 h (%)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Horas de estrés (24 h)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "#B86A2E",
+                      "value": 6
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "disp"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Datos que llegan (24 h, %)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#B86A2E",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hab"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Habilidad del gemelo (7 d)"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#B86A2E",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ultima_lectura"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último dato (hora de la finca)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "edad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Edad (min)"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 30.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "caducado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "¿Al día?"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "al día",
+                        "color": "transparent",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "CADUCADO",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "Avisos que piden una decisión (alarmas y decisiones)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 16,
+        "h": 10
+      },
+      "description": "Solo alarmas y decisiones. Los avisos del residuo (subidas y bajadas raras) están en el panel técnico.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "from(bucket: \"finca\")\n    |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n    |> filter(fn: (r) => r._measurement == \"alerta\" and r._field == \"mensaje\")\n    |> filter(fn: (r) => r.nivel == \"alarma\" or r.nivel == \"decision\")\n    |> group()\n    |> sort(columns: [\"_time\"], desc: true)\n    |> limit(n: 25)\n    |> keep(columns: [\"_time\", \"sector\", \"tipo\", \"nivel\", \"_value\"])\n    |> rename(columns: {_value: \"mensaje\"})\n"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "_time": 0,
+              "sector": 1,
+              "nivel": 2,
+              "tipo": 3,
+              "mensaje": 4
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cuándo"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sector"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sector"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sector1": {
+                        "text": "S1 · Tomate",
+                        "index": 0
+                      },
+                      "sector2": {
+                        "text": "S2 · Tomate",
+                        "index": 1
+                      },
+                      "sector3": {
+                        "text": "S3 · Tomate en maceta",
+                        "index": 2
+                      },
+                      "sector4": {
+                        "text": "S4 · Calabacín",
+                        "index": 3
+                      },
+                      "sector5": {
+                        "text": "S5 · Arándano",
+                        "index": 4
+                      },
+                      "todos": {
+                        "text": "Toda la finca",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nivel"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Nivel"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "alarma": {
+                        "text": "Alarma",
+                        "index": 0,
+                        "color": "#C2410C"
+                      },
+                      "decision": {
+                        "text": "Decisión",
+                        "index": 1,
+                        "color": "#2B6CB0"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tipo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Qué pasa"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "regar": {
+                        "text": "Regar",
+                        "index": 0
+                      },
+                      "peligro": {
+                        "text": "Bajo el punto de marchitez",
+                        "index": 1
+                      },
+                      "riego_sin_efecto": {
+                        "text": "Riego sin efecto",
+                        "index": 2
+                      },
+                      "sonda_caida": {
+                        "text": "Sonda caída",
+                        "index": 3
+                      },
+                      "sonda_recuperada": {
+                        "text": "La sonda vuelve a medir",
+                        "index": 4
+                      },
+                      "sonda_congelada": {
+                        "text": "Sonda congelada",
+                        "index": 5
+                      },
+                      "sin_datos": {
+                        "text": "Sin datos",
+                        "index": 6
+                      },
+                      "datos_recuperados": {
+                        "text": "Vuelven los datos",
+                        "index": 7
+                      },
+                      "red_caida": {
+                        "text": "Red caída",
+                        "index": 8
+                      },
+                      "red_recuperada": {
+                        "text": "Vuelve la red",
+                        "index": 9
+                      },
+                      "gemelo_sube": {
+                        "text": "Sube más de lo esperado",
+                        "index": 10
+                      },
+                      "gemelo_baja": {
+                        "text": "Baja más de lo esperado",
+                        "index": 11
+                      },
+                      "gemelo_sube_1h": {
+                        "text": "Subida brusca en 1 h",
+                        "index": 12
+                      },
+                      "gemelo_baja_1h": {
+                        "text": "Bajada brusca en 1 h",
+                        "index": 13
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mensaje"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Detalle"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "bargauge",
+      "title": "Litros que apunta el contador en el rango",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "finca-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 10
+      },
+      "description": "Suma de litros registrados por sector. El arándano (S5) apenas apunta agua aunque su humedad sube: recibe pulsos que el contador no registra. Hasta que se instale un caudalímetro, su gemelo no puede saber cuánto riega.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "finca-influx"
+          },
+          "query": "nombre = (s) => if s == \"sector1\" then \"S1 · Tomate\" else if s == \"sector2\" then \"S2 · Tomate\"\n    else if s == \"sector3\" then \"S3 · Tomate en maceta\" else if s == \"sector4\" then \"S4 · Calabacín\"\n    else if s == \"sector5\" then \"S5 · Arándano\" else s\n\nfrom(bucket: \"finca\")\n    |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n    |> filter(fn: (r) => r._measurement == \"riego\" and r._field == \"litros\")\n    |> group(columns: [\"sector\"])\n    |> sum()\n    |> map(fn: (r) => ({nombre: nombre(s: r.sector), _value: float(v: r._value)}))\n    |> group(columns: [\"nombre\"])\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.nombre}",
+          "unit": "suffix: L",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "0 L",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2B6CB0"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "top",
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "maxVizHeight": 30,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 7
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "visor-gemelo-finca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Visor 3D del gemelo del riego (finca de Arnesano): three.js + panel; se construye en un solo HTML",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.170.0"
+  }
+}

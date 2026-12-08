@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemelo del riego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body data-modo="grabacion">
+<p class="cargando">Cargando la finca…</p>
+<div class="app">
+  <header class="barra">
+    <div class="marca">
+      <h1>Gemelo del riego</h1>
+      <p>Finca de Arnesano (Apulia) · 5 sectores · agosto de 2025</p>
+    </div>
+    <div class="modo" role="group" aria-label="De dónde salen los datos">
+      <button type="button" data-modo="grabacion" aria-pressed="true">Grabación de agosto</button>
+      <button type="button" data-modo="directo" aria-pressed="false">En directo</button>
+    </div>
+  </header>
+
+  <main class="vista">
+    <div class="escenario">
+      <div class="escena" id="escena" aria-label="Maqueta 3D de la finca: cinco sectores en fila. Toca uno para verlo en el panel."></div>
+      <div class="hud">
+        <div class="reloj"><p class="r-hora">--:--</p><p class="r-fecha"></p></div>
+        <ul class="tiempo" aria-label="Tiempo en la finca">
+          <li data-k="temp" title="Temperatura del aire"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a1.7 1.7 0 0 0-1.7 1.7v5.8a3.1 3.1 0 1 0 3.4 0V3.9A1.7 1.7 0 0 0 8 2.2z"/></svg><span class="k">Aire</span><span class="v">—</span></li>
+          <li data-k="hr" title="Humedad relativa del aire"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2c2.4 3 3.8 5 3.8 6.9a3.8 3.8 0 0 1-7.6 0C4.2 7.2 5.6 5.2 8 2.2z"/></svg><span class="k">HR</span><span class="v">—</span></li>
+          <li data-k="viento" title="Viento a 10 m"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h7.5a2 2 0 1 0-2-2M2 10h10a2 2 0 1 1-2 2"/></svg><span class="k">Viento</span><span class="v">—</span></li>
+          <li data-k="radiacion" title="Radiación solar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1"/></svg><span class="k">Sol</span><span class="v">—</span></li>
+          <li data-k="lluvia" title="Lluvia"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 9.4a2.7 2.7 0 0 1 .3-5.4 3.5 3.5 0 0 1 6.7 1.1 2.1 2.1 0 0 1-.2 4.3z"/><path d="M5.6 11.6l-.7 1.8M8.6 11.6l-.7 1.8M11.6 11.6l-.7 1.8"/></svg><span class="k">Lluvia</span><span class="v">—</span></li>
+          <li data-k="et0" title="Evapotranspiración de referencia: el agua que pide el aire"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V6M5 8.8L8 5.8l3 3M4 2.8h8"/></svg><span class="k">ET₀</span><span class="v">—</span></li>
+        </ul>
+      </div>
+      <p class="aviso-general" role="status" hidden></p>
+      <details class="leyenda-3d">
+        <summary>Cómo se lee la maqueta</summary>
+        <ul>
+          <li><span class="m" style="background:linear-gradient(90deg,#A47C52,#3A2616)"></span><span><b>Tierra más oscura</b>: más húmeda.</span></li>
+          <li><span class="m" style="background:#5E9E6E"></span><span><b>Borde de color</b>: estado del cultivo según su umbral.
+            <span class="estados"><span style="background:#A4501B;color:#FCFBF7">Peligro</span><span style="background:#D9925F;color:#15211B">Estrés</span><span style="background:#5E9E6E;color:#15211B">Óptimo</span><span style="background:#8DB6E6;color:#15211B">Exceso</span><span style="background:#2B6CB0;color:#FCFBF7">Saturación</span></span></span></li>
+          <li><span class="m" style="background:#69ADF0"></span><span><b>Gotas y tubo azul</b>: riego que apunta el contador.</span></li>
+          <li><span class="m" style="border:2px solid #7FB0E8"></span><span><b>Onda en la tierra</b>: la humedad sube sin riego apuntado (pulsos que el contador no ve).</span></li>
+          <li><span class="m" style="background:linear-gradient(#C2410C,#D9925F,#2B6CB0)"></span><span><b>Haz de luz</b>: aviso en la última hora (rojo alarma, ámbar aviso, azul decisión).</span></li>
+          <li><span class="m" style="background:#9AA19B"></span><span><b>Gris y LED parpadeando</b>: sonda caída o sin datos. Es un fallo del aparato, no del cultivo.</span></li>
+          <li><span class="m" style="background:#d9480f;border-radius:50%"></span><span><b>Luz roja en la antena</b>: la red de la finca se ha caído.</span></li>
+          <li><span class="m" style="background:linear-gradient(90deg,#C2410C 0 30%,transparent 30% 60%,#D9925F 60%)"></span><span><b>Marcas sobre la barra del tiempo</b>: avisos del sector elegido y de toda la finca.</span></li>
+        </ul>
+      </details>
+      <p class="ayuda-raton">Arrastra para girar · rueda para acercar · toca un sector</p>
+      <p class="sin-3d" hidden>Este navegador no puede dibujar la maqueta 3D (WebGL). El panel y la barra del tiempo siguen funcionando.</p>
+      <p class="esperando" hidden>Esperando mensajes del broker…</p>
+    </div>
+
+    <div class="directo" hidden>
+      <div class="d-local">
+        <label for="broker">Broker</label>
+        <input id="broker" type="text" value="ws://localhost:9001" spellcheck="false" autocomplete="off">
+        <button type="button" class="boton" id="conectar">Conectar</button>
+        <button type="button" class="boton sec volver-directo" hidden>Volver al directo</button>
+        <p class="d-estado" role="status" data-estado="desconectado">Sin conexión</p>
+      </div>
+      <div class="d-publicada">
+        <p><b>El directo se conecta al broker de tu ordenador</b> (ws://localhost:9001, el Mosquitto del kit). Desde esta página publicada el navegador no lo permite: abre <b>visor/gemelo_3d.html</b> desde la carpeta del kit con Docker en marcha y pulsa «En directo».</p>
+        <p style="margin-top:6px"><button type="button" class="boton sec volver-grabacion">Volver a la grabación</button></p>
+      </div>
+    </div>
+
+    <div class="linea">
+      <button type="button" class="play" aria-label="Reproducir"></button>
+      <div class="pista">
+        <div class="marcas"></div>
+        <label for="paso" class="solo-lector">Momento de la grabación</label>
+        <input id="paso" type="range" min="0" max="1" step="1" value="0">
+        <div class="fechas" aria-hidden="true"></div>
+        <p class="marcas-cap solo-lector"></p>
+      </div>
+      <label class="velocidad">Velocidad
+        <select id="velocidad">
+          <option value="lenta">1 día en 1 min</option>
+          <option value="normal" selected>1 día en 20 s</option>
+          <option value="rapida">1 día en 5 s</option>
+        </select>
+      </label>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Sector elegido"></aside>
+</div>
+<!--DATOS-->
+<script>
+/*VISOR*/
+</script>
+</body>
+</html>

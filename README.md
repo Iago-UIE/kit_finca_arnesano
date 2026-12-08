@@ -44,7 +44,14 @@ kit-finca/
 │   ├── modelos/gemelo.json          los modelos ya entrenados
 │   ├── resultados/                  métricas, informes .md, figuras y series horarias limpias (CSV)
 │   └── Dockerfile, requirements*.txt
-├── grafana/                         fuente de datos y panel del gemelo, ya configurados (aprovisionamiento)
+├── grafana/                         fuente de datos y paneles, ya configurados (aprovisionamiento)
+│   ├── dashboards/gemelo_finca.json      panel técnico «Gemelo del riego»
+│   ├── dashboards/vista_decision.json    «Vista para quien decide»: qué hacer en cada sector
+│   └── generar_vista_decision.py         regenera la vista para quien decide
+├── visor/                           maqueta 3D del gemelo (three.js), sin instalar nada
+│   ├── gemelo_3d.html               doble clic: reproduce agosto; con Docker en marcha, también en directo
+│   ├── app/                         su código fuente (npm install && npm run build)
+│   └── herramientas/                graban agosto con el código del kit y lo compactan para el visor
 ├── registro/                        aquí escribe el asistente su registro de solo añadir (asistente.jsonl)
 ├── scripts/
 │   └── construir_csv.py             regenera el CSV a partir del dataset original
@@ -99,7 +106,9 @@ kit-finca/
 5. Mira cómo llega todo (en la pestaña 4, *Modelos cargados* tiene que decir «en marcha · 4 sectores»):
    - la barra lateral *debug* enseña las alertas a medida que saltan;
    - **Grafana** en <http://localhost:3000> (usuario `lab`, contraseña `lab-finca-2026`) → *Dashboards* →
-     carpeta *Finca Arnesano* → **Gemelo del riego · finca de Arnesano** (ya viene hecho, ver más abajo);
+     carpeta *Finca Arnesano* → **Gemelo del riego · finca de Arnesano** (técnico) y
+     **Finca de Arnesano · vista para quien decide** (ya vienen hechos, ver más abajo);
+   - la **maqueta 3D**: abre `visor/gemelo_3d.html` con doble clic y pulsa **En directo** (ver *Visor 3D*);
    - el **asistente** en <http://localhost:1880/asistente>: «¿cuándo tengo que regar el arándano?»;
    - MQTT Explorer conectado a `localhost:1883`, suscrito a `finca/#`;
    - InfluxDB en <http://localhost:8086> (usuario `lab`, contraseña `lab-finca-2026`) → *Data Explorer* → bucket `finca`.
@@ -255,6 +264,28 @@ Arriba se elige el sector; el rango por defecto es «últimos 30 minutos» (demo
 | b recalibrado (RLS) | cómo se adapta el coeficiente de evapotranspiración | |
 | Alertas recientes · Asistente | las últimas alertas y las últimas preguntas con su origen y confianza | |
 
+### Vista para quien decide
+
+El segundo panel, **Finca de Arnesano · vista para quien decide**, es para quien no necesita ver residuos ni
+modelos: una fila por sector con lo que hace falta para decidir. Rango por defecto: la última hora (demo en vivo).
+Sigue las reglas de diseño de la S12 (§A8.2): poco y grande arriba, el color solo cuando algo pide atención y la
+edad del dato junto al valor.
+
+| Panel | Qué enseña |
+|---|---|
+| Estado de cada sector ahora | Peligro · Estrés · Óptimo · Exceso · Saturación en grande y con su color; si la sonda está caída o no llegan datos, eso manda (un fallo del aparato no es un estado del cultivo, §A7.5) |
+| Gemelo · Último dato hace (R4) | los mismos dos indicadores de vida del panel técnico |
+| Qué hacer en cada sector | **Qué hacer** (regar ya · regar en las próximas 6 h · no regar: sobra agua · revisar la sonda · nada), humedad, horas hasta regar (o «más de 72 h»), humedad prevista a 24 h, los 3 KPI con su umbral en color, hora de la finca del último dato, edad y «CADUCADO» (R1-R3) |
+| Avisos que piden una decisión | solo alarmas y decisiones, con el tipo en palabras |
+| Litros que apunta el contador | litros registrados por sector en el rango: el arándano casi no apunta agua aunque su humedad sube |
+
+«Qué hacer» se decide en la consulta, por este orden: sonda caída, sin datos o dato caducado → *revisar la sonda*
+(no se decide con ese sector); peligro o humedad ya bajo el umbral de riego → *regar ya*; el gemelo prevé llegar al
+umbral en 6 h o menos → *regar en las próximas 6 h*; exceso o saturación → *no regar*; si no, *nada que hacer*.
+Las consultas Flux se han comprobado con el analizador oficial de Flux (sintaxis y tipos). Para cambiar la vista,
+edita `grafana/generar_vista_decision.py` y ejecútalo (`python grafana/generar_vista_decision.py`): Grafana la
+recarga sola en 30 s. Los dos paneles se enlazan entre sí (arriba a la derecha).
+
 Si ya tenías creada a mano una fuente de datos InfluxDB, no pasa nada: esta tiene otro nombre.
 Si un panel dice *No data*, comprueba que la reproducción está en marcha y el rango de tiempo
 (con `hora_original: true` los datos están en 2025: rango 9-feb → 28-sep-2025).
@@ -378,6 +409,54 @@ from(bucket: "finca")
 
 Así hay dos alarmas independientes, como en Helsinki: la de Node-RED en el borde (MQTT, QoS 1) y la de
 Grafana sobre lo guardado.
+
+## Visor 3D del gemelo
+
+`visor/gemelo_3d.html` es una maqueta 3D de la finca hecha con three.js. Es **un solo fichero**: se abre con doble
+clic en Chrome, Edge o Firefox, sin Docker ni instalar nada.
+
+![Visor 3D: 13 de agosto a las 07:10, calabacín seleccionado](capturas/7_visor_3d.png)
+
+- **Grabación de agosto** (sin Docker): reproduce la demo del 25-jul al 1-sep-2025. La grabación sale del propio
+  código del kit (las funciones de Node-RED del flujo y el núcleo del gemelo con `modelos/gemelo.json`), así que
+  enseña los mismos avisos que la demo en vivo: 8 alarmas de residuo de 10 min y 162 de 1 h, 43 «regar», la red
+  caída, la sonda del S3… Arranca el 13 de agosto a las 07:10 con el calabacín (S4) seleccionado.
+- **En directo** (con Docker en marcha): conecta al Mosquitto del kit por WebSocket (`ws://localhost:9001`),
+  se suscribe a `finca/#` y pinta lo que llega. Pulsa **▶ Demo: agosto** en Node-RED y lo verás moverse.
+  Solo funciona abriendo el fichero desde tu ordenador (una página publicada en internet no puede hablar con tu
+  `localhost`). Los avisos no son retenidos: si conectas a mitad de la demo, solo verás los que salten desde entonces.
+
+Qué se ve:
+
+| En la maqueta | Significa |
+|---|---|
+| Tierra más oscura | más húmeda (la humedad de la sonda) |
+| Borde de color y etiqueta | estado del cultivo según su umbral: Peligro · Estrés · Óptimo · Exceso · Saturación |
+| Plantas amarillentas y caídas | estrés o peligro |
+| Gotas y tubo azul | riego apuntado por el contador (litros) |
+| Onda en la tierra | la humedad sube 6 puntos o más en 10 min sin riego apuntado ni lluvia (los pulsos del arándano) |
+| Haz de luz | aviso en la última hora: rojo alarma, ámbar aviso, azul decisión |
+| Gris y LED de la sonda parpadeando | sonda caída o sin datos más de 2 h: fallo del aparato, no del cultivo |
+| Luz roja en la antena de la caseta | tres sectores o más sin lectura a la vez (red caída) |
+| Sol, cielo y lluvia | la hora y el tiempo de ese momento (radiación, lluvia y viento del CSV) |
+
+El panel de la derecha es el del sector elegido (clic en un bancal, en su etiqueta o teclas 1-5): estado en grande,
+humedad con la **edad del dato** al lado (R1-R3: «al día», «hace 40 min · caducado»), lo que esperaba el gemelo,
+horas hasta regar, gráfica de 48 h (medida, esperada, umbral de riego, riego y avisos; con cursor y tabla), los tres
+KPI con su umbral y los últimos avisos. Barra espaciadora: reproducir/pausar; ← →: diez minutos (con Mayús, una hora).
+La dirección guarda el momento y el sector (`#paso=2779&sector=4`): sirve para preparar la presentación.
+
+**Volver a generarlo** (por ejemplo, si cambias el flujo o reentrenas el gemelo):
+
+```
+node visor/herramientas/grabar.js                       # 8 s: reproduce agosto con el código del kit → grabacion.jsonl
+python visor/herramientas/compactar.py                  # → datos_visor.json (1,2 MB)
+cd visor/app && npm install && npm run build            # → visor/gemelo_3d.html
+```
+
+`grabar.js` necesita Node 18+ y el Python del gemelo (`pip install -r python/requirements-servicio.txt`).
+En el código (`visor/app/src/`): `escena.js` la maqueta, `panel.js` el panel, `estado.js` qué está pasando en cada
+instante, `datos.js` la grabación y el directo, `mqtt.js` un cliente MQTT 3.1.1 mínimo sobre WebSocket.
 
 ## Regenerar el CSV
 
