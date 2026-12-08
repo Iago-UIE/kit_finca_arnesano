@@ -14,6 +14,7 @@
 | INT-02 | Servicio meteorológico Open-Meteo (reanálisis ERA5) | Temperatura, humedad, lluvia, viento, radiación y presión | Entra | El mismo reproductor: el dataset ya trae el tiempo unido a cada fila |
 | INT-03 | Usuarios (navegador) | Paneles, maqueta 3D, avisos y asistente | Sale | Grafana (3000), maqueta (WebSocket 9001), página del asistente (1880) |
 | INT-04 | Modelo de lenguaje, opcional | Recibe una pregunta y devuelve filtros en JSON | Sale y entra | `asistente.py`, API compatible con OpenAI. Apagado por defecto |
+| INT-05 | Servidor de correo (Gmail por defecto), desde la versión 7.2 | Recibe un correo por cada avería que hay que ir a arreglar | Sale | Servicio de avisos (`avisos_correo.py`) por SMTP con TLS. Ficha en §4.9 |
 
 ## 4.2 Fichas de interfaz
 
@@ -39,10 +40,8 @@ no de una estación). No miden la finca: describen la celda de ERA5 que la conti
 que varía poco en pocos kilómetros, y no lo es para la lluvia de una tormenta local. **INT-04, modelo de
 lenguaje.** Solo se le envía un texto fijo (el esquema de salida), la fecha y la pregunta del usuario. No recibe
 ningún dato de la finca (PRU-24). Si no contesta en 15 s, responden las reglas y la respuesta lo indica.
-**INT-05, correo (versión 7.2).** El servicio de avisos se conecta por SMTP cifrado (puerto 465, o 587 con
-STARTTLS) al servidor de la cuenta que se pone en el fichero `.env` (Gmail por defecto, con una contraseña de
-aplicación). Solo sale el aviso: qué ha pasado, en qué sector, qué hacer y la hora. El único dato personal es la
-dirección de destino, que pone quien lo instala. Sin cuenta, no sale nada (PRU-37).
+**INT-05, correo (versión 7.2).** Tiene ficha propia en §4.9 (tabla 4.10). Comprobado con Gmail de verdad el
+8-dic-2026 (§8.4.5, figura 8.3).
 
 ## 4.3 Catálogo de tags
 
@@ -228,7 +227,7 @@ reproducción de agosto, sin conflictos de tipo).*
 **Estado actual (laboratorio).** El broker acepta conexiones sin usuario. El token de InfluxDB y las contraseñas
 están en el repositorio. No hay cifrado. Es aceptable solo porque todo corre en un PC y los datos son públicos
 (CC BY 4.0, sin datos personales). **REQ-33 no se cumple** y se declara así. La contraseña del correo (7.2) es la
-excepción: va en el fichero `.env`, fuera del código y del repositorio (`.gitignore`), y la página de los correos y
+excepción: va en el fichero `.env`, fuera del código y del repositorio (`.gitignore`), viaja cifrada (TLS), y la página de los correos y
 MQTT solo enseñan la dirección tapada. La página solo se abre en el propio ordenador (`127.0.0.1:8090`).
 
 *Tabla 4.8. Usuarios y permisos previstos para producción. Fuente: elaboración propia. Sin implementar.*
@@ -264,3 +263,20 @@ necesitaría finalidad y base jurídica antes de añadirlo.
 | El broker se cae | Los clientes pierden la conexión | Inmediato | La maqueta dice «Sin conexión» y reintenta cada 3 s | Node-RED y el gemelo se reconectan solos en 5 s. **Las lecturas de ese rato se pierden** y el vigilante avisa del hueco |
 | El modelo de lenguaje no contesta | Tiempo de espera de 15 s | PRU-24 | La respuesta sale con `origen: reglas` | Automático |
 | InfluxDB o Grafana se caen | El nodo de Node-RED da error; el panel no carga | **Sin ejecutar aquí** | Los avisos siguen saliendo por MQTT; se pierde lo que no se escribió | Sin cola de reintento: límite declarado |
+
+## 4.9 Ficha de la interfaz de correo (INT-05)
+
+*Tabla 4.10. Ficha de la interfaz INT-05, servidor de correo. Fuente: `python/avisos_correo.py`, `.env.ejemplo` y
+§8.4.5.*
+
+| Campo | Valor |
+|---|---|
+| Sistema y propietario | El servidor de correo de la cuenta que se configura en `.env`; por defecto, Gmail (Google). Lo usa solo el servicio de avisos (contenedor `finca-avisos`) |
+| Protocolo | SMTP con SSL/TLS en el puerto 465, o con STARTTLS en el 587, con la biblioteca estándar de Python (`smtplib`) |
+| Autenticación | Usuario y contraseña de aplicación de la cuenta (Gmail exige la verificación en dos pasos). Van en `.env`, fuera del código y de git (`.gitignore`); nunca la contraseña normal de la cuenta |
+| Qué se envía | Un correo de texto por avería. Asunto: «Gemelo del riego: <avería> en el sector N (cultivo)». Cuerpo: qué ha pasado, qué hacer, la hora de la finca (y si es la simulación) y la hora del aviso |
+| Cuándo y cuánto | Sonda caída o congelada, sector sin datos, riego sin efecto y gemelo caído. Uno por avería hasta que se arregla, otra vez como mucho a las 12 h, y como mucho 2 por hora |
+| Interfaz del servicio | MQTT: escucha `finca/alerta/#`, `finca/gemelo/estado`, `finca/origen` y `finca/cmd/avisos`; publica `finca/aviso/correo`, `finca/aviso/acceso` y `finca/aviso/estado` (retenido, con testamento). Web en `127.0.0.1:8090`: `GET /` (la página), `GET /correos` (la lista, en JSON), `POST /prueba` (un correo de prueba, uno por minuto) y `POST /vaciar` (vacía la lista) |
+| Datos personales | Solo la dirección de destino, que pone quien lo instala. La página y los mensajes MQTT la enseñan tapada |
+| Si falla | Sin red, con la cuenta mal o con el correo saliente bloqueado: ese correo queda con su estado y su motivo, la página lo dice y el resto del sistema sigue igual. Si se cae el gemelo, «Gemelo caído» sale igual, porque el servicio va aparte |
+| Comprobado | Con un servidor de correo de prueba (7-dic: 15 pruebas y la demo, 2 correos en 92 s) y con Gmail de verdad (8-dic, portátil del autor, Docker: llegó «Sonda caída en el sector 3», figura 8.3) |

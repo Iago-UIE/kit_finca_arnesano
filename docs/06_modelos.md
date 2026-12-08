@@ -260,6 +260,9 @@ incompleta (3-dic, §6.8).
 - **`Nucleo`** (`gemelo_servicio.py`) junta los sectores, el historial, los KPI y el asistente, también sin MQTT.
   Por eso el mismo código corre en el servicio, en las pruebas y en la grabación de la maqueta.
 - **Servicio con interfaz**: por MQTT, `finca/cmd/gemelo` devuelve un escenario en `finca/gemelo/escenario/…`.
+- **Servicios con API web**: el asistente (M7) contesta en `GET /asistente/pregunta?q=…` (Node-RED, puerto 1880)
+  con la respuesta en JSON, y el decisor de correo (M8) ofrece `GET /correos`, `POST /prueba` y `POST /vaciar` en
+  `127.0.0.1:8090`. Un programa puede usarlos sin saber nada de MQTT (§6.12).
 - **No se ha exportado a FMU.** El modelo es una ecuación de un estado con cuatro parámetros: el JSON es más
   fácil de reutilizar que un FMU. Si hubiera que integrarlo en una herramienta de simulación, el paso sería
   envolver `GemeloSector` con PythonFMU.
@@ -400,6 +403,7 @@ y `python/resultados/asistente.md`.*
 | Tipo | Patrón de la S12: un traductor convierte la pregunta en un filtro con esquema cerrado (reglas o, si se activa, un modelo de lenguaje compatible con la API de OpenAI) y el gemelo calcula la respuesta con un motor determinista |
 | Entradas | La pregunta (texto). Para calcular: el historial, las previsiones, los KPI y los escenarios del gemelo |
 | Salidas | Respuesta con su evidencia, su origen (`reglas` o modelo de lenguaje), su confianza y una fila del registro |
+| Interfaz (servicio con API) | Web: `GET /asistente/pregunta?q=…` en Node-RED (puerto 1880) devuelve la respuesta en JSON; si el gemelo no contesta en 10 s, un error 504 que lo dice. Por dentro, MQTT: `finca/cmd/asistente` → `finca/asistente/respuesta` |
 | Parámetros | Esquema: `accion` ∈ {consultar, simular, explicar, nula}; 11 métricas; sector S1 a S5 o todos; periodo (ahora, hoy, ayer, 24 h, 7 días, todo); horas de 1 a 168; litros de 1 a 200; factor de ET0 de 1 a 2. Espera al modelo de lenguaje: 15 s |
 | Rango validado | 65 preguntas en castellano sobre los datos del kit: 43 de desarrollo y 22 ciegas, con las reglas v1.0 |
 | Rango nominal | Cualquier pregunta. Lo que no cabe en el esquema recibe «no lo sé» o la acción nula |
@@ -417,8 +421,9 @@ y `python/resultados/asistente.md`.*
 | Tipo | Reglas con un presupuesto de alarmas [9], en un servicio aparte del gemelo |
 | Entradas | Los avisos (`finca/alerta/#`), el estado del gemelo con su testamento (`finca/gemelo/estado`) y el origen de los datos (`finca/origen`) |
 | Salidas | Un correo por SMTP; cada correo, publicado en `finca/aviso/correo`; el estado del servicio, retenido, en `finca/aviso/estado` |
+| Interfaz (servicio con API) | MQTT y una API web en `127.0.0.1:8090`: `GET /correos` (lista en JSON), `POST /prueba` y `POST /vaciar`. Hacia fuera, SMTP con TLS (ficha INT-05, §4.9) |
 | Parámetros | Mandan correo: `sonda_caida`, `sonda_congelada`, `sin_datos`, `riego_sin_efecto` y el gemelo caído. Lo cierran: `sonda_recuperada`, `datos_recuperados` y el gemelo que vuelve. Reaviso de la misma avería: 12 h. Tope: 2 por hora (`CORREO_MAX_HORA`). Correo de prueba: uno por minuto |
-| Rango validado | La demo de la exposición (agosto, finca simulada y gemelo parado), con un servidor de correo de prueba |
+| Rango validado | La demo de la exposición (agosto, finca simulada y gemelo parado), con un servidor de correo de prueba; y la demo de agosto con Gmail de verdad |
 | Calibración | No se ajusta a datos: el tope y el reaviso son decisiones de diseño para que lleguen pocos correos (D-24) |
-| Validación | 15 pruebas automáticas. Ensayo del 7-dic: 2 correos en 92 s, «Sonda caída» a los 8 s y «Gemelo caído» 0,1 s después de pararlo; ninguno durante la finca simulada, y la red caída no se manda (PRU-38) |
-| Límites | Todavía no ha llegado un correo a un buzón real y la 7.2 no se ha levantado con Docker. Si la red bloquea el correo saliente, no sale, y la página lo dice |
+| Validación | 15 pruebas automáticas. Ensayo del 7-dic: 2 correos en 92 s, «Sonda caída» a los 8 s y «Gemelo caído» 0,1 s después de pararlo; ninguno durante la finca simulada, y la red caída no se manda. Con Gmail de verdad, el 8-dic en el portátil del autor y con Docker, llegó «Sonda caída en el sector 3» (PRU-38, figura 8.3) |
+| Límites | Falta pasar `verificar.py` con la 7.2 en Docker. Si la red bloquea el correo saliente, no sale, y la página lo dice |

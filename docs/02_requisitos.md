@@ -219,7 +219,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-35** | Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción | REQ-39, REQ-40 |
 | **PRU-36** | Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo | REQ-17 |
 | **PRU-37** | Avisos por correo: el correo sale por SMTP, o dice por qué no, sin enseñar la dirección entera | REQ-33 |
-| **PRU-38** | La demo de la exposición con el servicio de avisos y un servidor de correo local | REQ-17 |
+| **PRU-38** | La demo de la exposición con el servicio de avisos: con un servidor de correo local y con Gmail | REQ-17 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -446,8 +446,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Análisis |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación; CAP-05 Detectar lo que el modelo no explica y dar su causa probable |
 | Componentes | COMP-07 Modelos y entrenamiento; COMP-08 Detectores de residuo; COMP-15 Servicio de avisos por correo |
-| Pruebas | PRU-09 Detectores de residuo en datos no vistos; PRU-36 Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo; PRU-38 La demo de la exposición con el servicio de avisos y un servidor de correo local |
-| Estado y evidencia | **Cumple**. Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, pendiente. |
+| Pruebas | PRU-09 Detectores de residuo en datos no vistos; PRU-36 Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo; PRU-38 La demo de la exposición con el servicio de avisos: con un servidor de correo local y con Gmail |
+| Estado y evidencia | **Cumple**. Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, el 8-dic en el portátil del autor, llegó a su buzón «Sonda caída en el sector 3» (figura 8.3). |
 
 #### REQ-18 · Detección del agua no registrada
 
@@ -598,12 +598,12 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 |---|---|
 | Enunciado | Todo el sistema se levantará con docker compose up -d --build en una máquina con Docker, sin pasos manuales: el flujo de Node-RED, el token de InfluxDB, la fuente de datos y los paneles de Grafana vienen dentro. |
 | Tipo · prioridad | Despliegue · Imprescindible |
-| Criterio de aceptación | Cinco contenedores en marcha y el flujo cargado en una máquina distinta de la de desarrollo. |
+| Criterio de aceptación | Todos los contenedores de docker-compose.yml en marcha (cinco hasta la 7.1; seis desde la 7.2, con el de avisos) y el flujo cargado en una máquina distinta de la de desarrollo. |
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). La 7.2 (seis contenedores), el 8-dic en el portátil del autor: la demo mandó un correo real (PRU-38). |
 
 #### REQ-30 · Operación documentada
 

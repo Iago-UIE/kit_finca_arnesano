@@ -30,7 +30,7 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 | Pruebas automáticas | Escribirlas | *Por hacer: `sh scripts/probar.sh` (o `scripts\probar.ps1`) y comprobar que pasan las 98* |
 | Documentación técnica y diapositivas | Redactar los capítulos, las tablas y las figuras a partir del código y de los resultados | *Por hacer: leer cada capítulo y corregir lo que no entienda o no comparta* |
 | Comprobación con Docker de la versión 7 y fallo del cambio de demo (6-dic) | Explicar las órdenes para actualizar; leer mi salida de `verificar.py`; ver en mi captura que las lecturas eran del registro real con el rótulo de la simulación, reproducirlo sin Docker y corregirlo (versión 7.1, §8.4.4) | Actualicé a la 7 con Docker en mi PC y ejecuté `verificar.py --simulacion` (61 de 61). Al usar la demo vi que la simulación no se comportaba como esperaba y se lo enseñé con capturas. *Por hacer: actualizar a la 7.1, repetir `--con-fallo` con agosto y `--simulacion` y entender el fallo para contarlo* |
-| Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | Comprobé el correo y decidí qué añadir (8-dic, declaración firmada) |
+| Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | El 8-dic configuré mi Gmail con una contraseña de aplicación en `.env` y, con Docker en mi portátil, me llegó el correo «Sonda caída en el sector 3» de la demo (figura 8.3). Decidí qué añadir |
 | Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) y el CONOPS los decidí yo. *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS y levantar la versión 7 con Docker. El repositorio se decidió el 8-dic (fila siguiente)* |
 | Repositorio git (8-dic) | Importar en orden las doce entregas, una por commit y tal como se entregaron, con una etiqueta por versión y sin inventar pasos intermedios | Lo pedí yo y lo subí a GitHub con mi cuenta (8-dic): <https://github.com/Iago-UIE/kit_finca_arnesano> |
 | Bibliografía | Proponer las referencias. El 8-dic, buscar en la página de Mendeley los autores, la versión y el DOI del dataset y el artículo que sus autores piden citar, y comprobar por las fechas de los ficheros que la copia usada es la versión 2 | Pasé la cita del dataset en formato APA (8-dic). *Por hacer: comprobar cada referencia* |
@@ -38,7 +38,8 @@ diciembre de 2026 (anotar aquí la versión del modelo que figure en la aplicaci
 ## 10.3 Lo que la herramienta no pudo hacer y queda sin comprobar
 
 - Ejecutar el sistema con Docker, InfluxDB y Grafana. Lo hice yo en mi PC, el 3-dic con la versión 6 (§8.4.1) y
-  el 6-dic con la 7 (§8.4.4). La versión 7.1 está sin levantar con Docker, y la tabla «Qué hacer» no se ha
+  el 6-dic con la 7 (§8.4.4), y el 8-dic la 7.2 en mi portátil, con el correo real. La 7.2 está sin pasar
+  `verificar.py`, y la tabla «Qué hacer» no se ha
   ejecutado contra InfluxDB con agosto, solo con la finca simulada (tabla 8.8).
 - Validar la finca simulada: no hay datos de la finca con los que hacerlo (§6.11).
 - Contrastar el CONOPS con una persona ajena al proyecto (§1.10).

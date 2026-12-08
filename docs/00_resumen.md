@@ -53,8 +53,9 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor y con la versión 6, `verificar.py`
   pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). El 6-dic, con
   la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
-  franja del origen (§8.4.4). Las versiones 7.1 y 7.2 no se han levantado aún con Docker. Los avisos por correo se
-  han probado con un servidor de correo de mentira: en la demo de la exposición salen dos correos en 92 s (§8.4.5).
+  franja del origen (§8.4.4). La 7.2 se levantó con Docker el 8-dic en el portátil del autor, aún sin pasar
+  `verificar.py`. Los avisos por correo se ensayaron con un servidor de correo de prueba (dos correos en 92 s en la
+  demo) y el 8-dic llegó uno real a Gmail (§8.4.5).
 - **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
   agosto en marcha, la maqueta rotuló «Simulación» lecturas del registro real; al revés, la finca simulada salía
   rotulada como registro. La versión 7.1 hace que cada ▶ pare la demo en marcha, y una prueba lo comprueba en

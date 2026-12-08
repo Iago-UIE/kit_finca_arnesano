@@ -603,7 +603,10 @@ portátil a los datos del móvil. La página lo dice: «no llego a smtp.gmail.co
 ### En la demo de la exposición
 
 Ensayado el 7-dic sin Docker y con un servidor de correo de mentira
-(`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`): **2 correos en 92 s**.
+(`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`): **2 correos en 92 s**. El 8-dic, con Docker y Gmail de verdad
+en el portátil del autor, llegó el primero (la dirección está tapada en la captura):
+
+![Correo de la avería del sector 3, recibido en Gmail el 8-dic-2026](capturas/vivo/correo_real_gmail_2026-12-08.png)
 
 | Paso | Qué pasa | Correo |
 |---|---|---|
@@ -1204,17 +1207,15 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **Las versiones 7.1 y 7.2 no se han levantado todavía con Docker.** La 7 sí: el 6-dic, en el PC del autor y con Docker,
+- **La 7.2 está levantada con Docker, pero sin pasar `verificar.py`.** La 7 sí lo pasó: el 6-dic, en el PC del autor y con Docker,
   `verificar.py --simulacion` pasó 61 de 61, con InfluxDB y las 21 consultas de Grafana de verdad, la tabla
   «Qué hacer» coherente y la franja del origen apuntando «simulación»
   (`docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`). Usándola, el autor encontró el fallo del
   cambio de demo que corrige la 7.1. La 7.1 se ha probado sin Docker, con Mosquitto, Node-RED y el servicio de
-  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta en el PC, con la 7.2:
-  `docker compose exec gemelo python verificar.py --con-fallo` (64 comprobaciones) con agosto, y
+  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). La 7.2 se levantó con Docker
+  el 8-dic en el portátil del autor y la demo mandó un correo real a su Gmail (`docs/08_verificacion.md`, §8.4.5).
+  Falta pasar allí `docker compose exec gemelo python verificar.py --con-fallo` (64 comprobaciones) con agosto, y
   `… verificar.py --simulacion` (65).
-- **Los avisos por correo no han salido todavía a un buzón de verdad.** Se han probado sin Docker, con un servidor
-  de correo de mentira en el mismo ordenador (`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`). Falta, en el PC
-  del autor y con su contraseña de aplicación de Gmail, el correo de prueba de <http://localhost:8090>.
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
 - Falta una captura de cada panel de Grafana con datos.

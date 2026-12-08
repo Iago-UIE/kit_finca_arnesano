@@ -74,7 +74,7 @@ pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demo
   PRU-35: {nombre: "Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción", tipo: automática, donde: "pruebas/flujo.test.js · visor/pruebas/probar_visor.js · python/verificar.py --simulacion · docs/08_verificacion.md §8.4.4", resultado: "Pasa (6-dic): 3 pruebas del flujo (cada ▶ vacía la cola del Ritmo y marca sus filas; una fila de la reproducción anterior no pasa el filtro ni se publica; sin marca no sale) y 1 de la maqueta en directo (al cambiar de finca empieza de cero). Con Mosquitto, Node-RED 4.1 y el servicio de verdad, sin Docker: con la versión 7, a los 12 s de pasar de agosto a la simulación habían salido 266 lecturas del registro real rotuladas «simulación», y al revés, 285 de la finca simulada rotuladas «registro»; con la 7.1, ninguna. verificar.py --simulacion: 62 de 62 con la 7.1 y, contra el flujo de la 7, 3 fallos que lo señalan. Sin repetir con Docker"}
   PRU-36: {nombre: "Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo", tipo: automática, donde: "pruebas/test_avisos_correo.py", resultado: "Pasa (7-dic): 9 pruebas. En los primeros 30 s de la demo de agosto solo la sonda caída del sector 3 pide correo; la misma avería no se repite hasta que se arregla; la tercera en una hora no sale y la página lo dice; el gemelo caído sale aunque el gemelo no esté"}
   PRU-37: {nombre: "Avisos por correo: el correo sale por SMTP, o dice por qué no, sin enseñar la dirección entera", tipo: automática, donde: "pruebas/test_avisos_correo.py", resultado: "Pasa (7-dic): 6 pruebas contra un servidor de correo local: asunto, texto y contraseña sin espacios; contraseña mala y sin conexión, explicadas; «comprobar» entra sin mandar nada; la página y lo publicado por MQTT llevan la dirección tapada"}
-  PRU-38: {nombre: "La demo de la exposición con el servicio de avisos y un servidor de correo local", tipo: demostración, donde: "docs/evidencias/ensayo_correo_7_2_2026-12-07.txt", resultado: "Hecha (7-dic, sin Docker): 2 correos en 92 s, «Sonda caída» a los 8 s del paso 1 y «Gemelo caído» nada más parar el gemelo; ninguno en la simulación. Con Gmail y Docker: pendiente, en el PC del autor"}
+  PRU-38: {nombre: "La demo de la exposición con el servicio de avisos: con un servidor de correo local y con Gmail", tipo: demostración, donde: "docs/evidencias/ensayo_correo_7_2_2026-12-07.txt · capturas/vivo/correo_real_gmail_2026-12-08.png", resultado: "Hecha (7-dic, sin Docker): 2 correos en 92 s, «Sonda caída» a los 8 s del paso 1 y «Gemelo caído» nada más parar el gemelo; ninguno en la simulación. Con Gmail y Docker (8-dic, portátil del autor): llegó a su buzón «Sonda caída en el sector 3 (tomate en maceta)» (figura 8.3)"}
 
 requisitos:
   # ---------------------------------------------------------------- CAP-01 · adquirir y validar
@@ -284,7 +284,7 @@ requisitos:
     componentes: [COMP-07, COMP-08, COMP-15]
     pruebas: [PRU-09, PRU-36, PRU-38]
     estado: Cumple
-    evidencia: "Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, pendiente."
+    evidencia: "Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, el 8-dic en el portátil del autor, llegó a su buzón «Sonda caída en el sector 3» (figura 8.3)."
   # ---------------------------------------------------------------- CAP-05 · lo que el modelo no explica
   - id: REQ-18
     nombre: Detección del agua no registrada
@@ -428,13 +428,13 @@ requisitos:
     tipo: Despliegue
     prioridad: Imprescindible
     texto: "Todo el sistema se levantará con docker compose up -d --build en una máquina con Docker, sin pasos manuales: el flujo de Node-RED, el token de InfluxDB, la fuente de datos y los paneles de Grafana vienen dentro."
-    criterio: "Cinco contenedores en marcha y el flujo cargado en una máquina distinta de la de desarrollo."
+    criterio: "Todos los contenedores de docker-compose.yml en marcha (cinco hasta la 7.1; seis desde la 7.2, con el de avisos) y el flujo cargado en una máquina distinta de la de desarrollo."
     verificacion: Demostración
     capacidades: [CAP-10]
     componentes: [COMP-13]
     pruebas: [PRU-14, PRU-15, PRU-26]
     estado: Cumple
-    evidencia: "PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40)."
+    evidencia: "PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). La 7.2 (seis contenedores), el 8-dic en el portátil del autor: la demo mandó un correo real (PRU-38)."
   - id: REQ-30
     nombre: Operación documentada
     tipo: Despliegue

@@ -145,6 +145,9 @@ Docker Desktop. Los cinco contenedores quedaron en marcha y el gemelo conectó a
 > `docs/evidencias/verificacion_2026-12-03_2211_pc_autor.txt` (§7.9 y §8.4.1). Faltan una captura de
 > `docker compose ps` y repetir la comprobación con la versión 7.
 
+**8-dic, versión 7.2.** Se levantó con Docker en el portátil del autor, el que se usará en la exposición. La demo
+de agosto mandó un correo real a su Gmail (§8.4.5, figura 8.3). Falta pasar `verificar.py` en ese portátil.
+
 ## 7.8 Demostración de extremo a extremo con fallos provocados
 
 Guion de la demo en vivo (PRU-18). Recorre toda la cadena: activo → conector → plataforma → modelo → servicio →
