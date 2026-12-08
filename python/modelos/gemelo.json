@@ -220,7 +220,8 @@
         "2025-08-22 15:40:00 sube",
         "2025-08-30 21:00:00 baja"
       ],
-      "avisos_1h_demo": 104
+      "avisos_1h_demo": 124
     }
-  }
+  },
+  "umbrales_recalculados": "2026-12-03 09:06"
 }

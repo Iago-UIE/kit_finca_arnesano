@@ -16,8 +16,8 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1]
 SALIDA = DOCS / "salida"
-CAPITULOS = ["01_conops.md", "02_requisitos.md", "03_diseno.md", "04_interfaces.md", "05_maqueta.md",
-             "06_modelos.md", "07_despliegue.md", "08_verificacion.md", "09_glosario_bibliografia.md"]
+CAPITULOS = ["00_resumen.md", "01_conops.md", "02_requisitos.md", "03_diseno.md", "04_interfaces.md", "05_maqueta.md",
+             "06_modelos.md", "07_despliegue.md", "08_verificacion.md", "09_glosario_bibliografia.md", "10_uso_ia.md"]
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -66,6 +66,9 @@ Iago Casalderrey Casalderrey · {date.today().strftime('%d-%m-%Y')}
         if ruta.exists():
             texto = ruta.read_text(encoding="utf-8")
             texto = re.sub(r"<!-- (inicio|fin):[a-z-]+ -->\n", "", texto)
+            # en el PDF, que un identificador (REQ-01) o un número con separador de miles (27 360) no se partan en dos líneas
+            texto = re.sub(r"\b(COMP|REQ|PRU|CAP|OBJ|INT|D)-(\d)", "\\1\u2011\\2", texto)
+            texto = re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", texto)
             partes.append(texto)
         else:
             partes.append(f"# {c[3:-3].replace('_', ' ').capitalize()}\n\n> Capítulo por escribir.\n")

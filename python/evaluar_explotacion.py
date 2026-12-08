@@ -60,6 +60,7 @@ class ReglaResiduo:
             s["racha"] += 1
         else:
             s["racha"], s["signo"] = (1 if sg else 0), sg
+            s["activa"] = False                 # vuelta a la banda o cambio de signo: episodio nuevo
         alerta = None
         if s["racha"] >= self.p and not s["activa"]:
             s["activa"] = True
@@ -68,8 +69,6 @@ class ReglaResiduo:
                       "tipo": "gemelo_sube" if sube else "gemelo_baja", "nivel": "aviso" if sube else "alarma",
                       "mensaje": (f"La humedad {'sube' if sube else 'baja'} más de lo que "
                                   f"{'explica' if sube else 'prevé'} el gemelo ({self.p} lecturas, residuo {p['residuo']:+} pp).")}
-        if sg == 0:
-            s["activa"] = False
         return alerta
 
 
@@ -215,10 +214,10 @@ def figura_curva(al, ruta):
         ax.plot(c.avisos_dia, 100 * c.recobrado, color=COLOR["medido"], lw=1.4, marker="o", ms=4.5, mec="#fcfcfb")
         e = c.iloc[(c.umbral - u).abs().argmin()]
         ax.plot([e.avisos_dia], [100 * e.recobrado], marker="o", ms=11, mfc="none", mec=COLOR["medido"], mew=2)
-        derecha = e.avisos_dia > 0.6 * c.avisos_dia.max()
+        # la etiqueta va abajo a la derecha, donde no pasa la curva, unida al punto por una línea fina
         ax.annotate(f"umbral elegido ±{u:.1f} pp\n{100 * e.recobrado:.0f} % de eventos, {e.avisos_dia:.1f} avisos/día",
-                    (e.avisos_dia, 100 * e.recobrado), xytext=(-150 if derecha else 12, -34), textcoords="offset points",
-                    fontsize=8.5, color=TINTA2)
+                    (e.avisos_dia, 100 * e.recobrado), xytext=(0.97, 0.14), textcoords="axes fraction", ha="right",
+                    fontsize=8.5, color=TINTA2, arrowprops=dict(arrowstyle="-", color="#8a8984", lw=0.8, shrinkB=8))
         for _, f in c[c.umbral.isin([2.0, 4.0, 8.0, 12.0])].iterrows():
             ax.annotate(f"±{f.umbral:g}", (f.avisos_dia, 100 * f.recobrado), xytext=(4, 5), textcoords="offset points",
                         fontsize=7.5, color=TINTA2)

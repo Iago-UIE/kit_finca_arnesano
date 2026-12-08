@@ -50,6 +50,19 @@ test('PRU-02 · un campo malo no tira los buenos y solo una humedad válida actu
     assert.equal(global.get('ultimaLectura').sector5, mas(TS, 10));
 });
 
+test('PRU-02 · antes de validar, cada lectura se guarda en bruto con su hora de origen (lago de datos)', () => {
+    const { funciones, global } = cargar();
+    const guardar = p => salidas(funciones['Guardar en bruto (lago)']({ topic: 'finca/sector5/suelo', payload: p }));
+    const [bruto] = guardar({ ts: TS, humedad: 104, ec: -32768, ph: 6 });          // lo que la validación va a apartar
+    assert.equal(bruto[0].measurement, 'crudo');
+    assert.deepEqual(bruto[0].payload, [{ humedad: 104, ec: -32768, ph: 6, ts_origen: TS }, { sector: 'sector5' }]);
+    assert.equal(guardar({ ts: TS }).length, 0, 'un mensaje sin ninguna medida no se guarda');
+    global.set('usarHoraOriginal', true);                                            // temporada completa: hora del dataset
+    const [conHora] = guardar({ ts: TS, humedad: 60 });
+    assert.ok(conHora[0].payload[0].time instanceof Date);
+    assert.equal(conHora[0].payload[0].ts_origen, TS);
+});
+
 // ---------------------------------------------------------------- PRU-03 · clase agronómica
 test('PRU-03 · la clase cambia exactamente en los cuatro umbrales de cada cultivo y el estado sale retenido', () => {
     const { funciones, global } = cargar();
@@ -135,7 +148,9 @@ test('PRU-04 · sonda congelada: el mismo valor 288 veces después de la primera
     const r = reglas();                                  // sector2 en 50 %: dentro de su rango, sin otras alertas
     for (let i = 1; i <= 288; i++) assert.deepEqual(r.leer('sector2', 50), [], `lectura ${i}`);
     assert.deepEqual(r.leer('sector2', 50), ['sonda_congelada']);
-    assert.deepEqual(r.leer('sector2', 51), []);
+    assert.deepEqual(r.leer('sector2', 50), [], 'una sola vez');
+    assert.deepEqual(r.leer('sector2', 51), ['sonda_recuperada'], 'al cambiar de valor avisa de que vuelve a medir');
+    assert.deepEqual(r.leer('sector2', 52), []);
 });
 
 test('PRU-04 · riego sin efecto: 30 min regando bajo capacidad de campo y la humedad sube menos de 2 puntos', () => {
@@ -167,6 +182,40 @@ test('PRU-04 · las alertas salen con QoS 1, sin retener y con los seis campos d
     assert.equal(m.retain, false);
     for (const k of ['ts', 'sector', 'cultivo', 'tipo', 'nivel', 'mensaje']) assert.ok(m.payload[k] !== undefined, k);
     assert.equal(m.payload.nivel, 'decision');
+});
+
+// ---------------------------------------------------------------- PRU-04 · alarma de residuo (pestaña 4)
+function residuo() {
+    const ctx = cargar();
+    let ts = TS;
+    const leer = (r1h, extra = {}) => {
+        ts = mas(ts, 10);
+        const [mq] = salidas(ctx.funciones['Alarma de residuo']({ payload: { ts, sector: 'sector5', cultivo: 'arándano', medida: 60,
+            residuo: 0, umbral_residuo: 2, residuo_1h: r1h, umbral_residuo_1h: 2, pico: false, ...extra } }));
+        return (mq || []).map(m => m.payload.tipo);
+    };
+    return { ...ctx, leer };
+}
+
+test('PRU-04 · residuo a 1 h: tres lecturas seguidas fuera de la banda y con el mismo signo, una vez por episodio', () => {
+    const r = residuo();
+    assert.deepEqual(r.leer(5), []);
+    assert.deepEqual(r.leer(6), []);
+    assert.deepEqual(r.leer(7), ['gemelo_sube_1h']);
+    assert.deepEqual(r.leer(8), [], 'no se repite mientras sigue fuera');
+    assert.deepEqual(r.leer(0.5), [], 'vuelve a la banda: se rearma');
+    r.leer(5); r.leer(5);
+    assert.deepEqual(r.leer(5), ['gemelo_sube_1h']);
+});
+
+test('PRU-04 · residuo a 1 h: un cambio de signo sin pasar por la banda es un episodio nuevo', () => {
+    const r = residuo();                                   // caso real del 3-dic: pulso justo después de una bajada
+    r.leer(-8); r.leer(-6);
+    assert.deepEqual(r.leer(-3), ['gemelo_baja_1h']);
+    assert.deepEqual(r.leer(13, { pico: true }), [], 'la lectura marcada como pico no cuenta');
+    assert.deepEqual(r.leer(13.6), []);
+    assert.deepEqual(r.leer(14.5), []);
+    assert.deepEqual(r.leer(13.4), ['gemelo_sube_1h'], 'antes de la corrección este aviso no salía');
 });
 
 // ---------------------------------------------------------------- PRU-05 · vigilante
@@ -208,6 +257,37 @@ test('PRU-05 · tres sectores o más callados a la vez dan un único red_caida, 
     assert.deepEqual(v.tick(mas(TS, 140)), [], 'una sola alerta por corte');
     for (const s of ['sector1', 'sector2', 'sector3', 'sector4', 'sector5']) v.lectura(s, mas(TS, 150));
     assert.deepEqual(v.tick(mas(TS, 150)), [['red_recuperada', 'todos']]);
+});
+
+test('PRU-05 · la red vuelve para cuatro sectores y uno sigue callado: se avisa de ese sector a los 30 min', () => {
+    const v = vigilante();                               // caso real del 3-dic: sonda desconectada durante un corte de red
+    const todos = ['sector1', 'sector2', 'sector3', 'sector4', 'sector5'], cuatro = todos.filter(s => s !== 'sector4');
+    for (const s of todos) v.lectura(s, TS);
+    v.tick(TS);
+    assert.deepEqual(v.tick(mas(TS, 130)), [['red_caida', 'todos']]);
+    for (const s of cuatro) v.lectura(s, mas(TS, 140));
+    assert.deepEqual(v.tick(mas(TS, 140)), [['red_recuperada', 'todos']]);
+    for (const s of cuatro) v.lectura(s, mas(TS, 150));
+    assert.deepEqual(v.tick(mas(TS, 150)), [], 'margen: aún puede ser que la sonda tarde en volver');
+    for (const s of cuatro) v.lectura(s, mas(TS, 160));
+    assert.deepEqual(v.tick(mas(TS, 160)), [['sin_datos', 'sector4']]);
+    for (const s of cuatro) v.lectura(s, mas(TS, 170));
+    assert.deepEqual(v.tick(mas(TS, 170)), [], 'una sola vez');
+    for (const s of todos) v.lectura(s, mas(TS, 180));
+    assert.deepEqual(v.tick(mas(TS, 180)), [['datos_recuperados', 'sector4']]);
+});
+
+test('PRU-05 · si tras el corte de red siguen callados tres sectores o más, sigue siendo la red: sin avisos sueltos', () => {
+    const v = vigilante();
+    const todos = ['sector1', 'sector2', 'sector3', 'sector4', 'sector5'];
+    for (const s of todos) v.lectura(s, TS);
+    v.tick(TS);
+    assert.deepEqual(v.tick(mas(TS, 130)), [['red_caida', 'todos']]);
+    for (let m = 140; m <= 200; m += 10) {
+        for (const s of ['sector1', 'sector2']) v.lectura(s, mas(TS, m));
+        const r = v.tick(mas(TS, m));
+        assert.deepEqual(r, m === 140 ? [['datos_recuperados', 'sector1'], ['datos_recuperados', 'sector2']] : [], `${m} min`);
+    }
 });
 
 // ---------------------------------------------------------------- PRU-18 · fallos provocados (parte automática)

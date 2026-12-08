@@ -1,7 +1,7 @@
 {
   "name": "pruebas-visor-finca",
   "private": true,
-  "description": "PRU-16: pruebas de la maqueta 3D en Chromium sin pantalla (y del directo con un broker MQTT local)",
-  "scripts": { "test": "node probar_visor.js", "test:directo": "node probar_visor.js --directo" },
-  "devDependencies": { "playwright": "1.49.1", "aedes": "0.51.3", "websocket-stream": "5.5.2" }
+  "description": "PRU-16 y PRU-21: pruebas de la maqueta 3D en Chromium sin pantalla, del directo con un broker MQTT local y de la exportación glTF",
+  "scripts": { "test": "node probar_visor.js", "test:directo": "node probar_visor.js --directo", "maqueta": "node exportar_maqueta.js" },
+  "devDependencies": { "playwright": "1.49.1", "aedes": "0.51.3", "websocket-stream": "5.5.2", "gltf-validator": "2.0.0-dev.3.10" }
 }

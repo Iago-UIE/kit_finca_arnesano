@@ -1,0 +1,32 @@
+{
+ "1": {
+  "rachas": 0,
+  "mediana_min": null,
+  "de_menos_de_15_min": 0,
+  "por_dia": 0.0
+ },
+ "2": {
+  "rachas": 0,
+  "mediana_min": null,
+  "de_menos_de_15_min": 0,
+  "por_dia": 0.0
+ },
+ "3": {
+  "rachas": 0,
+  "mediana_min": null,
+  "de_menos_de_15_min": 0,
+  "por_dia": 0.0
+ },
+ "4": {
+  "rachas": 284,
+  "mediana_min": 7.0,
+  "de_menos_de_15_min": 238,
+  "por_dia": 7.5
+ },
+ "5": {
+  "rachas": 582,
+  "mediana_min": 5.0,
+  "de_menos_de_15_min": 569,
+  "por_dia": 15.3
+ }
+}

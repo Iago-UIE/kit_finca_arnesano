@@ -47,7 +47,8 @@ def sigma_robusta(r):
 
 # ------------------------------------------------------------------------------ los detectores
 def umbral_confirmacion(r, u, persistencia=3):
-    """|r| > u en `persistencia` lecturas seguidas del mismo signo; se rearma al volver a la banda.
+    """|r| > u en `persistencia` lecturas seguidas del mismo signo; se rearma al volver a la banda
+    o al cambiar de signo (una subida justo después de una bajada es otro episodio).
     r puede traer None/NaN (lecturas sin residuo a 1 h todavía): cuentan como «dentro de la banda»."""
     out, racha, signo, activa = [], 0, 0, False
     for i, v in enumerate(r):
@@ -57,11 +58,10 @@ def umbral_confirmacion(r, u, persistencia=3):
             racha += 1
         else:
             racha, signo = (1, sg) if sg != 0 else (0, 0)
+            activa = False                      # vuelta a la banda o cambio de signo: episodio nuevo
         if racha >= persistencia and not activa:
             out.append((i, sg))
             activa = True
-        if sg == 0:
-            activa = False
     return out
 
 

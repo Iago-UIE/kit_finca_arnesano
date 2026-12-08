@@ -14,7 +14,7 @@ prueba 25-jul → 31-ago. Evento = la humedad horaria sube > 1,5 pp sin riego re
 | S4 | CUSUM | k = 0.04, h = 40.80 pp (p99) | 27 | 0 | 0 % | 0 | 0 | 0 | 0.0 | — |  |
 | S4 | Isolation Forest | score > 0.709 (p99) | 27 | 17 | 63 % | 91 | 30 | 61 | 13.6 | 10 min | agua_sin_registrar 59; riego_reciente 18; lluvia 10; secado_rapido 4 |
 | S5 | umbral + confirmación (10 min) | ±2.00 pp, 3 lecturas | 65 | 0 | 0 % | 3 | 0 | 3 | 0.6 | — | secado_rapido 2; lluvia 1 |
-| S5 | umbral + confirmación (1 h) | ±2.0 pp, 3 lecturas (≤ 1/día en entreno) | 65 | 49 | 75 % | 104 | 51 | 53 | 19.7 | 40 min | agua_sin_registrar 51; secado_rapido 36; riego_reciente 12; lluvia 5 |
+| S5 | umbral + confirmación (1 h) | ±2.0 pp, 3 lecturas (≤ 1/día en entreno) | 65 | 52 | 80 % | 124 | 59 | 65 | 23.5 | 30 min | agua_sin_registrar 63; secado_rapido 37; riego_reciente 18; lluvia 6 |
 | S5 | EWMA | |z| > 0.61 pp (p99) | 65 | 65 | 100 % | 603 | 265 | 338 | 114.1 | 10 min | agua_sin_registrar 418; secado_rapido 91; lluvia 48; riego_reciente 46 |
 | S5 | CUSUM | k = 0.00, h = 29.80 pp (p99) | 65 | 21 | 32 % | 54 | 21 | 33 | 10.2 | 50 min | agua_sin_registrar 21; secado_rapido 16; riego_reciente 13; lluvia 4 |
 | S5 | Isolation Forest | score > 0.703 (p99) | 65 | 48 | 74 % | 163 | 112 | 51 | 30.8 | 10 min | agua_sin_registrar 131; secado_rapido 15; lluvia 15; riego_reciente 2 |

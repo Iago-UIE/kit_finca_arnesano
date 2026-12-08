@@ -244,7 +244,7 @@ export function crearPanel(raiz, { alElegir }) {
         $('.p-cultivo').textContent = CULTIVO[n];
         const pas = $('.p-pastilla');
         const valida = e.c != null && !e.sondaCaida && !e.sinDatos;
-        if (e.sondaCaida) { pas.textContent = 'Sonda caída'; pas.style.background = '#5E6660'; pas.style.color = '#FCFBF7'; }
+        if (e.sondaCaida) { pas.textContent = e.sondaCongelada ? 'Sonda congelada' : 'Sonda caída'; pas.style.background = '#5E6660'; pas.style.color = '#FCFBF7'; }
         else if (e.sinDatos) { pas.textContent = 'Sin datos'; pas.style.background = '#5E6660'; pas.style.color = '#FCFBF7'; }
         else if (valida) { pas.textContent = ESTADOS[e.c]; pas.style.background = COLOR_ESTADO[e.c]; pas.style.color = TINTA_ESTADO[e.c]; }
         else if (e.ultima !== null) {
@@ -253,7 +253,8 @@ export function crearPanel(raiz, { alElegir }) {
         } else { pas.textContent = 'Sin datos'; pas.style.background = '#5E6660'; pas.style.color = '#FCFBF7'; }
 
         const sensor = $('.p-aviso-sensor');
-        const textoSensor = e.sondaCaida ? 'La sonda está averiada (marca 0 % todo el rato). Es un fallo del aparato, no del cultivo: los números de abajo no describen el suelo.'
+        const textoSensor = e.sondaCongelada ? 'La sonda repite el mismo valor desde hace 48 h: probablemente está atascada. Es un fallo del aparato, no del cultivo: no decidas con este dato.'
+            : e.sondaCaida ? 'La sonda está averiada (marca 0 % todo el rato). Es un fallo del aparato, no del cultivo: los números de abajo no describen el suelo.'
             : e.sinDatos ? `No llega humedad válida desde hace más de 2 h. Lo que ves abajo es el último dato bueno, ${edadTexto(e.edad)}.`
             : v.redCaida ? 'Faltan lecturas de tres o más sectores a la vez: probablemente se ha caído la pasarela o el wifi de la finca.' : '';
         sensor.hidden = !textoSensor; sensor.textContent = textoSensor;

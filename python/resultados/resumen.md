@@ -47,7 +47,11 @@ SINDy con los mismos datos: `dθ/dt = -15.14·θ²·ET0`. Balance FAO-56 lineal:
 | S1 | 0.0000 | 0.0 | `dθ/dt = 0` | sindy | 0.0 | 2.0 / 2.0 pp | 0 / 0 |
 | S2 | 0.0000 | 0.0 | `dθ/dt = 0` | sindy | 0.0 | 2.0 / 2.0 pp | 0 / 0 |
 | S4 | 0.0066 | 0.0 | `dθ/dt = 0.06537·q` | fao_rls | 0.056 | 2.0 / 4.5 pp | 5 / 58 |
-| S5 | 0.0708 | 0.0 | `dθ/dt = -2.077·θ·ET0 -13.37·θ²·ET0` | sindy | 0.583 | 2.0 / 2.0 pp | 3 / 104 |
+| S5 | 0.0708 | 0.0 | `dθ/dt = -2.077·θ·ET0 -13.37·θ²·ET0` | sindy | 0.583 | 2.0 / 2.0 pp | 3 / 124 |
+
+Avisos de 1 h recontados el 3-dic-2026 (`python entrenar_gemelo.py --solo-umbrales`, sin reentrenar): la regla
+de residuo se rearma ahora también cuando el residuo cambia de signo, y en S5 pasan de 104 a 124. Los modelos
+y las bandas no cambian.
 
 Habilidad = 1 − RMSE(modelo elegido)/RMSE(persistencia) a 24 h en el periodo de prueba: es el KPI 3
 (habilidad_7d) calculado fuera de línea. Por debajo de 0,1 el gemelo no aporta sobre «mañana igual que hoy».

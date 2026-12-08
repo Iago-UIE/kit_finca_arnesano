@@ -40,6 +40,7 @@ from kpis import CalculadorKPI
 
 AQUI = Path(__file__).resolve().parent
 UMBRALES_S3 = {"pmp": 30, "madp": 60, "cc": 80, "sat": 90, "inicio": 60, "fin": 80}   # S3 no tiene gemelo
+REPETIDA_S = 30          # una pregunta con el mismo id en menos de 30 s es un duplicado de QoS 1, no otra pregunta
 
 
 class Nucleo:
@@ -62,6 +63,7 @@ class Nucleo:
         self.ultimo_ts_meteo = None
         self.ultimo_gemelo, self.ultimos_kpi = {}, {}
         self.cuenta = 0
+        self.respondidas = {}                         # id de pregunta → respuesta (las órdenes llegan con QoS 1)
 
     def reiniciar(self):
         for g in self.gemelos.values():
@@ -152,8 +154,18 @@ class Nucleo:
         return out
 
     def pregunta(self, d):
-        r = self.asistente.responder(d.get("pregunta", ""), d.get("id"))
+        # QoS 1 es «al menos una vez»: la misma pregunta (mismo id) puede llegar repetida. Se contesta lo
+        # mismo que la primera vez y no se vuelve a apuntar en el registro (consumidor idempotente).
+        id_, ahora = d.get("id"), time.monotonic()
+        antes = self.respondidas.get(id_) if id_ is not None else None
+        if antes and ahora - antes[0] < REPETIDA_S and antes[1]["pregunta"] == str(d.get("pregunta", ""))[:500]:
+            return [("finca/asistente/respuesta", antes[1], 1, False)]
+        r = self.asistente.responder(d.get("pregunta", ""), id_)
         print(f"Asistente [{r['origen']}] {r['pregunta']!r} → {r['respuesta'][:120]}", flush=True)
+        if id_ is not None:
+            self.respondidas[id_] = (ahora, r)
+            while len(self.respondidas) > 50:
+                self.respondidas.pop(next(iter(self.respondidas)))
         return [("finca/asistente/respuesta", r, 1, False)]
 
     def mensaje(self, topic, datos):

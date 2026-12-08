@@ -98,6 +98,17 @@ def test_pru10_edad_y_caducado():
     assert k["edad_dato_min"] > EDAD_MAX_MIN and k["caducado"] is True
 
 
+# ------------------------------------------------------------------------------------------------ PRU-09
+def test_pru09_regla_de_residuo_una_vez_por_episodio_y_rearme_al_cambiar_de_signo():
+    import detectores
+    # tres seguidas fuera de la banda (±2) y con el mismo signo; no se repite; al volver a la banda se rearma
+    assert detectores.umbral_confirmacion([5, 6, 7, 8, 0.5, 5, 5, 5], 2) == [(2, 1), (7, 1)]
+    # cambio de signo sin pasar por la banda: episodio nuevo (el pulso del arándano justo después de una bajada)
+    assert detectores.umbral_confirmacion([-8, -6, -3, 13.6, 14.5, 13.4], 2) == [(2, -1), (5, 1)]
+    # los huecos (None, NaN) cuentan como dentro de la banda
+    assert detectores.umbral_confirmacion([5, None, 5, 5, float("nan"), 5, 5, 5], 2) == [(7, 1)]
+
+
 # ------------------------------------------------------------------------------------------------ PRU-11
 def _gemelo(sector, humedad=70.0):
     g = GemeloSector(sector, INFO["sectores"][str(sector)])
@@ -184,3 +195,97 @@ def test_pru20_la_comprobacion_detecta_un_hueco():
     mal = trazabilidad.comprobar(t)
     assert any("REQ-01: falta «pruebas»" in m for m in mal)
     assert any("COMP-99" in m for m in mal)
+
+
+# ------------------------------------------------------------------------------------------------ PRU-23
+# QoS 1 es «al menos una vez»: lo que se publica con QoS 1 (avisos y órdenes) puede llegar repetido.
+def test_pru23_un_aviso_repetido_no_se_cuenta_dos_veces():
+    h = Historial(sectores=(4,))
+    aviso = {"ts": "2025-08-13 07:10:00", "sector": "sector4", "tipo": "regar", "nivel": "decision", "mensaje": "Regar"}
+    assert h.alerta(dict(aviso)) is True
+    assert h.alerta(dict(aviso)) is False                                # el mismo, entregado otra vez
+    assert h.alerta({**aviso, "tipo": "peligro"}) is True                # otro aviso a la misma hora sí cuenta
+    assert h.alerta({**aviso, "ts": "2025-08-13 09:00:00"}) is True      # y el mismo tipo en otro momento, también
+    assert len(h.alertas) == 3
+
+
+def test_pru23_una_pregunta_repetida_no_se_apunta_dos_veces(tmp_path):
+    from gemelo_servicio import Nucleo
+    ruta = tmp_path / "asistente.jsonl"
+    nucleo = Nucleo(INFO, registro=Registro(ruta))
+    pregunta = {"id": "web-1", "pregunta": "Riega el sector 4"}
+    r1 = nucleo.mensaje("finca/cmd/asistente", dict(pregunta))
+    r2 = nucleo.mensaje("finca/cmd/asistente", dict(pregunta))          # el mismo mensaje, entregado otra vez
+    assert r1[0][1]["registro_n"] == r2[0][1]["registro_n"] == 1
+    assert len(ruta.read_text(encoding="utf-8").splitlines()) == 1
+    r3 = nucleo.mensaje("finca/cmd/asistente", {"id": "web-2", "pregunta": "Riega el sector 4"})   # otra pregunta
+    assert r3[0][1]["registro_n"] == 2
+    assert all(m[1]["actua_sobre_la_finca"] is False and m[1]["filtros"]["accion"] is None for m in r1 + r2 + r3)
+    assert Registro.verificar(ruta)[0]
+
+
+def test_pru23_un_escenario_repetido_da_lo_mismo_y_no_cambia_el_gemelo():
+    from gemelo_servicio import Nucleo
+    nucleo = Nucleo(INFO)
+    ts = datetime(2025, 8, 12, 0, 0)
+    for i in range(36):                                                  # 6 h de datos para que el gemelo tenga estado
+        t = (ts + timedelta(minutes=10 * i)).strftime("%Y-%m-%d %H:%M:%S")
+        nucleo.mensaje("finca/meteo", {"ts": t, "temp": 26, "hr": 55, "viento": 8, "radiacion": 0, "presion": 1012, "lluvia": 0})
+        nucleo.mensaje("finca/sector4/riego", {"ts": t, "minutos": 0, "litros": 0, "valvula": 0})
+        nucleo.mensaje("finca/sector4/suelo", {"ts": t, "humedad": 84 - i // 12})
+    orden = {"sector": 4, "escenario": "sin_riego", "horas": 72}
+    antes = nucleo.gemelos[4].theta
+    a = nucleo.mensaje("finca/cmd/gemelo", dict(orden))
+    b = nucleo.mensaje("finca/cmd/gemelo", dict(orden))
+    assert a[0][1] == b[0][1] and nucleo.gemelos[4].theta == antes
+
+
+# ------------------------------------------------------------------------------------------------ PRU-24
+# Qué sale del sistema hacia el modelo de lenguaje: el esquema (texto fijo), la fecha y la pregunta. Ningún dato
+# de la finca. Y si el proveedor no contesta, responden las reglas y la respuesta lo dice (origen).
+def test_pru24_al_modelo_de_lenguaje_solo_le_llegan_el_esquema_la_fecha_y_la_pregunta(monkeypatch, tmp_path):
+    import asistente
+    from gemelo_servicio import Nucleo
+    enviados = []
+
+    class Respuesta:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": '{"accion": "consultar", "metrica": "humedad", "sector": "S4", "periodo": "ahora"}'}}]}).encode()
+
+    def falso_urlopen(req, timeout=None):
+        enviados.append((req.full_url, json.loads(req.data.decode("utf-8"))))
+        return Respuesta()
+
+    monkeypatch.setattr(asistente.urllib.request, "urlopen", falso_urlopen)
+    llm = asistente.TraductorLLM("http://llm.local:11434/v1", "modelo-de-prueba")
+    nucleo = Nucleo(INFO, registro=Registro(tmp_path / "r.jsonl"), llm=llm)
+    for i in range(12):                                                  # la finca tiene datos: humedad 77,7 % en S4
+        t = (datetime(2025, 8, 13, 6, 0) + timedelta(minutes=10 * i)).strftime("%Y-%m-%d %H:%M:%S")
+        nucleo.mensaje("finca/meteo", {"ts": t, "temp": 24, "hr": 60, "viento": 5, "radiacion": 300, "presion": 1010, "lluvia": 0})
+        nucleo.mensaje("finca/sector4/suelo", {"ts": t, "humedad": 77.7})
+    pregunta = "¿Qué humedad tiene el calabacín?"
+    r = nucleo.mensaje("finca/cmd/asistente", {"id": "p1", "pregunta": pregunta})[0][1]
+    assert r["origen"] == "ia" and len(enviados) == 1
+    url, cuerpo = enviados[0]
+    assert url == "http://llm.local:11434/v1/chat/completions"
+    assert [m["role"] for m in cuerpo["messages"]] == ["system", "user"]
+    assert cuerpo["messages"][0]["content"] == llm.prompt                # texto fijo: el esquema y sus listas
+    assert cuerpo["messages"][1]["content"] == f"Fecha de hoy (hora de la finca): 2025-08-13\n<pregunta_usuario>{pregunta}</pregunta_usuario>"
+    assert "77.7" not in json.dumps(cuerpo) and "77,7" not in json.dumps(cuerpo)   # ni una lectura de la finca
+    assert set(cuerpo) == {"model", "temperature", "messages"}
+
+
+def test_pru24_si_el_proveedor_no_contesta_responden_las_reglas(monkeypatch, tmp_path):
+    import asistente
+    from gemelo_servicio import Nucleo
+
+    def caido(req, timeout=None):
+        raise asistente.urllib.error.URLError("proveedor caído")
+
+    monkeypatch.setattr(asistente.urllib.request, "urlopen", caido)
+    nucleo = Nucleo(INFO, registro=Registro(tmp_path / "r.jsonl"),
+                    llm=asistente.TraductorLLM("http://llm.local:11434/v1", "modelo-de-prueba"))
+    r = nucleo.mensaje("finca/cmd/asistente", {"id": "p1", "pregunta": "Riega el sector 4"})[0][1]
+    assert r["origen"] == "reglas" and r["actua_sobre_la_finca"] is False and r["filtros"]["accion"] is None

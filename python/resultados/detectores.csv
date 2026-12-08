@@ -5,7 +5,7 @@ sector,detector,umbral,sigma_pp,eventos,detectados,alarmas,alarmas_con_evento,al
 4,CUSUM,"k = 0.04, h = 40.80 pp (p99)",0.089,27,0,0,0,0,,0,0.0,
 4,Isolation Forest,score > 0.709 (p99),0.089,27,17,91,30,61,10.0,63,13.6,agua_sin_registrar 59; riego_reciente 18; lluvia 10; secado_rapido 4
 5,umbral + confirmación (10 min),"±2.00 pp, 3 lecturas",0.0,65,0,3,0,3,,0,0.6,secado_rapido 2; lluvia 1
-5,umbral + confirmación (1 h),"±2.0 pp, 3 lecturas (≤ 1/día en entreno)",0.0,65,49,104,51,53,40.0,75,19.7,agua_sin_registrar 51; secado_rapido 36; riego_reciente 12; lluvia 5
+5,umbral + confirmación (1 h),"±2.0 pp, 3 lecturas (≤ 1/día en entreno)",0.0,65,52,124,59,65,30.0,80,23.5,agua_sin_registrar 63; secado_rapido 37; riego_reciente 18; lluvia 6
 5,EWMA,|z| > 0.61 pp (p99),0.0,65,65,603,265,338,10.0,100,114.1,agua_sin_registrar 418; secado_rapido 91; lluvia 48; riego_reciente 46
 5,CUSUM,"k = 0.00, h = 29.80 pp (p99)",0.0,65,21,54,21,33,50.0,32,10.2,agua_sin_registrar 21; secado_rapido 16; riego_reciente 13; lluvia 4
 5,Isolation Forest,score > 0.703 (p99),0.0,65,48,163,112,51,10.0,74,30.8,agua_sin_registrar 131; secado_rapido 15; lluvia 15; riego_reciente 2

@@ -102,7 +102,11 @@ export class EnDirecto extends Datos {
             if (i === undefined) i = this.n - 1;
             if (i < 0) return false;
             const s = String(p.sector || 'todos');
-            this.d.alertas.push([i, s === 'todos' ? 0 : Number(s.slice(6)), String(p.tipo), String(p.nivel || 'info'), String(p.mensaje || '')]);
+            const fila = [i, s === 'todos' ? 0 : Number(s.slice(6)), String(p.tipo), String(p.nivel || 'info'), String(p.mensaje || '')];
+            // las alertas viajan con QoS 1 («al menos una vez»): si el broker repite una, no se apunta dos veces
+            const A = this.d.alertas;
+            for (let k = A.length - 1; k >= 0 && k >= A.length - 30; k--) if (A[k][0] === fila[0] && A[k][1] === fila[1] && A[k][2] === fila[2]) return false;
+            A.push(fila);
             return true;
         }
         return false;

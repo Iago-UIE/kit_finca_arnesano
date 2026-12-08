@@ -48,13 +48,14 @@ export function vista(D, i) {
     for (let n = 1; n <= 5; n++) {
         const e = D.sector(n, i);
         const L = IA.por[n], k = hasta(L, i);
-        let sonda = false;
+        let sonda = null;
         for (let j = k; j >= 0; j--) {
             const t = L[j][2];
-            if (t === 'sonda_caida' || t === 'sonda_congelada') { sonda = true; break; }
+            if (t === 'sonda_caida' || t === 'sonda_congelada') { sonda = t; break; }
             if (t === 'sonda_recuperada') break;
         }
-        e.sondaCaida = sonda;
+        e.sondaCaida = sonda !== null;                    // la sonda falla: caída (marca 0 %) o congelada (repite un valor)
+        e.sondaCongelada = sonda === 'sonda_congelada';
         const uv = D.ultimaValida(n, i);
         e.ultima = uv;
         e.edad = uv === null ? null : (i - uv) * 10;

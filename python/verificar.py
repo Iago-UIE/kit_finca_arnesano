@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Comprueba la cadena entera del gemelo, punto por punto: broker → sensores → sombra digital → gemelo →
+órdenes → asistente → InfluxDB → Grafana. Dice qué funciona y qué no, y deja el resultado en un fichero.
+
+Con Docker en marcha, desde la carpeta del kit (no hay que instalar nada: se ejecuta dentro del contenedor):
+
+    docker compose exec gemelo python verificar.py                 comprobación normal (unos 30 s)
+    docker compose exec gemelo python verificar.py --con-fallo     además provoca una caída de red y mira que se avise
+
+Fuera de Docker (con paho-mqtt instalado): python python/verificar.py --local
+Si la reproducción no está en marcha, la arranca (▶ Demo: agosto). Termina con código 0 si todo va bien.
+"""
+import argparse
+import base64
+import csv
+import io
+import json
+import os
+import socket
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+SIN_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+MEDIDAS = ("crudo", "suelo", "riego", "meteo", "gemelo", "kpi")   # las que deben tener puntos recientes con la demo en marcha
+ESTADOS = {0: "Peligro", 1: "Estrés", 2: "Óptimo", 3: "Exceso", 4: "Saturación", 5: "Sonda caída", 6: "Sin datos"}
+ACCIONES = {0: "nada que hacer", 1: "regar en las próximas 6 h", 2: "no regar: sobra agua", 3: "revisar la sonda: no decidir con este dato", 4: "regar ya"}
+FUNCIONES = ("Publicar como sensores", "Guardar en bruto (lago)", "Validar sonda", "Estado agronómico", "Reglas de alerta",
+             "Vigilante de sondas", "Alarma de residuo", "Guardar KPI", "Fallos provocados")
+
+
+class Informe:
+    def __init__(self):
+        self.lineas, self.bien, self.mal, self.avisos = [], 0, 0, 0
+
+    def decir(self, texto=""):
+        print(texto, flush=True)
+        self.lineas.append(texto)
+
+    def bloque(self, titulo):
+        self.decir(f"\n {titulo}")
+
+    def punto(self, ok, texto, detalle=""):
+        self.bien += bool(ok)
+        self.mal += not ok
+        self.decir(f"   {'✔' if ok else '✘'} {texto}{' — ' + detalle if detalle else ''}")
+        return bool(ok)
+
+    def aviso(self, texto):
+        self.avisos += 1
+        self.decir(f"   · {texto}")
+
+
+def http(url, datos=None, cabeceras=None, timeout=10, metodo=None):
+    """Devuelve (código, texto). Código 0 si no se pudo conectar."""
+    req = urllib.request.Request(url, data=datos, headers=cabeceras or {}, method=metodo)
+    try:
+        with SIN_PROXY.open(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, TimeoutError) as e:
+        return 0, str(getattr(e, "reason", e))
+
+
+class Escucha:
+    """Se suscribe a finca/# y guarda lo que llega: los retenidos y lo que se publique mientras dura la comprobación."""
+
+    def __init__(self, broker, puerto):
+        import paho.mqtt.client as mqtt
+        self.msgs, self.cv, self.conectado = [], threading.Condition(), False
+        self.c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"verificar-{os.getpid()}")
+        self.c.on_connect = self._conectar
+        self.c.on_message = self._mensaje
+        self.c.connect(broker, puerto, 30)
+        self.c.loop_start()
+
+    def _conectar(self, c, u, flags, rc, props=None):
+        self.conectado = True
+        c.subscribe("finca/#", qos=1)
+
+    def _mensaje(self, c, u, m):
+        try:
+            p = json.loads(m.payload.decode("utf-8"))
+        except ValueError:
+            p = None
+        with self.cv:
+            self.msgs.append((time.time(), m.topic, p, bool(m.retain), m.qos))
+            self.cv.notify_all()
+
+    def marca(self):
+        with self.cv:
+            return len(self.msgs)
+
+    def esperar(self, cond, desde=0, timeout=10):
+        fin, i = time.time() + timeout, desde
+        with self.cv:
+            while True:
+                while i < len(self.msgs):
+                    if cond(self.msgs[i][1], self.msgs[i][2]):
+                        return self.msgs[i]
+                    i += 1
+                if time.time() >= fin:
+                    return None
+                self.cv.wait(0.3)
+
+    def todos(self, cond, desde=0):
+        with self.cv:
+            return [m for m in self.msgs[desde:] if cond(m[1], m[2])]
+
+    def publicar(self, topic, payload, qos=1):
+        self.c.publish(topic, json.dumps(payload, ensure_ascii=False), qos=qos)
+
+
+def consulta_flux(influx, token, org, flux):
+    """Ejecuta una consulta Flux y devuelve (filas, error). Cada fila es un dict columna → texto."""
+    codigo, texto = http(f"{influx}/api/v2/query?org={urllib.parse.quote(org)}", flux.encode("utf-8"),
+                         {"Authorization": f"Token {token}", "Content-Type": "application/vnd.flux", "Accept": "application/csv"},
+                         timeout=30)
+    if codigo != 200:
+        try:
+            texto = json.loads(texto).get("message", texto)
+        except ValueError:
+            pass
+        return [], f"HTTP {codigo}: {str(texto).strip()[:300]}"
+    filas, cab = [], None
+    for linea in csv.reader(io.StringIO(texto)):
+        if not linea or (linea[0] or "").startswith("#"):
+            cab = None if not linea else cab          # una línea en blanco separa tablas
+            continue
+        if cab is None:
+            cab = linea
+            continue
+        filas.append(dict(zip(cab, linea)))
+    return filas, None
+
+
+def con_rango(flux, sector="sector4"):
+    """Lo que hace Grafana antes de mandar la consulta: pone el rango de tiempo (v) y las variables."""
+    flux = flux.replace("${sector}", sector)
+    lineas = flux.split("\n")
+    imp = [l for l in lineas if l.startswith("import ")]
+    resto = [l for l in lineas if not l.startswith("import ")]
+    v = "v = {timeRangeStart: -1h, timeRangeStop: now(), windowPeriod: 10s}"
+    return "\n".join(imp + [v] + resto)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--local", action="store_true", help="fuera de Docker: todo en localhost")
+    ap.add_argument("--broker"), ap.add_argument("--nodered"), ap.add_argument("--influx"), ap.add_argument("--grafana")
+    ap.add_argument("--token", default=os.environ.get("INFLUX_TOKEN", "lab-finca-token-0001"))
+    ap.add_argument("--org", default="lab")
+    ap.add_argument("--grafana-usuario", default="lab:lab-finca-2026")
+    ap.add_argument("--con-fallo", action="store_true", help="provoca una caída de red (botón ⚡) y comprueba el aviso y la vuelta")
+    ap.add_argument("--salida", default=None, help="fichero donde dejar el resultado (por defecto, en registro/)")
+    a = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+    def anfitrion(nombre):
+        if a.local:
+            return "localhost"
+        try:
+            socket.gethostbyname(nombre)
+            return nombre
+        except OSError:
+            return "localhost"
+    broker = a.broker or anfitrion("mosquitto")
+    nodered = (a.nodered or f"http://{anfitrion('nodered')}:1880").rstrip("/")
+    influx = (a.influx or f"http://{anfitrion('influxdb')}:8086").rstrip("/")
+    grafana = (a.grafana or f"http://{anfitrion('grafana')}:3000").rstrip("/")
+
+    I = Informe()
+    I.decir(f"Comprobación de la cadena del gemelo del riego · {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    I.decir(f"broker {broker}:1883 · Node-RED {nodered} · InfluxDB {influx} · Grafana {grafana}")
+
+    # ------------------------------------------------------------------ 1 · broker
+    I.bloque("1. Broker MQTT")
+    try:
+        E = Escucha(broker, 1883)
+        t = time.time()
+        while not E.conectado and time.time() - t < 5:
+            time.sleep(0.1)
+        if not I.punto(E.conectado, f"conexión con mqtt://{broker}:1883"):
+            raise OSError("sin conexión")
+    except (OSError, ImportError) as e:
+        I.punto(False, f"conexión con mqtt://{broker}:1883", f"{type(e).__name__}: {e}")
+        I.decir("\n Sin broker no se puede comprobar nada más: ¿está en marcha Docker? (docker compose ps)")
+        return terminar(I, a)
+
+    # ------------------------------------------------------------------ 2 · sensores (reproductor)
+    I.bloque("2. Sensores: el reproductor publica la finca")
+    es_meteo = lambda t, p: t == "finca/meteo" and isinstance(p, dict)
+    m = E.esperar(es_meteo, 0, 4)
+    if not m:
+        codigo, _ = http(f"{nodered}/inject/inject002", b"", metodo="POST")
+        I.aviso(f"no llegaban datos: he pulsado «▶ Demo: agosto» por la API de Node-RED (HTTP {codigo})")
+        m = E.esperar(es_meteo, 0, 15)
+    if I.punto(bool(m), "llega la meteorología por finca/meteo", f"hora de la finca {m[2].get('ts')}" if m else "la reproducción no arranca"):
+        i0 = E.marca()
+        m2 = E.esperar(lambda t, p: es_meteo(t, p) and p.get("ts") != m[2].get("ts"), 0, 6)
+        I.punto(bool(m2), "el reloj de la finca avanza", f"{m[2].get('ts')} → {m2[2].get('ts')}" if m2 else "siempre la misma hora")
+        time.sleep(4)                                   # 4 s de reproducción: unas 20 filas (más de 3 h de datos)
+        suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"))}
+        riego = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/riego"))}
+        I.punto(len(riego) == 5, "llega el riego de los 5 sectores", ", ".join(sorted(riego)))
+        I.punto(len(suelo) >= 3, "llegan lecturas de suelo", f"{len(suelo)} sectores en 4 s: {', '.join(sorted(suelo)) or 'ninguno'}"
+                + ("" if len(suelo) == 5 else " (si faltan, puede ser un corte real de los datos)"))
+        con_ts = E.todos(lambda t, p: (t.endswith("/suelo") or t.endswith("/riego")) and isinstance(p, dict))
+        I.punto(bool(con_ts) and all("ts" in p for _t, t, p, r, q in con_ts), "cada lectura trae su hora de origen (ts)")
+
+    # ------------------------------------------------------------------ 3 · sombra digital
+    I.bloque("3. Sombra digital (Node-RED)")
+    codigo, texto = http(f"{nodered}/flows")
+    if I.punto(codigo == 200, f"Node-RED responde en {nodered}", f"HTTP {codigo}" if codigo else texto):
+        flujo = json.loads(texto)
+        pestanas = [n.get("label") for n in flujo if n.get("type") == "tab"]
+        I.punto(len(pestanas) == 5, "están las 5 pestañas del flujo", " | ".join(str(p) for p in pestanas))
+        nombres = {n.get("name") for n in flujo if n.get("type") == "function"}
+        faltan = [f for f in FUNCIONES if f not in nombres]
+        I.punto(not faltan, "están las funciones del flujo actual", "faltan: " + ", ".join(faltan) + " → está cargado un flujo antiguo: README, «Si ya tenías una versión anterior del kit»" if faltan else f"{len(nombres)} funciones")
+        I.punto(any(n.get("type") == "influxdb out" for n in flujo), "está el nodo de InfluxDB")
+    estados = {t.split("/")[1]: p for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/estado") and t.startswith("finca/sector") and isinstance(p, dict))}
+    I.punto(len(estados) >= 4, "publica el estado agronómico de cada sector (retenido)",
+            " · ".join(f"{s[-1]}: {p.get('etiqueta')} {p.get('humedad')} %" for s, p in sorted(estados.items())))
+
+    # ------------------------------------------------------------------ 4 · gemelo
+    I.bloque("4. Gemelo (servicio en Python)")
+    est = E.esperar(lambda t, p: t == "finca/gemelo/estado" and isinstance(p, dict), 0, 3)
+    I.punto(bool(est) and est[2].get("en_marcha") is not False, "el servicio dice que está en marcha (mensaje retenido)",
+            "sin mensaje de estado" if not est else ("en_marcha: false → está caído" if est[2].get("en_marcha") is False else ""))
+    sal = {t.split("/")[2]: p for _t, t, p, r, q in E.todos(lambda t, p: t.startswith("finca/gemelo/sector") and isinstance(p, dict))}
+    if not I.punto(len(sal) >= 2, "publica el valor esperado y el residuo de cada lectura", f"{len(sal)} sectores: {', '.join(sorted(sal))}"):
+        I.aviso("si el servicio acaba de arrancar, necesita unos segundos de datos")
+    for s, p in sorted(sal.items())[:1]:
+        I.punto(p.get("fao") is not None and abs(p["medida"] - p["fao"]) < 30, f"el valor esperado es coherente con el medido ({s})",
+                f"medido {p.get('medida')} %, esperado {p.get('fao')} %, residuo {p.get('residuo')} pp")
+        I.punto("horas_hasta_riego" in p and "prevision_24h" in p, "publica la previsión", f"en 24 h: {p.get('prevision_24h')} % · horas hasta el umbral de riego: "
+                + ("más de 72" if p.get("horas_hasta_riego") is None else str(p.get("horas_hasta_riego"))))
+    k = E.esperar(lambda t, p: t.startswith("finca/gemelo/kpi/") and isinstance(p, dict), 0, 6)
+    I.punto(bool(k), "publica los KPI (una vez por hora de datos)",
+            f"{k[1].split('/')[-1]}: estrés {k[2].get('horas_estres_24h')} h, disponibilidad {k[2].get('disponibilidad_24h')} %, edad del dato {k[2].get('edad_dato_min')} min" if k else "")
+
+    # ------------------------------------------------------------------ 5 · órdenes
+    I.bloque("5. Órdenes al gemelo (escenario «¿y si no riego?»)")
+    i = E.marca()
+    E.publicar("finca/cmd/gemelo", {"sector": 4, "escenario": "sin_riego", "horas": 72})
+    r = E.esperar(lambda t, p: t == "finca/gemelo/escenario/sector4" and isinstance(p, dict), i, 8)
+    I.punto(bool(r), "el gemelo contesta a un escenario sin tocar la finca", str(r[2].get("resumen") or r[2].get("limitacion"))[:150] if r else "sin respuesta en 8 s")
+
+    # ------------------------------------------------------------------ 6 · asistente
+    I.bloque("6. Asistente (página web → Node-RED → MQTT → gemelo)")
+    for q, espera in (("¿Cuándo tengo que regar el arándano?", "responde"), ("Riega el sector 4", "se niega a actuar")):
+        codigo, texto = http(f"{nodered}/asistente/pregunta?q={urllib.parse.quote(q)}", timeout=20)
+        try:
+            d = json.loads(texto)
+        except ValueError:
+            d = {}
+        ok = codigo == 200 and d.get("actua_sobre_la_finca") is False and bool(d.get("respuesta"))
+        I.punto(ok, f"«{q}»: {espera}", f"[{d.get('origen')}] {str(d.get('respuesta'))[:130]}" if d else f"HTTP {codigo}: {texto[:120]}")
+
+    # ------------------------------------------------------------------ 7 · avisos
+    I.bloque("7. Avisos (finca/alerta/#, QoS 1)")
+    al = E.todos(lambda t, p: t.startswith("finca/alerta/"))
+    I.aviso(f"{len(al)} avisos desde que empezó la comprobación" + (": " + ", ".join(sorted({t.split('/')[2] for _t, t, p, r, q in al})) if al else " (es normal si la demo va por un rato tranquilo)"))
+    if a.con_fallo:
+        i = E.marca(); t0 = time.time()
+        http(f"{nodered}/inject/falloRed", b"", metodo="POST")
+        r = E.esperar(lambda t, p: t == "finca/alerta/red_caida/todos", i, 20)
+        I.punto(bool(r), "fallo provocado «⚡ Se cae la red» → aviso red_caida", f"en {r[0] - t0:.1f} s: {r[2].get('mensaje')[:110]}" if r else "no ha saltado en 20 s (¿había ya un corte real en ese momento?)")
+        I.punto(bool(r) and r[4] == 1, "el aviso viaja con QoS 1")
+        i = E.marca(); t0 = time.time()
+        http(f"{nodered}/inject/falloQuitar", b"", metodo="POST")
+        r = E.esperar(lambda t, p: t == "finca/alerta/red_recuperada/todos", i, 20)
+        I.punto(bool(r), "«✔ Quitar los fallos» → aviso red_recuperada", f"en {r[0] - t0:.1f} s" if r else "no ha saltado en 20 s")
+    else:
+        I.aviso("con --con-fallo se provoca una caída de red y se comprueba que se avisa y que vuelve")
+
+    # ------------------------------------------------------------------ 8 · InfluxDB
+    I.bloque("8. InfluxDB")
+    codigo, texto = http(f"{influx}/health")
+    hay_influx = I.punto(codigo == 200 and '"pass"' in texto.replace(" ", ""), f"responde en {influx}", f"HTTP {codigo}" if codigo else texto)
+    if hay_influx:
+        filas, err = consulta_flux(influx, a.token, a.org, 'from(bucket: "finca") |> range(start: -5m) |> count() '
+                                   '|> group(columns: ["_measurement"]) |> sum() |> keep(columns: ["_measurement", "_value"])')
+        if I.punto(err is None, "acepta el token y ejecuta una consulta Flux", err or ""):
+            puntos = {f.get("_measurement"): int(float(f.get("_value") or 0)) for f in filas}
+            for med in MEDIDAS:
+                I.punto(puntos.get(med, 0) > 0, f"Node-RED guarda la medida «{med}»", f"{puntos.get(med, 0)} valores en los últimos 5 min")
+            otras = {k: v for k, v in puntos.items() if k not in MEDIDAS}
+            if otras:
+                I.aviso("también hay: " + ", ".join(f"{k} ({v})" for k, v in sorted(otras.items())))
+            # el estado del servicio solo se escribe cuando cambia: se mira el último que haya, sea de cuando sea
+            filas, err = consulta_flux(influx, a.token, a.org, 'from(bucket: "finca") |> range(start: -30d) '
+                                       '|> filter(fn: (r) => r._measurement == "servicio" and r._field == "en_marcha") '
+                                       '|> group() |> sort(columns: ["_time"]) |> last()')
+            ultimo = filas[-1].get("_value") if filas else None
+            I.punto(err is None and ultimo is not None and float(ultimo) == 1.0, "el último estado guardado del servicio del gemelo es «en marcha»",
+                    err or ("no hay ningún estado guardado: reinicia el gemelo (docker compose restart gemelo)" if ultimo is None else f"en_marcha = {ultimo}"))
+
+    # ------------------------------------------------------------------ 9 · Grafana y sus consultas
+    I.bloque("9. Grafana y las consultas de sus paneles")
+    cab = {"Authorization": "Basic " + base64.b64encode(a.grafana_usuario.encode()).decode()}
+    codigo, texto = http(f"{grafana}/api/health")
+    hay_grafana = I.punto(codigo == 200, f"responde en {grafana}", f"HTTP {codigo}" if codigo else texto)
+    tableros = {}
+    for uid, nombre in (("finca-gemelo", "panel técnico"), ("finca-decision", "vista para quien decide")):
+        if hay_grafana:
+            codigo, texto = http(f"{grafana}/api/dashboards/uid/{uid}", cabeceras=cab)
+            ok = codigo == 200
+            if ok:
+                tableros[uid] = json.loads(texto).get("dashboard", {})
+            I.punto(ok, f"está cargado en Grafana: {nombre} ({uid})", tableros.get(uid, {}).get("title", "") if ok else f"HTTP {codigo}")
+        else:                                           # sin Grafana, las consultas se leen del propio kit si se puede
+            ruta = Path(__file__).resolve().parents[1] / "grafana" / "dashboards" / ("gemelo_finca.json" if uid == "finca-gemelo" else "vista_decision.json")
+            if ruta.exists():
+                tableros[uid] = json.loads(ruta.read_text(encoding="utf-8"))
+    if hay_influx and tableros:
+        for uid, tablero in tableros.items():
+            for panel in tablero.get("panels", []):
+                for obj in panel.get("targets", []):
+                    if not obj.get("query"):
+                        continue
+                    filas, err = consulta_flux(influx, a.token, a.org, con_rango(obj["query"]))
+                    I.punto(err is None, f"consulta de «{panel.get('title') or '(sin título)'}» [{obj.get('refId')}]",
+                            err or f"{len(filas)} filas")
+                    if err is None and uid == "finca-decision" and panel.get("title", "").startswith("Qué hacer") and obj.get("refId") == "A":
+                        for f in filas:                # lo mismo que enseña la tabla «Qué hacer», en palabras
+                            def n(k):
+                                try:
+                                    return float(f.get(k))
+                                except (TypeError, ValueError):
+                                    return None
+                            estado = ESTADOS.get(n("estado"), "?")
+                            accion = ACCIONES.get(n("accion"), "?")
+                            I.decir(f"       {f.get('sector')}: {estado} · {accion} · humedad {f.get('humedad') or '—'} % · "
+                                    f"edad del dato {f.get('edad') or '—'} min" + (" · CADUCADO" if n("caducado") == 1 else ""))
+    elif not tableros:
+        I.aviso("sin Grafana ni los JSON de los paneles a mano: no se han comprobado sus consultas")
+    return terminar(I, a)
+
+
+def terminar(I, a):
+    I.decir("")
+    I.decir(f" {'✔' if not I.mal else '✘'} {I.bien} comprobaciones bien" + (f", {I.mal} fallan" if I.mal else "") + ".")
+    ruta = a.salida
+    if ruta is None:
+        for carpeta in (Path("/registro"), Path(__file__).resolve().parents[1] / "registro"):
+            if carpeta.is_dir() and os.access(carpeta, os.W_OK):
+                ruta = carpeta / f"verificacion_{datetime.now().strftime('%Y-%m-%d_%H%M')}.txt"
+                break
+    if ruta:
+        try:
+            Path(ruta).write_text("\n".join(I.lineas) + "\n", encoding="utf-8")
+            print(f" Resultado guardado en {ruta} (dentro de Docker, /registro es la carpeta registro/ del kit)")
+        except OSError as e:
+            print(f" No he podido guardar el resultado ({e})")
+    return 1 if I.mal else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

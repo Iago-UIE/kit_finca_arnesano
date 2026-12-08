@@ -211,7 +211,8 @@ def repetir_gemelo(df, n, conf, desde, hasta):
 
 
 def contar_alarmas(res, umbral, persistencia=3):
-    """Misma regla que Node-RED: |residuo| > umbral, mismo signo, `persistencia` lecturas seguidas."""
+    """Misma regla que Node-RED: |residuo| > umbral, mismo signo, `persistencia` lecturas seguidas;
+    se rearma al volver a la banda o al cambiar de signo."""
     alarmas, racha, signo_racha, activa = [], 0, 0, False
     for _, r in res.iterrows():
         if r["pico"]:
@@ -221,12 +222,51 @@ def contar_alarmas(res, umbral, persistencia=3):
             racha += 1
         else:
             racha, signo_racha = (1, sg) if sg != 0 else (0, 0)
+            activa = False                      # vuelta a la banda o cambio de signo: episodio nuevo
         if racha >= persistencia and not activa:
             alarmas.append((r["ts"], sg))
             activa = True
-        if sg == 0:
-            activa = False
     return alarmas
+
+
+def ajustar_umbrales(df, n, c):
+    """Umbrales de residuo (10 min y 1 h) del sector n y recuento de avisos en la demo de agosto.
+    Escribe en c: umbral_residuo, umbral_residuo_1h, alarmas_demo, alarmas_demo_detalle y avisos_1h_demo."""
+    from detectores import umbral_por_presupuesto
+    c["umbral_residuo"] = 3.0
+    res = repetir_gemelo(df, n, c, *DESPLIEGUE[n])
+    r = res.loc[~res.pico, "residuo"]
+    # escala robusta (MAD): los picos y los riegos no registrados no inflan el umbral
+    sigma = 1.4826 * float(np.median(np.abs(r - r.median())))
+    c["umbral_residuo"] = round(max(4 * sigma, 2.0), 2)
+    # residuo a 1 h (detector de escalones, ver detectores.py y evaluar_explotacion.py)
+    # umbral con presupuesto de avisos: ≤ 1 al día en el periodo de despliegue (detectores.py)
+    r1 = res.loc[~res.pico, "residuo_1h"].astype(float).to_numpy()
+    dias = (pd.Timestamp(res["ts"].iloc[-1]) - pd.Timestamp(res["ts"].iloc[0])).total_seconds() / 86400
+    c["umbral_residuo_1h"], _ = umbral_por_presupuesto(r1, dias)
+    demo = repetir_gemelo(df, n, c, *DEMO)
+    alarmas = contar_alarmas(demo, c["umbral_residuo"])
+    c["alarmas_demo"] = len(alarmas)
+    c["alarmas_demo_detalle"] = [f"{ts} {'sube' if sg > 0 else 'baja'}" for ts, sg in alarmas]
+    al1h = contar_alarmas(demo.assign(residuo=demo["residuo_1h"].astype(float).fillna(0.0)), c["umbral_residuo_1h"])
+    c["avisos_1h_demo"] = len(al1h)
+    print(f"  S{n}: umbral residuo {c['umbral_residuo']} pp (1 h: {c['umbral_residuo_1h']}) · alarmas en la demo "
+          f"de agosto {len(alarmas)} (avisos de 1 h: {len(al1h)})"
+          f" · previsión con {c['modelo_prevision']} (habilidad en prueba {c['habilidad_prueba_24h']})")
+    return demo, alarmas
+
+
+def recalcular_umbrales(df):
+    """Con los modelos ya entrenados (modelos/gemelo.json, sin reajustarlos) recalcula los umbrales de residuo
+    y los recuentos de la demo. Sirve cuando cambia la regla de aviso o su presupuesto, no el modelo."""
+    ruta = AQUI / "modelos" / "gemelo.json"
+    salida = json.loads(ruta.read_text(encoding="utf-8"))
+    print("Recalculando umbrales de residuo con los modelos de", salida.get("creado"), "…")
+    for clave, c in salida["sectores"].items():
+        ajustar_umbrales(df, int(clave), c)
+    salida["umbrales_recalculados"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    ruta.write_text(json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Listo: {ruta} (los modelos no cambian; reinicia el servicio para que los cargue)")
 
 
 # ============================================================================ figuras
@@ -364,7 +404,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--csv", default=str(AQUI.parent / "datos" / "finca_arnesano_10min.csv"))
     ap.add_argument("--sin-pinn", action="store_true", help="no entrena la PINN (no necesita PyTorch)")
+    ap.add_argument("--solo-umbrales", action="store_true",
+                    help="no reentrena: recalcula los umbrales de residuo y los avisos de la demo con los modelos que hay")
     args = ap.parse_args()
+    if args.solo_umbrales:
+        print("Leyendo datos…")
+        return recalcular_umbrales(leer_csv(args.csv))
 
     (AQUI / "modelos").mkdir(exist_ok=True)
     out = AQUI / "resultados"
@@ -423,27 +468,8 @@ def main():
              "umbrales": {k: u[k] for k in ("pmp", "madp", "cc", "sat", "inicio", "fin")},
              "fao": fao.parametros(), "sindy": sindy.coef, "sindy_ecuacion": sindy.ecuacion(),
              "umbral_residuo": 3.0, "rls_lambda": 0.98, **eleccion[n]}
-        res = repetir_gemelo(df, n, c, *DESPLIEGUE[n])
-        r = res.loc[~res.pico, "residuo"]
-        # escala robusta (MAD): los picos y los riegos no registrados no inflan el umbral
-        sigma = 1.4826 * float(np.median(np.abs(r - r.median())))
-        c["umbral_residuo"] = round(max(4 * sigma, 2.0), 2)
-        # residuo a 1 h (detector de escalones, ver detectores.py y evaluar_explotacion.py)
-        # umbral con presupuesto de avisos: ≤ 1 al día en el periodo de despliegue (detectores.py)
-        from detectores import umbral_por_presupuesto
-        r1 = res.loc[~res.pico, "residuo_1h"].astype(float).to_numpy()
-        dias = (pd.Timestamp(res["ts"].iloc[-1]) - pd.Timestamp(res["ts"].iloc[0])).total_seconds() / 86400
-        c["umbral_residuo_1h"], _ = umbral_por_presupuesto(r1, dias)
+        demo, alarmas = ajustar_umbrales(df, n, c)
         conf[n] = c
-        demo = repetir_gemelo(df, n, c, *DEMO)
-        alarmas = contar_alarmas(demo, c["umbral_residuo"])
-        c["alarmas_demo"] = len(alarmas)
-        c["alarmas_demo_detalle"] = [f"{ts} {'sube' if sg > 0 else 'baja'}" for ts, sg in alarmas]
-        al1h = contar_alarmas(demo.assign(residuo=demo["residuo_1h"].astype(float).fillna(0.0)), c["umbral_residuo_1h"])
-        c["avisos_1h_demo"] = len(al1h)
-        print(f"  S{n}: umbral residuo {c['umbral_residuo']} pp (1 h: {c['umbral_residuo_1h']}) · alarmas en la demo "
-              f"de agosto {len(alarmas)} (avisos de 1 h: {len(al1h)})"
-              f" · previsión con {c['modelo_prevision']} (habilidad en prueba {c['habilidad_prueba_24h']})")
         if n == 4:
             figura_en_linea(demo, c["umbral_residuo"], alarmas, n, pd.Timestamp("2025-07-25"),
                             pd.Timestamp("2025-08-01"), out / "gemelo_en_linea_s4.png")

@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Fuente |
 |---|---|---|---|---|
-| A2 · Lista de requisitos y fichas REQ | 1.0 | 27-nov-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
+| A2 · Lista de requisitos y fichas REQ | 1.1 | 3-dic-2026 | Iago Casalderrey Casalderrey | `docs/trazabilidad/trazabilidad.yaml` |
 
 ## 2.1 Cómo se han obtenido
 
@@ -25,17 +25,21 @@ prueba, y al revés. Todas las tablas de este capítulo se generan desde una ún
 `--comprobar` falla si un requisito se queda sin capacidad, componente o prueba, o si una capacidad, un
 componente o una prueba no tiene requisito (prueba PRU-20).
 
+Los requisitos REQ-34 a REQ-37 se añadieron el 3-dic-2026, después del ensayo de la cadena real (§8.4): el lago
+de datos, los mensajes repetidos, lo que sale hacia el modelo de lenguaje y la reconexión. Se escribieron después
+de ver cómo se comportaba el sistema, y se declara así.
+
 ## 2.2 Resumen
 
 <!-- inicio:resumen -->
-*Tabla 2.1. Resumen de los 33 requisitos.*
+*Tabla 2.1. Resumen de los 37 requisitos.*
 
 | Aspecto | Reparto |
 |---|---|
-| Prioridad | Imprescindible 22, Deseable 11 |
-| Método de verificación | Prueba 17, Análisis 6, Demostración 6, Inspección 4 |
-| Estado a 2026-11-27 | Cumple 25, Parcial 5, Pendiente 2, No cumple 1 |
-| Tipo | Funcional 12, Datos 4, Modelo 4, Interfaz 3, Seguridad 3, Despliegue 2, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
+| Prioridad | Imprescindible 23, Deseable 14 |
+| Método de verificación | Prueba 20, Análisis 6, Demostración 7, Inspección 4 |
+| Estado a 2026-12-03 | Cumple 28, Parcial 8, Pendiente 0, No cumple 1 |
+| Tipo | Funcional 13, Datos 5, Interfaz 4, Modelo 4, Seguridad 4, Despliegue 2, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
 ## 2.3 Lista de requisitos
@@ -48,7 +52,7 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 | **REQ-01** | Publicación de cada fila como sensores | Interfaz | Imprescindible | Prueba | CAP-01 | Cumple |
 | **REQ-02** | Reproducción configurable | Funcional | Imprescindible | Demostración | CAP-01 | Cumple |
 | **REQ-03** | Validación y cuarentena | Datos | Imprescindible | Prueba | CAP-01 | Cumple |
-| **REQ-04** | Almacenamiento con sector y hora | Datos | Imprescindible | Inspección | CAP-01, CAP-02 | Cumple |
+| **REQ-04** | Almacenamiento con sector y hora | Datos | Imprescindible | Inspección | CAP-01, CAP-02 | Parcial |
 | **REQ-05** | Clase agronómica | Funcional | Imprescindible | Prueba | CAP-02 | Cumple |
 | **REQ-06** | Salida del gemelo con cada lectura | Funcional | Imprescindible | Prueba | CAP-03 | Cumple |
 | **REQ-07** | Previsión mejor que la persistencia | Modelo | Imprescindible | Análisis | CAP-03 | Cumple |
@@ -65,19 +69,23 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 | **REQ-18** | Detección del agua no registrada | Funcional | Deseable | Análisis | CAP-05 | Cumple |
 | **REQ-19** | Tres KPI cada hora | Funcional | Imprescindible | Prueba | CAP-06 | Cumple |
 | **REQ-20** | Frescura del dato (R1-R4) | Datos | Imprescindible | Demostración | CAP-06 | Parcial |
-| **REQ-21** | Estado del servicio y testamento | Interfaz | Imprescindible | Demostración | CAP-06 | Pendiente |
+| **REQ-21** | Estado del servicio y testamento | Interfaz | Imprescindible | Demostración | CAP-06 | Parcial |
 | **REQ-22** | Escenarios «¿y si…?» | Funcional | Deseable | Prueba | CAP-07 | Cumple |
 | **REQ-23** | Preguntas en castellano con evidencia | Funcional | Deseable | Análisis | CAP-08 | Cumple |
 | **REQ-24** | El asistente no actúa | Seguridad | Imprescindible | Prueba | CAP-08 | Cumple |
 | **REQ-25** | Registro inalterable | Seguridad | Deseable | Prueba | CAP-08 | Cumple |
 | **REQ-26** | Vista para quien decide | Interfaz de usuario | Imprescindible | Demostración | CAP-09, CAP-06 | Parcial |
 | **REQ-27** | Maqueta 3D con datos | Interfaz de usuario | Deseable | Prueba | CAP-09 | Cumple |
-| **REQ-28** | Maqueta en formato estándar vinculada a los tags | Datos | Deseable | Prueba | CAP-09 | Pendiente |
+| **REQ-28** | Maqueta en formato estándar vinculada a los tags | Datos | Deseable | Prueba | CAP-09 | Cumple |
 | **REQ-29** | Despliegue con una orden | Despliegue | Imprescindible | Demostración | CAP-10 | Parcial |
 | **REQ-30** | Operación documentada | Despliegue | Imprescindible | Demostración | CAP-10 | Parcial |
 | **REQ-31** | Pruebas automáticas con una orden | Mantenimiento | Deseable | Inspección | CAP-10 | Cumple |
 | **REQ-32** | Versiones fijadas y reproducibles | Mantenimiento | Imprescindible | Prueba | CAP-10 | Parcial |
 | **REQ-33** | Credenciales y accesos | Seguridad | Deseable | Inspección | CAP-10, CAP-01 | No cumple |
+| **REQ-34** | Lago de datos | Datos | Deseable | Prueba | CAP-01 | Parcial |
+| **REQ-35** | Mensajes repetidos | Interfaz | Deseable | Prueba | CAP-04, CAP-08 | Cumple |
+| **REQ-36** | Datos que salen hacia el modelo de lenguaje | Seguridad | Imprescindible | Prueba | CAP-08 | Cumple |
+| **REQ-37** | Reconexión tras caer el broker | Funcional | Deseable | Demostración | CAP-10, CAP-06 | Cumple |
 <!-- fin:lista -->
 
 ## 2.4 Trazabilidad
@@ -87,16 +95,16 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 
 | Capacidad | Nombre | Prioridad | Requisitos |
 |---|---|---|---|
-| **CAP-01** | Adquirir y validar los datos del campo, con su calidad y su hora | Imprescindible | REQ-01, REQ-02, REQ-03, REQ-04, REQ-33 |
+| **CAP-01** | Adquirir y validar los datos del campo, con su calidad y su hora | Imprescindible | REQ-01, REQ-02, REQ-03, REQ-04, REQ-33, REQ-34 |
 | **CAP-02** | Clasificar el estado agronómico de cada sector y guardar el histórico | Imprescindible | REQ-04, REQ-05 |
 | **CAP-03** | Prever la humedad y las horas hasta el umbral de riego | Imprescindible | REQ-06, REQ-07, REQ-08, REQ-09, REQ-10 |
-| **CAP-04** | Avisar a quien corresponde, con confirmación | Imprescindible | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17 |
+| **CAP-04** | Avisar a quien corresponde, con confirmación | Imprescindible | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17, REQ-35 |
 | **CAP-05** | Detectar lo que el modelo no explica y dar su causa probable | Deseable | REQ-17, REQ-18 |
-| **CAP-06** | Medir la confianza: frescura, disponibilidad y habilidad | Imprescindible | REQ-15, REQ-19, REQ-20, REQ-21, REQ-26 |
+| **CAP-06** | Medir la confianza: frescura, disponibilidad y habilidad | Imprescindible | REQ-15, REQ-19, REQ-20, REQ-21, REQ-26, REQ-37 |
 | **CAP-07** | Simular escenarios «¿y si…?» sin tocar la finca | Deseable | REQ-22 |
-| **CAP-08** | Responder en lenguaje natural sin actuar | Deseable | REQ-23, REQ-24, REQ-25 |
+| **CAP-08** | Responder en lenguaje natural sin actuar | Deseable | REQ-23, REQ-24, REQ-25, REQ-35, REQ-36 |
 | **CAP-09** | Representar la finca en 3D y en paneles por usuario | Deseable | REQ-26, REQ-27, REQ-28 |
-| **CAP-10** | Desplegarse y mantenerse de forma reproducible | Imprescindible | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33 |
+| **CAP-10** | Desplegarse y mantenerse de forma reproducible | Imprescindible | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33, REQ-37 |
 <!-- fin:capacidades -->
 
 <!-- inicio:directa -->
@@ -104,12 +112,12 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 
 | Requisito | Capacidad | Componentes | Pruebas | Estado |
 |---|---|---|---|---|
-| **REQ-01** | CAP-01 | COMP-01, COMP-02 | PRU-01 | Cumple |
+| **REQ-01** | CAP-01 | COMP-01, COMP-02 | PRU-01, PRU-25 | Cumple |
 | **REQ-02** | CAP-01 | COMP-01 | PRU-01, PRU-18 | Cumple |
 | **REQ-03** | CAP-01 | COMP-03 | PRU-02, PRU-01 | Cumple |
-| **REQ-04** | CAP-01, CAP-02 | COMP-03, COMP-05 | PRU-18 | Cumple |
+| **REQ-04** | CAP-01, CAP-02 | COMP-03, COMP-05 | PRU-25, PRU-26 | Parcial |
 | **REQ-05** | CAP-02 | COMP-03 | PRU-03 | Cumple |
-| **REQ-06** | CAP-03 | COMP-06 | PRU-01 | Cumple |
+| **REQ-06** | CAP-03 | COMP-06 | PRU-01, PRU-25 | Cumple |
 | **REQ-07** | CAP-03 | COMP-07 | PRU-07 | Cumple |
 | **REQ-08** | CAP-03 | COMP-07 | PRU-06 | Cumple |
 | **REQ-09** | CAP-03 | COMP-07 | PRU-08 | Cumple |
@@ -119,24 +127,28 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 | **REQ-13** | CAP-04 | COMP-04 | PRU-04, PRU-01 | Cumple |
 | **REQ-14** | CAP-04 | COMP-04 | PRU-04, PRU-01 | Cumple |
 | **REQ-15** | CAP-04, CAP-06 | COMP-04 | PRU-05, PRU-18 | Cumple |
-| **REQ-16** | CAP-04 | COMP-04, COMP-05 | PRU-01 | Cumple |
+| **REQ-16** | CAP-04 | COMP-04, COMP-05 | PRU-01, PRU-25 | Cumple |
 | **REQ-17** | CAP-04, CAP-05 | COMP-07, COMP-08 | PRU-09 | Cumple |
-| **REQ-18** | CAP-05 | COMP-08, COMP-04 | PRU-09, PRU-01 | Cumple |
+| **REQ-18** | CAP-05 | COMP-08, COMP-04 | PRU-09, PRU-01, PRU-27 | Cumple |
 | **REQ-19** | CAP-06 | COMP-09, COMP-06 | PRU-10, PRU-01 | Cumple |
 | **REQ-20** | CAP-06 | COMP-09, COMP-11, COMP-12 | PRU-16, PRU-18 | Parcial |
-| **REQ-21** | CAP-06 | COMP-06, COMP-02, COMP-11 | PRU-18 | Pendiente |
+| **REQ-21** | CAP-06 | COMP-06, COMP-02, COMP-11 | PRU-18, PRU-16 | Parcial |
 | **REQ-22** | CAP-07 | COMP-06 | PRU-11 | Cumple |
 | **REQ-23** | CAP-08 | COMP-10 | PRU-12 | Cumple |
 | **REQ-24** | CAP-08 | COMP-10 | PRU-12 | Cumple |
 | **REQ-25** | CAP-08 | COMP-10 | PRU-13 | Cumple |
-| **REQ-26** | CAP-09, CAP-06 | COMP-11 | PRU-17, PRU-18 | Parcial |
+| **REQ-26** | CAP-09, CAP-06 | COMP-11 | PRU-17, PRU-18, PRU-26 | Parcial |
 | **REQ-27** | CAP-09 | COMP-12, COMP-02 | PRU-16 | Cumple |
-| **REQ-28** | CAP-09 | COMP-12 | PRU-21 | Pendiente |
-| **REQ-29** | CAP-10 | COMP-13 | PRU-14, PRU-15 | Parcial |
+| **REQ-28** | CAP-09 | COMP-12 | PRU-21 | Cumple |
+| **REQ-29** | CAP-10 | COMP-13 | PRU-14, PRU-15, PRU-26 | Parcial |
 | **REQ-30** | CAP-10 | COMP-13 | PRU-19 | Parcial |
 | **REQ-31** | CAP-10 | COMP-13 | PRU-20, PRU-02, PRU-06 | Cumple |
 | **REQ-32** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Parcial |
 | **REQ-33** | CAP-10, CAP-01 | COMP-02, COMP-13 | PRU-22 | No cumple |
+| **REQ-34** | CAP-01 | COMP-03, COMP-05 | PRU-02, PRU-26 | Parcial |
+| **REQ-35** | CAP-04, CAP-08 | COMP-06, COMP-10, COMP-12 | PRU-23 | Cumple |
+| **REQ-36** | CAP-08 | COMP-10 | PRU-24 | Cumple |
+| **REQ-37** | CAP-10, CAP-06 | COMP-02, COMP-04, COMP-06, COMP-12 | PRU-28, PRU-16 | Cumple |
 <!-- fin:directa -->
 
 <!-- inicio:inversa -->
@@ -145,25 +157,25 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 | Componente | Nombre | Requisitos |
 |---|---|---|
 | **COMP-01** | Reproductor del CSV (simulador del activo) | REQ-01, REQ-02 |
-| **COMP-02** | Broker MQTT | REQ-01, REQ-21, REQ-27, REQ-33 |
-| **COMP-03** | Sombra digital: validar, clasificar y guardar | REQ-03, REQ-04, REQ-05 |
-| **COMP-04** | Reglas de alerta y vigilante | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18 |
-| **COMP-05** | Base de series temporales | REQ-04, REQ-16 |
-| **COMP-06** | Servicio del gemelo en línea | REQ-06, REQ-10, REQ-19, REQ-21, REQ-22 |
+| **COMP-02** | Broker MQTT | REQ-01, REQ-21, REQ-27, REQ-33, REQ-37 |
+| **COMP-03** | Sombra digital: validar, clasificar y guardar | REQ-03, REQ-04, REQ-05, REQ-34 |
+| **COMP-04** | Reglas de alerta y vigilante | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, REQ-37 |
+| **COMP-05** | Base de series temporales | REQ-04, REQ-16, REQ-34 |
+| **COMP-06** | Servicio del gemelo en línea | REQ-06, REQ-10, REQ-19, REQ-21, REQ-22, REQ-35, REQ-37 |
 | **COMP-07** | Modelos y entrenamiento | REQ-07, REQ-08, REQ-09, REQ-10, REQ-17 |
 | **COMP-08** | Detectores de residuo | REQ-17, REQ-18 |
 | **COMP-09** | KPI y frescura del dato | REQ-19, REQ-20 |
-| **COMP-10** | Asistente gobernado | REQ-23, REQ-24, REQ-25 |
+| **COMP-10** | Asistente gobernado | REQ-23, REQ-24, REQ-25, REQ-35, REQ-36 |
 | **COMP-11** | Paneles de Grafana | REQ-20, REQ-21, REQ-26 |
-| **COMP-12** | Maqueta 3D | REQ-20, REQ-27, REQ-28, REQ-32 |
+| **COMP-12** | Maqueta 3D | REQ-20, REQ-27, REQ-28, REQ-32, REQ-35, REQ-37 |
 | **COMP-13** | Despliegue y operación | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33 |
 
 *Tabla 2.6. Trazabilidad hacia atrás: qué requisitos verifica cada prueba.*
 
 | Prueba | Nombre | Requisitos |
 |---|---|---|
-| **PRU-01** | Reproducción de agosto con el código del kit (recuentos por topic y avisos) | REQ-01, REQ-02, REQ-03, REQ-06, REQ-11, REQ-12, REQ-13, REQ-14, REQ-16, REQ-18, REQ-19, REQ-32 |
-| **PRU-02** | Validación y cuarentena con valores límite | REQ-03, REQ-31 |
+| **PRU-01** | Reproducción de agosto con el código del kit (recuentos por tema y avisos) | REQ-01, REQ-02, REQ-03, REQ-06, REQ-11, REQ-12, REQ-13, REQ-14, REQ-16, REQ-18, REQ-19, REQ-32 |
+| **PRU-02** | Validación, cuarentena y lago de datos con valores límite | REQ-03, REQ-31, REQ-34 |
 | **PRU-03** | Clasificación agronómica en los umbrales de cada cultivo | REQ-05 |
 | **PRU-04** | Reglas de alerta con secuencias de lecturas | REQ-11, REQ-12, REQ-13, REQ-14 |
 | **PRU-05** | Vigilante: sin datos y red caída | REQ-15 |
@@ -177,13 +189,19 @@ componente o una prueba no tiene requisito (prueba PRU-20).
 | **PRU-13** | Registro encadenado: detecta una fila alterada | REQ-25 |
 | **PRU-14** | Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio | REQ-29 |
 | **PRU-15** | Despliegue en otra máquina (PC Windows del autor) | REQ-29 |
-| **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | REQ-20, REQ-27 |
+| **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | REQ-20, REQ-21, REQ-27, REQ-37 |
 | **PRU-17** | Consultas Flux de Grafana con el analizador oficial de Flux | REQ-26 |
-| **PRU-18** | Fallos provocados en directo: sonda, red y servicio del gemelo | REQ-02, REQ-04, REQ-15, REQ-20, REQ-21, REQ-26 |
+| **PRU-18** | Fallos provocados en directo: sonda, red, pulso y servicio del gemelo | REQ-02, REQ-15, REQ-20, REQ-21, REQ-26 |
 | **PRU-19** | Copia de seguridad y restauración | REQ-30 |
 | **PRU-20** | Trazabilidad completa en los dos sentidos | REQ-31 |
 | **PRU-21** | Maqueta glTF válida y con los tags de cada elemento | REQ-28 |
 | **PRU-22** | Revisión de credenciales y accesos | REQ-33 |
+| **PRU-23** | Mensajes repetidos (QoS 1): avisos, preguntas y escenarios | REQ-35 |
+| **PRU-24** | Qué sale hacia el modelo de lenguaje y qué pasa si no contesta | REQ-36 |
+| **PRU-25** | Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación | REQ-01, REQ-04, REQ-06, REQ-16 |
+| **PRU-26** | Comprobación de la cadena desplegada, punto por punto | REQ-04, REQ-26, REQ-29, REQ-34 |
+| **PRU-27** | Riego en la telemetría en bruto frente al registro procesado | REQ-18 |
+| **PRU-28** | Caída del broker con la demo en marcha | REQ-37 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -202,8 +220,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-01 Reproductor del CSV (simulador del activo); COMP-02 Broker MQTT |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Cumple**. grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados. |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación |
+| Estado y evidencia | **Cumple**. grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados. En vivo (3-dic): los mismos mensajes, idénticos uno a uno. |
 
 #### REQ-02 · Reproducción configurable
 
@@ -215,8 +233,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-01 Reproductor del CSV (simulador del activo) |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos); PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Cumple**. Botones ▶ Demo: agosto (200 ms/fila, ≈ 18 min) y ▶ Temporada (100 ms/fila, hora original). |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo |
+| Estado y evidencia | **Cumple**. Medido el 3-dic: 5472 filas en 18 min 24 s, con 200,2 ms por fila (p95: 201,4). Con la temporada completa, Node-RED escribe cada punto con su hora de 2025 pasada a UTC (2025-02-09 00:00 local = 2025-02-08 23:00 UTC). |
 
 #### REQ-03 · Validación y cuarentena
 
@@ -228,7 +246,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-03 Sombra digital: validar, clasificar y guardar |
-| Pruebas | PRU-02 Validación y cuarentena con valores límite; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
+| Pruebas | PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
 | Estado y evidencia | **Cumple**. PRU-02 pasa con los valores límite. Agosto: 15 descartes (14 en S5, 1 en S4) con humedad > 100 %. |
 
 #### REQ-04 · Almacenamiento con sector y hora
@@ -241,8 +259,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Inspección |
 | Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora; CAP-02 Clasificar el estado agronómico de cada sector y guardar el histórico |
 | Componentes | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
-| Pruebas | PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Cumple**. Data Explorer de InfluxDB tras la demo. Bucket finca sin retención (infinita). |
+| Pruebas | PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. El 3-dic Node-RED escribió 88 009 puntos con el token, la organización y el bucket correctos y sin conflictos de tipo, contra un programa que habla la API de escritura de InfluxDB 2. Falta archivar la comprobación con InfluxDB real (verificar.py). |
 
 #### REQ-05 · Clase agronómica
 
@@ -267,8 +285,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-03 Prever la humedad y las horas hasta el umbral de riego |
 | Componentes | COMP-06 Servicio del gemelo en línea |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Cumple**. grabar.js: el núcleo del servicio responde a cada lectura válida; 8,9 s para 5472 filas. |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación |
+| Estado y evidencia | **Cumple**. 19 977 salidas para 19 977 lecturas válidas. En vivo: 43 ms de mediana, 48 ms en el p95 y 128 ms como máximo. |
 
 #### REQ-07 · Previsión mejor que la persistencia
 
@@ -332,7 +350,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación |
 | Componentes | COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
+| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
 | Estado y evidencia | **Cumple**. PRU-04: una alerta a la tercera lectura, sin repetición y con rearme a umbral + 2. Agosto: 41 en S4 (43 en total). |
 
 #### REQ-12 · Peligro por marchitez
@@ -345,7 +363,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación |
 | Componentes | COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
+| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
 | Estado y evidencia | **Cumple**. PRU-04 pasa. Agosto: 2 alarmas (S2 el 5-ago, S1 el 24-ago). |
 
 #### REQ-13 · Riego sin efecto
@@ -358,7 +376,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación |
 | Componentes | COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
+| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
 | Estado y evidencia | **Cumple**. PRU-04: salta a los 30 min si sube menos de 2 puntos y no salta si sube 2. Agosto: 3 en S4. |
 
 #### REQ-14 · Fallos de la sonda
@@ -371,8 +389,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación |
 | Componentes | COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Cumple**. PRU-04: caída a la lectura 36, congelada a la 289 (288 repeticiones) y recuperación. Agosto: S3. |
+| Pruebas | PRU-04 Reglas de alerta con secuencias de lecturas; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
+| Estado y evidencia | **Cumple**. PRU-04: caída a la lectura 36, congelada a la 289 y aviso de recuperación en los dos casos. Agosto: S3. En vivo: congelada provocada en 59 s y recuperada en 4,6 s. |
 
 #### REQ-15 · Sin datos y red caída
 
@@ -384,8 +402,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-05 Vigilante: sin datos y red caída; PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Cumple**. PRU-05: sin_datos a los 130 min y un único red_caida. Agosto: 7 red_caida y 6 sin_datos. Queda demostrarlo en directo (PRU-18). |
+| Pruebas | PRU-05 Vigilante: sin datos y red caída; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo |
+| Estado y evidencia | **Cumple**. PRU-05: sin_datos a los 130 min y un único red_caida. Agosto: 7 red_caida y 9 sin_datos. En vivo (PRU-18): los dos avisos en 2,6 s de demo, que son 130 min de finca. |
 
 #### REQ-16 · Formato y entrega de las alertas
 
@@ -397,8 +415,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Inspección |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación |
 | Componentes | COMP-04 Reglas de alerta y vigilante; COMP-05 Base de series temporales |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Cumple**. PRU-04 comprueba topic, QoS 1, sin retener y los seis campos; 246 alertas de agosto con el esquema completo. |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación |
+| Estado y evidencia | **Cumple**. PRU-04 comprueba tema, QoS 1, sin retener y los seis campos. En vivo: 269 avisos recibidos con QoS 1, ninguno repetido, y 269 puntos en la medida alerta. |
 
 #### REQ-17 · Carga de avisos acotada
 
@@ -411,7 +429,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación; CAP-05 Detectar lo que el modelo no explica y dar su causa probable |
 | Componentes | COMP-07 Modelos y entrenamiento; COMP-08 Detectores de residuo |
 | Pruebas | PRU-09 Detectores de residuo en datos no vistos |
-| Estado y evidencia | **Cumple**. Banda ±4,5 pp en S4 y ±2 pp en S5 (resultados/curva_avisos_1h.png). |
+| Estado y evidencia | **Cumple**. Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). |
 
 #### REQ-18 · Detección del agua no registrada
 
@@ -423,8 +441,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Análisis |
 | Origen (CONOPS) | CAP-05 Detectar lo que el modelo no explica y dar su causa probable |
 | Componentes | COMP-08 Detectores de residuo; COMP-04 Reglas de alerta y vigilante |
-| Pruebas | PRU-09 Detectores de residuo en datos no vistos; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Cumple**. Residuo a 1 h: 15 de 27 en S4 (3,7 avisos/semana) y 49 de 65 en S5. |
+| Pruebas | PRU-09 Detectores de residuo en datos no vistos; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos); PRU-27 Riego en la telemetría en bruto frente al registro procesado |
+| Estado y evidencia | **Cumple**. Residuo a 1 h: 15 de 27 en S4 (56 %, 3,7 avisos/semana) y 52 de 65 en S5 (80 %). La telemetría en bruto confirma la causa: hay aviso de subida 37 de los 38 días con riego sin registrar en S5. |
 
 #### REQ-19 · Tres KPI cada hora
 
@@ -436,7 +454,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-09 KPI y frescura del dato; COMP-06 Servicio del gemelo en línea |
-| Pruebas | PRU-10 Definición de los tres KPI y de la frescura con datos sintéticos; PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
+| Pruebas | PRU-10 Definición de los tres KPI y de la frescura con datos sintéticos; PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
 | Estado y evidencia | **Cumple**. PRU-10 pasa con datos sintéticos; 4555 publicaciones de KPI en agosto. |
 
 #### REQ-20 · Frescura del dato (R1-R4)
@@ -449,8 +467,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-09 KPI y frescura del dato; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D |
-| Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Parcial**. Implementado en los KPI, los dos paneles y la maqueta. Falta demostrarlo con un fallo provocado (PRU-18). |
+| Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo |
+| Estado y evidencia | **Parcial**. Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). Falta verlo en los paneles de Grafana. |
 
 #### REQ-21 · Estado del servicio y testamento
 
@@ -462,8 +480,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-06 Servicio del gemelo en línea; COMP-02 Broker MQTT; COMP-11 Paneles de Grafana |
-| Pruebas | PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Pendiente**. Implementado (will_set, retain). Falta la demostración (PRU-18). |
+| Pruebas | PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
+| Estado y evidencia | **Parcial**. Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16) y Node-RED lo escribe en la medida servicio. Falta verlo en el panel de Grafana. |
 
 #### REQ-22 · Escenarios «¿y si…?»
 
@@ -527,8 +545,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
 | Componentes | COMP-11 Paneles de Grafana |
-| Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red y servicio del gemelo |
-| Estado y evidencia | **Parcial**. Consultas validadas con el analizador oficial. Falta verlo con datos reales en Grafana. |
+| Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. 19 consultas validadas con el analizador oficial, y todos sus campos existen en lo que Node-RED escribe. Falta verlo con datos en Grafana: verificar.py ejecuta las 19 contra InfluxDB. |
 
 #### REQ-27 · Maqueta 3D con datos
 
@@ -541,7 +559,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario |
 | Componentes | COMP-12 Maqueta 3D; COMP-02 Broker MQTT |
 | Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
-| Estado y evidencia | **Cumple**. Pruebas con Playwright: tres anchos, clic, teclado y 1684 mensajes en directo sin errores. |
+| Estado y evidencia | **Cumple**. 27 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo y reconexión. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
 
 #### REQ-28 · Maqueta en formato estándar vinculada a los tags
 
@@ -554,7 +572,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-09 Representar la finca en 3D y en paneles por usuario |
 | Componentes | COMP-12 Maqueta 3D |
 | Pruebas | PRU-21 Maqueta glTF válida y con los tags de cada elemento |
-| Estado y evidencia | **Pendiente**. Por hacer. |
+| Estado y evidencia | **Cumple**. visor/maqueta/finca_arnesano.glb: 0 errores y 0 avisos en el validador de Khronos; cada sector contiene su sonda y su válvula con identificador y tags (tabla 5.1). |
 
 #### REQ-29 · Despliegue con una orden
 
@@ -566,8 +584,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Demostración |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
-| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor) |
-| Estado y evidencia | **Parcial**. PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov: falta archivar la captura (PRU-15). |
+| Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov, sin captura archivada. La versión de la entrega no se ha levantado con Docker: verificar.py deja la evidencia. |
 
 #### REQ-30 · Operación documentada
 
@@ -580,7 +598,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-19 Copia de seguridad y restauración |
-| Estado y evidencia | **Parcial**. Arranque y parada en el README; scripts de copia y restauración escritos (sh y PowerShell). Falta probarlos con Docker (PRU-19). |
+| Estado y evidencia | **Parcial**. Arranque y parada documentados (§7.4). Guiones de copia y restauración escritos (sh y PowerShell) y sin ejecutar (PRU-19). |
 
 #### REQ-31 · Pruebas automáticas con una orden
 
@@ -592,8 +610,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Inspección |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
-| Pruebas | PRU-20 Trazabilidad completa en los dos sentidos; PRU-02 Validación y cuarentena con valores límite; PRU-06 ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56 |
-| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 39 comprobaciones en 4 bloques; integración continua en .github/workflows/pruebas.yml. |
+| Pruebas | PRU-20 Trazabilidad completa en los dos sentidos; PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-06 ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56 |
+| Estado y evidencia | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 50 comprobaciones en 4 bloques; con --todo, además 19 consultas, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml. |
 
 #### REQ-32 · Versiones fijadas y reproducibles
 
@@ -605,8 +623,8 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Método de verificación | Prueba |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación; COMP-12 Maqueta 3D |
-| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por topic y avisos) |
-| Estado y evidencia | **Parcial**. Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados); grabación regenerada idéntica (PRU-01). |
+| Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
+| Estado y evidencia | **Parcial**. Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados) y Mosquitto (2, sin la versión menor). Grabación regenerada idéntica (PRU-01). |
 
 #### REQ-33 · Credenciales y accesos
 
@@ -619,5 +637,57 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible; CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
 | Componentes | COMP-02 Broker MQTT; COMP-13 Despliegue y operación |
 | Pruebas | PRU-22 Revisión de credenciales y accesos |
-| Estado y evidencia | **No cumple**. Entorno de laboratorio: broker anónimo y token en el repositorio. Acción en docs/04_interfaces.md. |
+| Estado y evidencia | **No cumple**. Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. |
+
+#### REQ-34 · Lago de datos
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Cada lectura de sonda se guardará tal cual llega, con su hora de origen, antes de validarla. Una lectura apartada por la validación no se borrará ni se sustituirá. |
+| Tipo · prioridad | Datos · Deseable |
+| Criterio de aceptación | Una lectura fuera de rango aparece en la medida crudo con su valor y su hora de origen, y en la medida calidad con su motivo. |
+| Método de verificación | Prueba |
+| Origen (CONOPS) | CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
+| Componentes | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
+| Pruebas | PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-26 Comprobación de la cadena desplegada, punto por punto |
+| Estado y evidencia | **Parcial**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. Falta verlo en InfluxDB real. |
+
+#### REQ-35 · Mensajes repetidos
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Un aviso, una orden o una pregunta que llegue repetido, como permite QoS 1, no se contará ni se apuntará dos veces. |
+| Tipo · prioridad | Interfaz · Deseable |
+| Criterio de aceptación | El mismo mensaje entregado dos veces deja un solo aviso en el historial y en la maqueta y una sola fila en el registro del asistente. |
+| Método de verificación | Prueba |
+| Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación; CAP-08 Responder en lenguaje natural sin actuar |
+| Componentes | COMP-06 Servicio del gemelo en línea; COMP-10 Asistente gobernado; COMP-12 Maqueta 3D |
+| Pruebas | PRU-23 Mensajes repetidos (QoS 1): avisos, preguntas y escenarios |
+| Estado y evidencia | **Cumple**. PRU-23: 3 pruebas y 1 en la maqueta. En vivo: la misma pregunta publicada dos veces da dos respuestas iguales y una fila en el registro. |
+
+#### REQ-36 · Datos que salen hacia el modelo de lenguaje
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Si se activa un modelo de lenguaje, solo recibirá el esquema de salida, la fecha y la pregunta del usuario: ningún dato de la finca. Si no responde, contestarán las reglas y la respuesta lo indicará. |
+| Tipo · prioridad | Seguridad · Imprescindible |
+| Criterio de aceptación | El cuerpo de la petición contiene solo esos tres elementos. Con el proveedor caído, origen = reglas. |
+| Método de verificación | Prueba |
+| Origen (CONOPS) | CAP-08 Responder en lenguaje natural sin actuar |
+| Componentes | COMP-10 Asistente gobernado |
+| Pruebas | PRU-24 Qué sale hacia el modelo de lenguaje y qué pasa si no contesta |
+| Estado y evidencia | **Cumple**. PRU-24 pasa. No se ha probado con un modelo de lenguaje real. |
+
+#### REQ-37 · Reconexión tras caer el broker
+
+| Campo | Valor |
+|---|---|
+| Enunciado | Si el broker se cae y vuelve, Node-RED, el servicio del gemelo y la maqueta se reconectarán solos, y el hueco de datos se avisará. |
+| Tipo · prioridad | Funcional · Deseable |
+| Criterio de aceptación | Reconexión en 30 s o menos sin intervención, y avisos red_caida y red_recuperada por el hueco. |
+| Método de verificación | Demostración |
+| Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible; CAP-06 Medir la confianza: frescura, disponibilidad y habilidad |
+| Componentes | COMP-02 Broker MQTT; COMP-04 Reglas de alerta y vigilante; COMP-06 Servicio del gemelo en línea; COMP-12 Maqueta 3D |
+| Pruebas | PRU-28 Caída del broker con la demo en marcha; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
+| Estado y evidencia | **Cumple**. Medido el 3-dic sin Docker: Node-RED y el gemelo vuelven en 5 s; la maqueta reintenta cada 3 s (PRU-16); el vigilante avisa del hueco. Las lecturas de ese rato se pierden (QoS 0). |
 <!-- fin:fichas -->

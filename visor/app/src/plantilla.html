@@ -46,15 +46,15 @@
           <li><span class="m" style="background:linear-gradient(90deg,#A47C52,#3A2616)"></span><span><b>Tierra más oscura</b>: más húmeda.</span></li>
           <li><span class="m" style="background:#5E9E6E"></span><span><b>Borde de color</b>: estado del cultivo según su umbral.
             <span class="estados"><span style="background:#A4501B;color:#FCFBF7">Peligro</span><span style="background:#D9925F;color:#15211B">Estrés</span><span style="background:#5E9E6E;color:#15211B">Óptimo</span><span style="background:#8DB6E6;color:#15211B">Exceso</span><span style="background:#2B6CB0;color:#FCFBF7">Saturación</span></span></span></li>
-          <li><span class="m" style="background:#69ADF0"></span><span><b>Gotas y tubo azul</b>: riego que apunta el contador.</span></li>
-          <li><span class="m" style="border:2px solid #7FB0E8"></span><span><b>Onda en la tierra</b>: la humedad sube sin riego apuntado (pulsos que el contador no ve).</span></li>
+          <li><span class="m" style="background:#69ADF0"></span><span><b>Gotas y tubo azul</b>: riego que consta en el registro (válvula abierta).</span></li>
+          <li><span class="m" style="border:2px solid #7FB0E8"></span><span><b>Onda en la tierra</b>: la humedad sube sin riego apuntado (pulsos que no están en el registro).</span></li>
           <li><span class="m" style="background:linear-gradient(#C2410C,#D9925F,#2B6CB0)"></span><span><b>Haz de luz</b>: aviso en la última hora (rojo alarma, ámbar aviso, azul decisión).</span></li>
-          <li><span class="m" style="background:#9AA19B"></span><span><b>Gris y LED parpadeando</b>: sonda caída o sin datos. Es un fallo del aparato, no del cultivo.</span></li>
+          <li><span class="m" style="background:#9AA19B"></span><span><b>Gris y LED parpadeando</b>: sonda caída, congelada o sin datos. Es un fallo del aparato, no del cultivo.</span></li>
           <li><span class="m" style="background:#d9480f;border-radius:50%"></span><span><b>Luz roja en la antena</b>: la red de la finca se ha caído.</span></li>
           <li><span class="m" style="background:linear-gradient(90deg,#C2410C 0 30%,transparent 30% 60%,#D9925F 60%)"></span><span><b>Marcas sobre la barra del tiempo</b>: avisos del sector elegido y de toda la finca.</span></li>
         </ul>
       </details>
-      <p class="ayuda-raton">Arrastra para girar · rueda para acercar · toca un sector</p>
+      <div class="ayuda-raton"><span>Arrastra para girar · rueda para acercar · toca un sector</span><button type="button" class="exportar" hidden title="Guarda la maqueta en un fichero glTF 2.0 (.glb) con los identificadores y los tags de cada equipo">Exportar glTF</button></div>
       <p class="sin-3d" hidden>Este navegador no puede dibujar la maqueta 3D (WebGL). El panel y la barra del tiempo siguen funcionando.</p>
       <p class="esperando" hidden>Esperando mensajes del broker…</p>
     </div>
@@ -66,6 +66,7 @@
         <button type="button" class="boton" id="conectar">Conectar</button>
         <button type="button" class="boton sec volver-directo" hidden>Volver al directo</button>
         <p class="d-estado" role="status" data-estado="desconectado">Sin conexión</p>
+        <p class="d-gemelo" role="status" hidden></p>
       </div>
       <div class="d-publicada">
         <p><b>El directo se conecta al broker de tu ordenador</b> (ws://localhost:9001, el Mosquitto del kit). Desde esta página publicada el navegador no lo permite: abre <b>visor/gemelo_3d.html</b> desde la carpeta del kit con Docker en marcha y pulsa «En directo».</p>

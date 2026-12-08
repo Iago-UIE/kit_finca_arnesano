@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { CULTIVO, ESTADOS, COLOR_ESTADO, TINTA_ESTADO, COLOR_NIVEL, TIPO, num } from './textos.js';
 
 const C = hex => new THREE.Color(hex);
@@ -98,7 +99,18 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
     const ledRed = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshStandardMaterial({ color: '#3a3', emissive: '#2f9e44', emissiveIntensity: 1.5 }));
     ledRed.position.set(0.8, 4.45, 0.6);
     caseta.add(muro, tejado, mastil, ledRed);
-    escena.add(caseta);
+    caseta.name = 'pasarela';
+    caseta.userData = { tipo: 'pasarela IoT y antena (supuesta: el dataset no la describe)', avisos_mqtt: ['finca/alerta/red_caida/todos', 'finca/alerta/red_recuperada/todos'] };
+    // Raíz de lo que es la finca (sectores y pasarela): es lo que se exporta a glTF. El terreno, los olivos,
+    // la lluvia y las etiquetas acompañan en pantalla, pero no son equipos.
+    const finca = new THREE.Group();
+    finca.name = 'finca_arnesano';
+    finca.userData = { lugar: 'Arnesano (Lecce, Apulia, Italia)', fuente: 'Soil Moisture, Irrigation Actuator and Weather Dataset (2025), CC BY 4.0',
+        nota: 'Maqueta esquemática: el dataset no da el plano ni las medidas de la finca. 1 unidad = 1 m.',
+        tiempo: { fuente: 'Open-Meteo (ERA5)', tag_mqtt: 'finca/meteo' },
+        clima_invernadero: { equipos: ['STI00001', 'SUI00001', 'STE00001', 'SUE00001'], tag_mqtt: 'finca/invernadero' } };
+    finca.add(caseta);
+    escena.add(finca);
 
     // Lluvia
     const NLL = 2200;
@@ -141,14 +153,19 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
             for (let k = 0; k < 3; k++) add(bolaArbusto, hojaMat, (rnd() - 0.5) * 0.25, 0.34 + k * 0.3, (rnd() - 0.5) * 0.25, 1 - k * 0.15);
             for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, y = 0.3 + rnd() * 0.75; add(baya, bayaMat, Math.cos(a) * 0.36, y, Math.sin(a) * 0.36); }
         }
-        p.userData.fase = rnd() * 6.28;
+        p.fase = rnd() * 6.28;
         return p;
     }
 
     const elegibles = [];
     const sectores = {};
     for (let n = 1; n <= 5; n++) {
-        const g = new THREE.Group(); g.userData.sector = n;
+        const g = new THREE.Group();
+        g.name = `sector${n}`;
+        g.userData = { sector: n, cultivo: CULTIVO[n], modelo_de_suelo: ['TOMATO_SOIL', 'TOMATO_SOIL', 'TOMATO_POT', 'ZUCCHINI_SOIL', 'BLUEBERRY_SOIL'][n - 1],
+            caudal_nominal_l_min: n === 5 ? 0.4 : 1.1,
+            tags_mqtt: { suelo: `finca/sector${n}/suelo`, riego: `finca/sector${n}/riego`, estado: `finca/sector${n}/estado`,
+                         gemelo: n === 3 ? null : `finca/gemelo/sector${n}`, kpi: `finca/gemelo/kpi/sector${n}`, avisos: `finca/alerta/+/sector${n}` } };
         const borde = (w, l, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, l), madera); m.position.set(x, H / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); elegibles.push(m); };
         borde(W, 0.2, 0, -L / 2); borde(W, 0.2, 0, L / 2); borde(0.2, L, -W / 2, 0); borde(0.2, L, W / 2, 0);
         const cultivo = n <= 2 ? 'tomate' : n === 3 ? 'maceta' : n === 4 ? 'calabacin' : 'arandano';
@@ -172,15 +189,21 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
                 const p = planta(cultivo, hojaMat); p.position.set(x + (rnd() - 0.5) * 0.12, H - 0.06, -L / 2 + 0.8 + k * paso); plantas.add(p);
             }
         }
+        plantas.name = 'cultivo';
         g.add(plantas);
         plantas.traverse(o => { if (o.isMesh) elegibles.push(o); });
 
         // Gotero: dos tubos que se vuelven azules al regar, y gotas que saltan
         const tuboMat = new THREE.MeshStandardMaterial({ color: '#2A2F2C', emissive: '#000000', roughness: 0.6 });
+        const gotero = new THREE.Group();
+        gotero.name = `AIRR0000${n}`;
+        gotero.userData = { tipo: 'válvula de riego y línea de goteo', tag_mqtt: `finca/sector${n}/riego`, campos: ['minutos', 'litros', 'valvula'],
+            nota: 'los litros son minutos de válvula abierta × caudal nominal: no hay caudalímetro' };
         for (const x of [-0.95, 0.95]) {
             const t = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, L - 0.6, 6), tuboMat);
-            t.rotation.x = Math.PI / 2; t.position.set(x + 0.28, cultivo === 'maceta' ? H + 0.47 : H - 0.02, 0); g.add(t);
+            t.rotation.x = Math.PI / 2; t.position.set(x + 0.28, cultivo === 'maceta' ? H + 0.47 : H - 0.02, 0); gotero.add(t);
         }
+        g.add(gotero);
         const ND = 140, gotPos = new Float32Array(ND * 3), gotFase = new Float32Array(ND);
         for (let i = 0; i < ND; i++) { gotPos[i * 3] = (i % 2 ? 0.95 : -0.95) + 0.28; gotPos[i * 3 + 2] = (rnd() - 0.5) * (L - 1); gotFase[i] = rnd(); }
         const gotGeo = new THREE.BufferGeometry(); gotGeo.setAttribute('position', new THREE.BufferAttribute(gotPos, 3));
@@ -203,7 +226,12 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
         cabeza.position.set(-W / 2 + 0.55, H + 0.98, L / 2 - 0.55);
         const ledMat = new THREE.MeshStandardMaterial({ color: '#2f9e44', emissive: '#2f9e44', emissiveIntensity: 1.4 });
         const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), ledMat); led.position.set(-W / 2 + 0.55, H + 1.0, L / 2 - 0.47);
-        g.add(poste, cabeza, led);
+        const sonda = new THREE.Group();
+        sonda.name = `SUT0000${n}`;
+        sonda.userData = { tipo: 'sonda de humedad del suelo (con CE y pH: SNPK0000' + n + ')', tag_mqtt: `finca/sector${n}/suelo`,
+            campos: ['humedad', 'ec', 'ph'], unidades: ['% (0-100)', 'µS/cm', 'pH'] };
+        sonda.add(poste, cabeza, led);
+        g.add(sonda);
 
         // Haz de luz del aviso y onda de «subida sin riego apuntado»
         const hazMat = new THREE.MeshBasicMaterial({ color: '#C2410C', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
@@ -221,8 +249,9 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
         div.addEventListener('click', () => alElegir(n));
         const etq = new CSS2DObject(div); etq.center.set(0.5, 1); etq.position.set(0, H + 1.7, -L / 2 + 0.3); g.add(etq);
 
-        escena.add(g);
+        finca.add(g);
         sectores[n] = {
+            adornos: [gotas, charco, aro, sel, haz, onda, etq],          // se ven en pantalla, pero no son equipos: no se exportan
             g, plantas, tierraMat, hojaMat, tuboMat, gotas, gotFase, charco, aroMat, selMat, ledMat, hazMat, ondaMat, onda, div,
             obj: { suelo: SUELO_SECO.clone(), hoja: HOJA[2].clone(), aro: C(COLOR_ESTADO[2]), escalaY: 1, charco: 0, gotas: 0, haz: 0, sel: 0 },
             estado: {}, ondaT: 99,
@@ -339,7 +368,7 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
             ed.hidden = !(valida && e.edad >= 20);
             ed.textContent = ed.hidden ? '' : `dato de hace ${e.edad} min`;
             const chip = d.querySelector('.etq-chip');
-            if (e.sondaCaida) { chip.textContent = 'Sonda caída'; chip.style.background = '#5E6660'; chip.style.color = '#FCFBF7'; }
+            if (e.sondaCaida) { chip.textContent = e.sondaCongelada ? 'Sonda congelada' : 'Sonda caída'; chip.style.background = '#5E6660'; chip.style.color = '#FCFBF7'; }
             else if (e.sinDatos || !valida) { chip.textContent = 'Sin datos'; chip.style.background = '#5E6660'; chip.style.color = '#FCFBF7'; }
             else { chip.textContent = ESTADOS[e.cv]; chip.style.background = COLOR_ESTADO[e.cv]; chip.style.color = TINTA_ESTADO[e.cv]; }
             d.classList.toggle('gris', !valida);
@@ -371,7 +400,7 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
             S.selMat.opacity += (S.obj.sel - S.selMat.opacity) * a;
             S.plantas.scale.y += (S.obj.escalaY - S.plantas.scale.y) * a;
             const amp = 0.03 + 0.09 * ambiente.viento;
-            for (const p of S.plantas.children) p.rotation.z = Math.sin(t * 1.9 + p.userData.fase) * amp;
+            for (const p of S.plantas.children) p.rotation.z = Math.sin(t * 1.9 + p.fase) * amp;
             // riego
             const gm = S.gotas.material;
             gm.opacity += (S.obj.gotas * 0.95 - gm.opacity) * Math.min(1, dt * 8);
@@ -413,5 +442,17 @@ export function crearEscena(contenedor, { alElegir, margenArriba = () => 0 }) {
         capa.render(escena, camara);
     }
 
-    return { actualizar, elegir, tick, encuadrar, gl: renderer };
+    // Guarda la maqueta en glTF 2.0 binario (.glb): la jerarquía finca → sector → equipo, con el identificador
+    // de cada equipo como nombre del nodo y sus tags MQTT en «extras». Es una foto del instante, no el gemelo.
+    async function exportar() {
+        const ocultos = [];
+        for (let n = 1; n <= 5; n++) for (const o of sectores[n].adornos) if (o.visible) { o.visible = false; ocultos.push(o); }
+        try {
+            return await new GLTFExporter().parseAsync(finca, { binary: true, onlyVisible: true });
+        } finally {
+            for (const o of ocultos) o.visible = true;
+        }
+    }
+
+    return { actualizar, elegir, tick, encuadrar, exportar, gl: renderer };
 }

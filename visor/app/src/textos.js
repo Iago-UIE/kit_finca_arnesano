@@ -20,7 +20,7 @@ export const NOTA = {
     2: 'Sin riego desde julio: la humedad casi no cambia y ningún modelo mejora a «igual que ahora».',
     3: 'Sonda rota: marca 0 % todo el tiempo. Por eso no tiene gemelo; solo la vigilan las reglas.',
     4: 'El único sector cuyo riego registrado explica la humedad: el gemelo sabe cuánto sube con cada litro.',
-    5: 'Recibe riegos por pulsos que el contador no apunta: el gemelo los ve como subidas sin causa.',
+    5: 'Recibe riegos por pulsos que no están en el registro de riego: el gemelo los ve como subidas sin causa.',
 };
 
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });

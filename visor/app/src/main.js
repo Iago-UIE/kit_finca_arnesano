@@ -161,9 +161,15 @@ async function arrancar() {
         p.textContent = e === 'conectado'
             ? (mensajes ? `Conectado · ${num(mensajes, 0)} mensajes · el último ${seg <= 1 ? 'ahora mismo' : `hace ${seg} s`}${seg > 10 ? ' (¿está parada la reproducción en Node-RED?)' : ''}` : 'Conectado. Esperando datos: arranca la reproducción en Node-RED (pestaña 1, «▶ Agosto»).')
             : e === 'conectando' ? 'Conectando…'
-            : e === 'error' ? 'No se puede conectar. ¿Está Docker en marcha y el puerto 9001 abierto?'
-            : 'Sin conexión';
+            : e === 'error' ? 'No se puede conectar. ¿Está Docker en marcha y el puerto 9001 abierto? Lo vuelvo a intentar cada 3 s.'
+            : 'Sin conexión con el broker. Lo vuelvo a intentar cada 3 s.';
         $('.volver-directo').hidden = siguiendo || modo !== 'directo';
+        // R4: el estado del servicio del gemelo (mensaje retenido y testamento MQTT), siempre a la vista en directo
+        const g = $('.d-gemelo'), srv = modo === 'directo' && e === 'conectado' ? D.servicio : null;
+        g.hidden = srv === null || srv === undefined;
+        g.dataset.estado = srv ? 'ok' : 'caido';
+        g.textContent = srv ? 'Gemelo en marcha' : 'Gemelo caído: sus previsiones no se actualizan';
+        document.body.dataset.gemelo = srv === false ? 'caido' : '';
     }
     let repintado = null, ultimoRepintado = 0;
     function programarRepintado() {
@@ -178,17 +184,37 @@ async function arrancar() {
         if (ahora - ultimoRepintado > 400) hacer(); else repintado = setTimeout(hacer, 80);
     }
     let ultimaMarca = 0;
+    // Cada conexión tiene un número: lo que diga un socket viejo (por ejemplo, su cierre) ya no cuenta.
+    let generacion = 0, reintento = null;
+    function abrirSocket(url) {
+        const g = ++generacion;
+        clearTimeout(reintento);
+        conexion = conectarMQTT(url, 'finca/#', {
+            alMensaje: (t, p) => {
+                if (g !== generacion) return;
+                mensajes++; ultimoMensaje = Date.now();
+                if (D.mensaje(t, p)) programarRepintado();
+                if (t === 'finca/gemelo/estado') pintarDirecto();
+            },
+            alEstado: e => {
+                if (g !== generacion) return;
+                pintarDirecto(e);
+                // Si el broker se cae (o todavía no ha arrancado), se vuelve a intentar sola cada 3 s, sin perder lo recibido
+                if ((e === 'desconectado' || e === 'error') && modo === 'directo') {
+                    clearTimeout(reintento);
+                    reintento = setTimeout(() => { if (g === generacion && modo === 'directo') abrirSocket(url); }, 3000);
+                }
+            },
+        });
+    }
     function conectar() {
-        if (conexion) conexion.cerrar();
+        if (conexion) { generacion++; conexion.cerrar(); }
         const url = $('#broker').value.trim() || 'ws://localhost:9001';
         D = new EnDirecto(grabacion.umbrales);
         mensajes = 0; ultimoMensaje = 0; siguiendo = true; i = 0;
         $('.esperando').hidden = false;
         pintarDirecto('conectando');
-        conexion = conectarMQTT(url, 'finca/#', {
-            alMensaje: (t, p) => { mensajes++; ultimoMensaje = Date.now(); if (D.mensaje(t, p)) programarRepintado(); },
-            alEstado: e => pintarDirecto(e),
-        });
+        abrirSocket(url);
     }
     function ponerModo(m) {
         if (m === modo) return;
@@ -201,8 +227,9 @@ async function arrancar() {
             $('.d-local').hidden = !PUEDE_DIRECTO; $('.d-publicada').hidden = PUEDE_DIRECTO;
             if (PUEDE_DIRECTO) conectar();
         } else {
+            generacion++; clearTimeout(reintento);
             if (conexion) { conexion.cerrar(); conexion = null; }
-            cajaDirecto.hidden = true; $('.esperando').hidden = true;
+            cajaDirecto.hidden = true; $('.esperando').hidden = true; document.body.dataset.gemelo = '';
             D = grabacion; i = iGrabacion; siguiendo = true;
             pintarMarcas(); aplicar(true);
         }
@@ -251,7 +278,25 @@ async function arrancar() {
     pintarMarcas();
     aplicar(true);
     requestAnimationFrame(bucle);
-    window.__visor = { get i() { return i; }, get sel() { return sel; }, get D() { return D; }, ir: k => { i = k; aplicar(true); }, elegir, ponerModo };
+    // Exportar la maqueta a glTF (solo desde el fichero del kit: una página publicada no puede iniciar descargas)
+    const botonExportar = $('.exportar');
+    if (botonExportar && escena && PUEDE_DIRECTO) {
+        botonExportar.hidden = false;
+        botonExportar.addEventListener('click', async () => {
+            botonExportar.disabled = true;
+            try {
+                const url = URL.createObjectURL(new Blob([await escena.exportar()], { type: 'model/gltf-binary' }));
+                const a = document.createElement('a');
+                a.href = url; a.download = 'finca_arnesano.glb';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } catch (err) { console.error(err); botonExportar.textContent = 'No se pudo exportar'; }
+            botonExportar.disabled = false;
+        });
+    }
+    const aBase64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let k = 0; k < b.length; k += 0x8000) s += String.fromCharCode.apply(null, b.subarray(k, k + 0x8000)); return btoa(s); };
+    window.__visor = { get i() { return i; }, get sel() { return sel; }, get D() { return D; }, ir: k => { i = k; aplicar(true); }, elegir, ponerModo,
+        exportarGLTF: async () => aBase64(await escena.exportar()) };
 }
 
 arrancar();

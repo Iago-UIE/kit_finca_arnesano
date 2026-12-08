@@ -291,10 +291,11 @@ def paneles():
     }
 
     litros = {
-        "type": "bargauge", "title": "Litros que apunta el contador en el rango", "datasource": DS,
+        "type": "bargauge", "title": "Litros de riego en el registro (minutos × caudal nominal)", "datasource": DS,
         "gridPos": {"x": 16, "y": 16, "w": 8, "h": 10},
-        "description": "Suma de litros registrados por sector. El arándano (S5) apenas apunta agua aunque su humedad sube: "
-                       "recibe pulsos que el contador no registra. Hasta que se instale un caudalímetro, su gemelo no puede saber cuánto riega.",
+        "description": "Suma de los litros del registro de riego por sector. No hay caudalímetro: son minutos de válvula abierta por el "
+                       "caudal nominal. Al registro le faltan los riegos de menos de 15 minutos: el 89 % del agua del arándano (S5) y "
+                       "el 48 % de la del calabacín (S4), según la telemetría en bruto de las válvulas (docs/06, apartado 6.8).",
         "targets": [objetivo("A", Q_LITROS)],
         "fieldConfig": {"defaults": {"displayName": "${__field.labels.nombre}", "unit": "suffix: L", "decimals": 0,
                                      "min": 0, "noValue": "0 L", "color": {"mode": "fixed", "fixedColor": "#2B6CB0"}},

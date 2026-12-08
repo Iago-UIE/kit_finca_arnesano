@@ -12,10 +12,12 @@ residuo** comparados con el protocolo de la S09, un **panel de Grafana** que se 
 Es el mismo esquema que la práctica de Helsinki (broker → Node-RED → InfluxDB → Grafana), pero con
 datos agrícolas reales y la lógica del proyecto.
 
-**Documentación técnica** (CONOPS, requisitos con su trazabilidad, despliegue, verificación…): carpeta
-[`docs/`](docs/README.md). **Pruebas automáticas**: `sh scripts/probar.sh` (o `scripts\probar.ps1` en
-Windows). **Demo con fallos provocados**: botones ⚡ de la pestaña 1 de Node-RED (guion en
-[`docs/07_despliegue.md`](docs/07_despliegue.md#78-demostración-de-extremo-a-extremo-con-fallos-provocados)).
+**Documentación técnica** (resumen, CONOPS, requisitos, diseño, interfaces, maqueta, modelos, despliegue,
+verificación): carpeta [`docs/`](docs/README.md). **Pruebas automáticas**: `sh scripts/probar.sh` (o
+`scripts\probar.ps1` en Windows). **Comprobar la cadena en marcha**: `docker compose exec gemelo python
+verificar.py`. **Demo con fallos provocados**: botones ⚡ de la pestaña 1 de Node-RED (guion en
+[`docs/07_despliegue.md`](docs/07_despliegue.md#78-demostración-de-extremo-a-extremo-con-fallos-provocados);
+resultado medido el 3-dic en [`docs/08_verificacion.md`](docs/08_verificacion.md)).
 
 ## Contenido
 
@@ -29,8 +31,7 @@ kit-finca/
 │   ├── flujo_finca_arnesano.json    el flujo completo (5 pestañas); se carga solo al arrancar
 │   ├── Dockerfile                   Node-RED 4.1 oficial + node-red-contrib-influxdb + el flujo y el token
 │   ├── arrancar.sh                  carga el flujo si el volumen no tiene uno con nodos; si hay uno tuyo, no lo toca
-│   ├── flows_cred.json              el token de InfluxDB del laboratorio (lab-finca-token-0001)
-│   └── pestanas_4_y_5.json          solo las pestañas 4 y 5, para quien ya tiene importadas las otras
+│   └── flows_cred.json              el token de InfluxDB del laboratorio (lab-finca-token-0001)
 ├── python/                          el gemelo digital
 │   ├── fao56.py                     ET0 FAO-56 Penman-Monteith (horaria y al momento)
 │   ├── datos.py                     del CSV de 10 min a series horarias limpias por sector
@@ -44,6 +45,8 @@ kit-finca/
 │   ├── entrenar_gemelo.py           entrena, evalúa y exporta → modelos/gemelo.json + resultados/
 │   ├── evaluar_explotacion.py       detectores en datos no vistos, causas de las alarmas, KPI de la demo
 │   ├── evaluar_asistente.py         conjunto dorado, saneado de salidas sucias, respaldo y registro
+│   ├── verificar.py                 comprueba la cadena en marcha, punto por punto (docker compose exec gemelo python verificar.py)
+│   ├── comprobar_riego_bruto.py     compara el riego del registro con la telemetría en bruto de las válvulas
 │   ├── ver_sindy.py                 ejecuta solo SINDy y explica la ecuación
 │   ├── probar_pinn.py               entrena solo la PINN y dibuja el relleno de huecos
 │   ├── modelos/gemelo.json          los modelos ya entrenados
@@ -55,7 +58,9 @@ kit-finca/
 │   └── generar_vista_decision.py         regenera la vista para quien decide
 ├── visor/                           maqueta 3D del gemelo (three.js), sin instalar nada
 │   ├── gemelo_3d.html               doble clic: reproduce agosto; con Docker en marcha, también en directo
+│   ├── maqueta/finca_arnesano.glb   la maqueta en glTF 2.0, con el identificador y los tags de cada equipo
 │   ├── app/                         su código fuente (npm install && npm run build)
+│   ├── pruebas/                     pruebas de la maqueta, del directo y de la exportación glTF
 │   └── herramientas/                graban agosto con el código del kit y lo compactan para el visor
 ├── registro/                        aquí escribe el asistente su registro de solo añadir (asistente.jsonl)
 ├── scripts/
@@ -64,7 +69,7 @@ kit-finca/
 │   └── copia_seguridad.* · restaurar.*   copia y restauración de InfluxDB, Node-RED y Grafana
 ├── pruebas/                         pruebas del flujo de Node-RED (node --test) y del gemelo (pytest)
 ├── docs/                            documentación técnica de la rúbrica y trazabilidad
-└── capturas/                        cómo se ve cada pestaña y la página del asistente
+└── capturas/                        cómo se ve cada pestaña y la página del asistente; vivo/: el ensayo del 3-dic
 ```
 
 ## El sistema y sus subsistemas
@@ -121,6 +126,15 @@ kit-finca/
    - el **asistente** en <http://localhost:1880/asistente>: «¿cuándo tengo que regar el arándano?»;
    - MQTT Explorer conectado a `localhost:1883`, suscrito a `finca/#`;
    - InfluxDB en <http://localhost:8086> (usuario `lab`, contraseña `lab-finca-2026`) → *Data Explorer* → bucket `finca`.
+6. **Comprueba la cadena entera con una orden** (unos 30 s; no hay que instalar nada):
+
+   ```
+   docker compose exec gemelo python verificar.py --con-fallo
+   ```
+
+   Repasa el broker, los sensores, la sombra digital, el gemelo, las órdenes, el asistente, los avisos (provoca
+   una caída de red y mira que se avise), InfluxDB y las 19 consultas de Grafana. Dice qué funciona y qué no, y
+   deja el resultado en `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del despliegue.
 
 ### Si Node-RED sale vacío
 
@@ -136,19 +150,23 @@ Si aun así lo ves vacío, tienes dos salidas:
 - **Empezar Node-RED de cero** (borra solo lo de Node-RED; InfluxDB y Grafana no se tocan):
   `docker compose rm -sf nodered`, `docker volume rm kit-finca_nodered_data` y `docker compose up -d`.
 
-### Si ya tenías el kit montado (versión anterior, con 4 pestañas)
+### Si ya tenías una versión anterior del kit
 
-1. Descomprime este zip **encima** de la carpeta anterior (o en una carpeta nueva con el mismo nombre
-   `kit-finca`): Docker reutiliza los volúmenes y conservas la paleta, el flujo y el token.
-   **No uses `docker compose down -v`**: borraría los datos.
-2. `docker compose up -d --build`. Se reconstruye el gemelo (KPI, asistente) y Grafana arranca con la
-   fuente de datos *Finca InfluxDB (Flux)* y el panel del gemelo ya creados.
-3. En Node-RED: doble clic en la pestaña *4 · Gemelo e IA* → *Delete* → **Deploy**.
-4. Menú ☰ → *Import* → `node-red/pestanas_4_y_5.json` → **Deploy**. Usa el broker y la InfluxDB que ya
-   tienes configurados, así que no hace falta volver a pegar el token.
-5. (Opcional) En la pestaña 2, doble clic en el nodo de depuración *cuarentena* → *Output*: **complete msg
-   object** → *Done* → **Deploy**. Así se ve el motivo de cada lectura descartada en vez de «undefined».
-   En el flujo completo ya viene así.
+Descomprime este zip **encima** de la carpeta anterior (o en una carpeta nueva llamada `kit-finca`): Docker
+reutiliza los volúmenes y conservas los datos de InfluxDB y Grafana. **No uses `docker compose down -v`**:
+borraría los datos. Después, en la carpeta del kit:
+
+```
+docker compose rm -sf nodered
+docker volume rm kit-finca_nodered_data
+docker compose up -d --build
+docker compose restart mosquitto gemelo
+```
+
+Las tres primeras órdenes hacen que Node-RED cargue el flujo nuevo (borran solo el volumen de Node-RED). La
+cuarta hace que Mosquitto lea su configuración nueva y que el servicio cargue los modelos y el código nuevos.
+Para saber si el flujo cargado es el actual: `docker compose exec gemelo python verificar.py` lo dice en el
+bloque 3.
 
 ### Velocidad y hora
 
@@ -181,10 +199,15 @@ Si aun así lo ves vacío, tienes dos salidas:
 | `finca/asistente/respuesta` | `id, pregunta, filtros, origen (ia/reglas/vacio), respuesta, confianza, evidencia, ignorado, versiones, registro_n, actua_sobre_la_finca: false` | 1 |
 | `finca/gemelo/estado` | modelos cargados y sus ecuaciones (retenido; `en_marcha: false` si el servicio se cae) | 1 |
 
+QoS 1 significa «al menos una vez»: el mismo mensaje puede llegar repetido. El servicio del gemelo y la maqueta
+reconocen un aviso o una pregunta repetidos y no los cuentan dos veces. Cada pulsación de un botón del asistente
+lleva un identificador distinto.
+
 ## Measurements en InfluxDB (bucket `finca`)
 
 | Measurement | Campos | Etiquetas |
 |---|---|---|
+| `crudo` | `humedad, ec, ph` tal como llegan, antes de validar; `ts_origen` (la hora de la medida) | `sector` |
 | `suelo` | `humedad, ec, ph, clase` | `sector, cultivo` |
 | `riego` | `minutos, litros, valvula` | `sector, cultivo` |
 | `meteo` | `temp, hr, lluvia, viento, radiacion, presion` | `fuente` |
@@ -217,8 +240,10 @@ Clases: 0 Peligro (< PMP) · 1 Estrés (< MADP) · 2 Óptimo (< CC) · 3 Exceso 
 | `riego_sin_efecto` | 30 min de válvula abierta, suelo por debajo de capacidad de campo y la humedad no sube 2 puntos | alarma |
 | `sonda_caida` | la sonda marca 0 % durante 6 h | alarma |
 | `sonda_congelada` | la sonda repite el mismo valor durante 48 h | aviso |
-| `sin_datos` | más de 2 h sin una humedad válida en un sector | alarma |
+| `sonda_recuperada` | una sonda caída o congelada vuelve a medir | info |
+| `sin_datos` | más de 2 h sin una humedad válida en un sector (o sigue callado 30 min después de volver la red) | alarma |
 | `red_caida` | 3 sectores o más sin datos a la vez (la pasarela o el Wi-Fi, no una sonda) | alarma |
+| `datos_recuperados` · `red_recuperada` | vuelven las lecturas | info |
 | `gemelo_sube` | la humedad sube más de lo que explica el gemelo en 3 lecturas seguidas (¿riego no registrado o lluvia?) | aviso |
 | `gemelo_baja` | la humedad baja más de lo que prevé el gemelo en 3 lecturas seguidas (¿fuga, drenaje o sonda?) | alarma |
 | `gemelo_sube_1h` | en la última hora la humedad ha subido más de lo que prevé el gemelo, 3 lecturas seguidas (escalón: ¿un riego que no está en el registro?) | aviso |
@@ -226,10 +251,11 @@ Clases: 0 Peligro (< PMP) · 1 Estrés (< MADP) · 2 Óptimo (< CC) · 3 Exceso 
 
 Cada alerta salta una vez y se rearma cuando la situación se corrige (histéresis de 2 puntos), como el
 protocolo del detector del turbofán. Las del gemelo (pestaña 4) usan el residuo del modelo en vez de un
-umbral fijo. Residuo de 10 min: banda de ±4 desviaciones robustas (MAD) con un mínimo de 2 puntos. Residuo
+umbral fijo, y se rearman cuando el residuo vuelve a su banda o cambia de signo. Residuo de 10 min: banda de ±4 desviaciones robustas (MAD) con un mínimo de 2 puntos. Residuo
 a 1 h (lo que prevé el gemelo desde la lectura de hace una hora, sin asimilar entre medias): banda elegida
-con un **presupuesto de carga de alarmas** de 1 aviso al día por sector en el entrenamiento (±4,5 pp en el
-calabacín, ±2 pp en el arándano). Por qué hacen falta las dos escalas: ver *Detectores de residuo* más abajo.
+con un **presupuesto de carga de alarmas** de 1 aviso al día por sector con los datos con los que se ajusta el modelo desplegado (±4,5 pp en el
+calabacín, ±2 pp en el arándano; en la comparación con datos no vistos la banda se recalcula con el tramo de
+entrenamiento y sale ±5,0 pp en el calabacín). Por qué hacen falta las dos escalas: ver *Detectores de residuo* más abajo.
 
 ### Lo que sale en la demo de agosto (25-jul → 1-sep-2025)
 
@@ -240,15 +266,21 @@ calabacín, ±2 pp en el arándano). Por qué hacen falta las dos escalas: ver *
 | `peligro` | 2 | S2 (5-ago) y S1 (24-ago): tomate en suelo seco sin riego (19 %) |
 | `sonda_caida` | 1 | S3: la sonda marca 0 % toda la temporada |
 | `red_caida` / `red_recuperada` | 7 / 5 | varios sectores se callan a la vez |
-| `sin_datos` / `datos_recuperados` | 6 / 9 | huecos de un solo sector |
+| `sin_datos` / `datos_recuperados` | 9 / 9 | huecos de un solo sector, o un sector que sigue callado al volver la red |
 | lecturas en cuarentena | 15 | 14 de S5 y 1 de S4, con humedad por encima de 100 % |
 | `gemelo_sube` / `gemelo_baja` | 8 | 5 en el calabacín y 3 en el arándano (residuo de 10 min) |
-| `gemelo_sube_1h` / `gemelo_baja_1h` | 162 | 58 en el calabacín y 104 en el arándano: los pulsos de riego que no están en el registro |
+| `gemelo_sube_1h` / `gemelo_baja_1h` | 182 | 58 en el calabacín y 124 en el arándano: los riegos que no están en el registro |
+
+En total, 269 avisos. El 3-dic-2026 se reprodujo agosto entero por el broker, Node-RED y el servicio del gemelo
+y salieron los mismos 269, idénticos a los de la grabación (`docs/08_verificacion.md`, tabla 8.5).
 
 Qué se puede contar con esto en la presentación:
 
 - **El calabacín pasa mucho tiempo por debajo de su umbral de riego (80 %).** La regla pide riego 41 veces.
-  Es justo lo que el gemelo tiene que explicar: o el umbral es demasiado alto o el riego no basta.
+  O el umbral es demasiado alto o el riego no basta. Ojo: la regla mira el registro de riego, y a ese registro
+  le falta la mitad de los riegos del calabacín (ver *El riego que el registro no trae*).
+- **Al registro de riego le falta el 89 % del agua del arándano.** El gemelo lo señaló con su residuo y la
+  telemetría en bruto de la válvula lo confirma. Es el hallazgo principal del proyecto.
 - **Los cortes de datos llegan en varios sectores a la vez.** Eso apunta a la pasarela o al Wi-Fi, el punto
   más frágil del sistema, más que a una sonda concreta.
 - **La sonda del sector 3 está muerta.** Por eso el sistema necesita detectar fallos de sensor y no solo
@@ -286,12 +318,14 @@ edad del dato junto al valor.
 | Gemelo · Último dato hace (R4) | los mismos dos indicadores de vida del panel técnico |
 | Qué hacer en cada sector | **Qué hacer** (regar ya · regar en las próximas 6 h · no regar: sobra agua · revisar la sonda · nada), humedad, horas hasta regar (o «más de 72 h»), humedad prevista a 24 h, los 3 KPI con su umbral en color, hora de la finca del último dato, edad y «CADUCADO» (R1-R3) |
 | Avisos que piden una decisión | solo alarmas y decisiones, con el tipo en palabras |
-| Litros que apunta el contador | litros registrados por sector en el rango: el arándano casi no apunta agua aunque su humedad sube |
+| Litros de riego en el registro | minutos de válvula × caudal nominal, por sector (no hay caudalímetro). Al registro le faltan los riegos de menos de 15 min: casi todos los del arándano |
 
 «Qué hacer» se decide en la consulta, por este orden: sonda caída, sin datos o dato caducado → *revisar la sonda*
 (no se decide con ese sector); peligro o humedad ya bajo el umbral de riego → *regar ya*; el gemelo prevé llegar al
 umbral en 6 h o menos → *regar en las próximas 6 h*; exceso o saturación → *no regar*; si no, *nada que hacer*.
-Las consultas Flux se han comprobado con el analizador oficial de Flux (sintaxis y tipos). Para cambiar la vista,
+Las consultas Flux se han comprobado con el analizador oficial de Flux (sintaxis y tipos), y todos los campos
+que usan existen en lo que Node-RED escribe. **No se han ejecutado contra InfluxDB con esta versión**:
+`verificar.py` las ejecuta todas y dice cuál falla. Para cambiar la vista,
 edita `grafana/generar_vista_decision.py` y ejecútalo (`python grafana/generar_vista_decision.py`): Grafana la
 recarga sola en 30 s. Los dos paneles se enlazan entre sí (arriba a la derecha).
 
@@ -428,12 +462,17 @@ clic en Chrome, Edge o Firefox, sin Docker ni instalar nada.
 
 - **Grabación de agosto** (sin Docker): reproduce la demo del 25-jul al 1-sep-2025. La grabación sale del propio
   código del kit (las funciones de Node-RED del flujo y el núcleo del gemelo con `modelos/gemelo.json`), así que
-  enseña los mismos avisos que la demo en vivo: 8 alarmas de residuo de 10 min y 162 de 1 h, 43 «regar», la red
+  enseña los mismos avisos que la demo en vivo: 8 alarmas de residuo de 10 min y 182 de 1 h, 43 «regar», la red
   caída, la sonda del S3… Arranca el 13 de agosto a las 07:10 con el calabacín (S4) seleccionado.
 - **En directo** (con Docker en marcha): conecta al Mosquitto del kit por WebSocket (`ws://localhost:9001`),
   se suscribe a `finca/#` y pinta lo que llega. Pulsa **▶ Demo: agosto** en Node-RED y lo verás moverse.
   Solo funciona abriendo el fichero desde tu ordenador (una página publicada en internet no puede hablar con tu
   `localhost`). Los avisos no son retenidos: si conectas a mitad de la demo, solo verás los que salten desde entonces.
+  En directo dice además si el servicio del gemelo está en marcha o caído, y si se cae el broker lo indica y
+  vuelve a conectar sola cada 3 s.
+- **Exportar glTF** (botón de la esquina, al abrir el fichero del kit): descarga la maqueta en formato estándar,
+  con el identificador y los tags MQTT de cada sonda y cada válvula. El kit ya trae una exportada y validada en
+  `visor/maqueta/finca_arnesano.glb` (`docs/05_maqueta.md`).
 
 Qué se ve:
 
@@ -442,10 +481,10 @@ Qué se ve:
 | Tierra más oscura | más húmeda (la humedad de la sonda) |
 | Borde de color y etiqueta | estado del cultivo según su umbral: Peligro · Estrés · Óptimo · Exceso · Saturación |
 | Plantas amarillentas y caídas | estrés o peligro |
-| Gotas y tubo azul | riego apuntado por el contador (litros) |
+| Gotas y tubo azul | riego que consta en el registro (litros = minutos × caudal nominal) |
 | Onda en la tierra | la humedad sube 6 puntos o más en 10 min sin riego apuntado ni lluvia (los pulsos del arándano) |
 | Haz de luz | aviso en la última hora: rojo alarma, ámbar aviso, azul decisión |
-| Gris y LED de la sonda parpadeando | sonda caída o sin datos más de 2 h: fallo del aparato, no del cultivo |
+| Gris y LED de la sonda parpadeando | sonda caída, congelada o sin datos más de 2 h: fallo del aparato, no del cultivo |
 | Luz roja en la antena de la caseta | tres sectores o más sin lectura a la vez (red caída) |
 | Sol, cielo y lluvia | la hora y el tiempo de ese momento (radiación, lluvia y viento del CSV) |
 
@@ -509,7 +548,8 @@ Y para contrastar: **persistencia** («dentro de 24 h, igual que ahora») y un *
 
 Partición temporal: se entrena con el pasado y se prueba con lo que viene después. El sector 3 no entra
 (su sonda marca 0) y el arándano (S5) solo se usa desde septiembre, porque en agosto recibe riegos por
-pulsos que no aparecen en el registro del actuador.
+pulsos que no aparecen en el registro de riego. Los periodos, las condiciones de cada uno y los límites de
+validez de cada modelo están en las fichas de [`docs/06_modelos.md`](docs/06_modelos.md).
 
 | RMSE de la previsión (puntos de humedad) | Persistencia | FAO-56 | FAO-56 + RLS | SINDy | ML |
 |---|---|---|---|---|---|
@@ -547,6 +587,9 @@ Lo que se puede contar:
 - **Cada sector prevé con el modelo que ganó en su prueba** (`modelo_prevision` en `gemelo.json`):
   SINDy en el arándano (habilidad 0,58 frente a la persistencia) y FAO-56 + RLS en el calabacín (0,06:
   apenas aporta, y el KPI de habilidad lo dirá en línea).
+- **Ojo con el rango validado.** El modelo del arándano se calibró y se probó en septiembre, sin riego y con la
+  humedad por debajo del 53 %. En la demo de agosto trabaja con riego y entre el 53 y el 87 %: fuera de ese
+  rango. Por eso su habilidad en línea es −6,4 y el panel lo marca.
 
 ### Cómo funciona el servicio
 
@@ -590,6 +633,7 @@ cd python
 pip install pysindy paho-mqtt tzdata
 python entrenar_gemelo.py                 # unos minutos en CPU (la PINN es lo que más tarda)
 python entrenar_gemelo.py --sin-pinn      # en segundos, sin PyTorch
+python entrenar_gemelo.py --solo-umbrales # no reentrena: recalcula las bandas de residuo y los avisos de la demo
 docker compose restart gemelo             # (desde la carpeta del kit) para que el servicio cargue los nuevos
 ```
 
@@ -602,6 +646,7 @@ python evaluar_explotacion.py       # detectores, causas de las alarmas, KPI de 
 python evaluar_asistente.py         # conjunto dorado, saneado, respaldo, registro y respuestas de ejemplo
 python asistente.py --traducir "¿cuándo tengo que regar el arándano?"   # solo la traducción a filtros
 python asistente.py --esquema       # el esquema JSON de salida (el contrato)
+python comprobar_riego_bruto.py     # el riego del registro frente a la telemetría en bruto (resultados/riego_bruto.md)
 ```
 
 Para ver el servicio en tu terminal en vez de en Docker: `docker compose stop gemelo` y después
@@ -653,19 +698,47 @@ horaria sube más de 1,5 pp sin riego registrado ni lluvia (etiqueta por regla f
 | Detector | S4: eventos detectados | S4: avisos/semana | S5: eventos detectados | S5: avisos/semana |
 |---|---|---|---|---|
 | Umbral + confirmación, residuo de 10 min (el de Node-RED) | 0 de 27 | 0,3 | 0 de 65 | 0,6 |
-| **Umbral + confirmación, residuo a 1 h** | **15 de 27 (56 %)** | **3,7** | **49 de 65 (75 %)** | 19,7 |
+| **Umbral + confirmación, residuo a 1 h** | **15 de 27 (56 %)** | **3,7** | **52 de 65 (80 %)** | 23,5 |
 | EWMA (λ = 0,2, umbral p99) | 10 de 27 | 5,8 | 65 de 65 | 114 |
 | CUSUM (k = 0,5σ, umbral p99) | 0 de 27 | 0 | 21 de 65 | 10,2 |
 | Isolation Forest (umbral p99) | 17 de 27 | 13,6 | 48 de 65 | 30,8 |
 
 - El residuo de 10 min **no ve los escalones**: un riego sin registrar deja una sola lectura rara y el
   gemelo la asimila. A 1 h el escalón dura una hora y la misma regla de 3 lecturas lo caza.
-- EWMA e Isolation Forest detectan más, pero con 6 a 114 avisos por semana: nadie los atendería (carga de
-  alarmas, ISA-18.2). CUSUM degenera porque la sonda está cuantizada a 1 punto (la σ robusta sale ≈ 0).
+- EWMA detecta todos los eventos de S5, pero con 114 avisos por semana (y en S4 detecta menos: 10 de 27).
+  Isolation Forest detecta dos más en S4 a cambio de casi cuatro veces más avisos. Nadie atendería esa carga
+  (carga de alarmas, ISA-18.2). CUSUM degenera porque la sonda está cuantizada a 1 punto (la σ robusta sale ≈ 0).
 - **Decisión**: dos escalas de umbral + confirmación, con la banda de 1 h elegida para dar como mucho
   1 aviso al día en el entrenamiento (`resultados/curva_avisos_1h.png`). En el arándano da ~3 al día en
-  agosto porque el problema es real y diario: el registro de riego está incompleto. Se arregla midiendo
-  (caudalímetro), no subiendo el umbral.
+  agosto porque el problema es real y diario: el registro de riego está incompleto. Se arregla dándole al
+  modelo el riego que le falta, no subiendo el umbral.
+- **Cambio del 3-dic-2026**: la regla se rearma también cuando el residuo cambia de signo sin pasar por la
+  banda (antes no lo hacía y se callaba avisos). Con la regla anterior la fila en negrita daba 49 de 65 y
+  19,7 avisos por semana en S5. Las bandas no cambian.
+
+### El riego que el registro no trae (`comprobar_riego_bruto.py`)
+
+El CSV del kit sale de la capa procesada del dataset, y esa capa **descarta los riegos de menos de 15 minutos**
+(README del dataset, §5.1). El arándano se riega justo así. Comparando con la telemetría en bruto de las válvulas
+(`raw_actuators.csv`, solo los registros observados físicamente) en la demo de agosto:
+
+| | S4 calabacín | S5 arándano |
+|---|---|---|
+| Aperturas de la válvula en bruto | 284 (7,5 al día; 7 min de mediana) | 582 (15 al día; 5 min de mediana) |
+| Minutos de riego: bruto / registro | 2156 / 1112 | 3294 / 362 |
+| **Falta en el registro** | **48 %** | **89 %** |
+| Saltos de humedad de 6 pp con la válvula abierta en ese tramo o en el anterior | 114 de 171 (67 %; por azar, 23 %) | 485 de 656 (74 %; por azar, 47 %) |
+| Saltos explicados por el registro | 22 | 20 |
+
+![Arándano, 13-ago-2025: humedad, riego en bruto y riego en el registro](python/resultados/riego_bruto_s5.png)
+
+El residuo del gemelo llevaba desde el principio señalando «agua que el registro no explica». No era una fuga
+ni faltaba un caudalímetro: el dato estaba incompleto, y una fuente que ningún modelo había visto lo confirma.
+Límite: con 15 pulsos al día casi cualquier hora tiene un riego cerca, así que esto confirma la causa, no mide
+la precisión de los avisos; y un 19 % de los saltos no tiene apertura ni en bruto.
+
+Para repetirlo con el dataset: `python comprobar_riego_bruto.py --bruto <dataset>/01_raw_data/raw_irrigation_actuators/raw_actuators.csv`.
+Sin el dataset usa `resultados/riego_bruto_10min.csv`, que ya viene calculado.
 
 ### Asistente gobernado (S12, parte C · `asistente.py`, pestaña 5)
 
@@ -715,13 +788,15 @@ objetos, acciones) cumplen el invariante, y con el proveedor caído el asistente
   sino drenaje o redistribución del agua del gotero. Por eso SINDy descarta los términos de ET0 y el
   balance FAO-56 (que solo drena por encima de capacidad de campo, 90 %) no la explica. El mínimo diario
   cae a las 05:00 (21 de 38 días), justo antes del riego, y pasa unas 11 h al día por debajo de su umbral
-  de riego (80 %) con 1,45 riegos al día de 16 min de mediana.
+  de riego (80 %). El registro le apunta 1,45 riegos al día de 16 min de mediana; la telemetría en bruto,
+  7,5 aperturas al día de 7 min.
 - **Arándano (S5): +14 pp/h de media a las 06:00 cada día sin riego registrado** y una caída de ~9 pp entre
   las 18 y las 20 h. A 10 minutos se ve qué es: riego por pulsos, entre 11 y 18 saltos al día de más de
-  15 puntos (de 68 a 98 %), mientras el registro apunta 0 o 6,4 L al día (`resultados/patron_s5.png`).
+  15 puntos (de 68 a 98 %), mientras el registro apunta 0 o 6,4 L al día (`resultados/patron_s5.png`). La
+  telemetría en bruto lo confirma: 15 aperturas al día de 5 min, de 06:00 a 18:00.
   En agosto el gemelo no puede prever S5; en septiembre, sin riego, lo prevé muy bien (habilidad 0,58).
 - **Tomates en suelo (S1, S2): se regaron de abril a junio (S2: 10 028 L en junio) y el último riego es de
-  julio.** Hipótesis: el ciclo del cultivo terminó. En agosto su humedad (16-24 %) está siempre por debajo
+  julio (en bruto, la última apertura es del 15-jul).** Hipótesis: el ciclo del cultivo terminó. En agosto su humedad (16-24 %) está siempre por debajo
   del MADP (40 %); la decisión es preguntar si sigue habiendo cultivo, no regar.
 - **Tomate en maceta (S3): la sonda marca 0 %** (8 538 lecturas): disponibilidad 0 %, sin gemelo.
 
@@ -744,8 +819,9 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Nivel de madurez y límites
 
-- **Nivel demostrado: predictivo en el arándano** (prevé el secado a 24-72 h con habilidad 0,58 en datos no
-  vistos) y **descriptivo/diagnóstico en el resto** (estado, KPI, alarmas con su causa probable).
+- **Nivel demostrado: predictivo en el arándano, solo cuando no se riega** (prevé el secado a 24-72 h con
+  habilidad 0,58 en datos no vistos, de septiembre) e **informativo en el resto** (estado, KPI, alarmas con su
+  causa probable). Por el flujo de datos es una **sombra digital** con una persona en el lazo de retorno.
 - **No llega a prescriptivo**: en el arándano el gemelo no sabe cuánto sube la humedad con un riego (el
   registro no lo explica) y en el calabacín su previsión apenas mejora a la persistencia (0,06). Recomendar
   una dosis sería inventar. **No será autónomo por diseño**: el asistente y el gemelo solo leen; el riego lo
@@ -753,9 +829,10 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 - **Norma frente a hipótesis**: la ET0 FAO-56 Penman-Monteith es una norma; las ecuaciones del suelo, las
   causas de las alarmas y las etiquetas de los eventos son hipótesis ajustadas a estos datos; los umbrales
   agronómicos vienen del README del dataset y no están validados con el agrónomo.
-- **Tres datos que habría que medir**:
-  1. **Caudal real del riego en S5** (caudalímetro, cada 10 min). Si falla, el residuo a 1 h y la
-     disponibilidad lo delatan.
+- **Tres datos que harían falta**:
+  1. **El riego completo de S4 y S5.** Ya existe: está en la telemetría en bruto de las válvulas. Hay que
+     reconstruirlo sin el filtro de 15 minutos. Un caudalímetro daría además los litros reales (hoy son
+     minutos × caudal nominal).
   2. **Una segunda sonda en S4** a otra profundidad o distancia del gotero (cada 10 min), para separar
      redistribución y secado. Si falla, el gemelo sigue con una sonda y el KPI de disponibilidad avisa.
   3. **Fechas del ciclo de cada cultivo** (siembra, fin, arranque), una vez por semana a mano. Sin ellas,
@@ -763,8 +840,20 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 - **Lo que NO se debe decidir con este modelo**: la dosis de riego del arándano; nada en S1, S2 y S3;
   regar el calabacín según la previsión a 24 h (habilidad < 0,1); y ningún cambio automático de consignas.
 
+### Lo que no se ha comprobado
+
+- **InfluxDB, Grafana y el despliegue con Docker no se han ejecutado con esta versión.** Lo comprobado el
+  3-dic es la cadena broker → Node-RED → gemelo, lo que Node-RED escribe y la validez de las consultas. La orden
+  `docker compose exec gemelo python verificar.py --con-fallo` cierra ese hueco y deja la evidencia escrita.
+- Los guiones de copia y restauración, el asistente con un modelo de lenguaje real y abrir el `.glb` en Blender.
+
+La lista completa de límites, con lo que significa cada uno y su siguiente paso, está en
+[`docs/08_verificacion.md`](docs/08_verificacion.md) (tablas 8.7 y 8.8).
+
 ### Lo que queda
 
+0. **Reconstruir el riego de S4 y S5 desde la telemetría en bruto** y recalibrar: es lo que permitiría prever
+   el arándano en temporada de riego.
 1. **Reglas v1.1 del asistente** con los 6 fallos del conjunto ciego, y volver a pasar los dos conjuntos.
 2. **Probar un LLM local** (Ollama) con el mismo conjunto dorado y comparar `ia` frente a `reglas` (S12, C2).
 3. **Modelo de redistribución para S4** (dos compartimentos: bulbo del gotero y resto del suelo) para explicar

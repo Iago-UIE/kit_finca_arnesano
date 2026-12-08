@@ -129,8 +129,16 @@ class Historial:
             self.abierta["b"][n] = float(b)
 
     def alerta(self, d):
-        if d.get("ts"):
-            self.alertas.append(d)
+        """Apunta un aviso. Llegan con QoS 1 («al menos una vez»), así que el mismo aviso puede llegar dos
+        veces: se reconoce por (ts, sector, tipo) y no se cuenta de nuevo."""
+        if not d.get("ts"):
+            return False
+        clave = (d.get("ts"), d.get("sector"), d.get("tipo"))
+        for a in list(self.alertas)[-30:]:
+            if (a.get("ts"), a.get("sector"), a.get("tipo")) == clave:
+                return False
+        self.alertas.append(d)
+        return True
 
     # ------------------------------------------------------------------ consultas
     def entre(self, desde, hasta):

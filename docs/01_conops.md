@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Estado |
 |---|---|---|---|---|
-| A1 · CONOPS, OV-1 y tabla de capacidades | 1.0 | 27-nov-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
+| A1 · CONOPS, OV-1 y tabla de capacidades | 1.1 | 3-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
 
 ## 1.1 El problema
 
@@ -14,7 +14,9 @@ en decisiones**. Al analizar la temporada de 2025 aparecen cinco hechos que nadi
 
 1. El calabacín (S4) pasa mucho tiempo por debajo de su umbral de riego. La regla de riego lo pide 41 veces
    en la demo de agosto.
-2. El arándano (S5) se moja a pulsos que el contador no apunta. Su humedad sube sin riego registrado.
+2. El arándano (S5) se riega a pulsos de 5 minutos, unos 15 al día, y **el registro de riego no los trae**: le
+   falta el 89 % de los minutos de riego de agosto. Lo delató el gemelo y lo confirmó la telemetría en bruto de
+   la válvula (§6.8).
 3. La sonda del tomate en maceta (S3) apenas da lecturas en primavera (≈ 7 % de las esperadas) y desde julio
    marca 0 %: está averiada.
 4. Los cortes de datos llegan en varios sectores a la vez. Apuntan a la pasarela o al wifi, no a una sonda.
@@ -27,6 +29,16 @@ modelo para decidirlo**.
 
 > **Ayudar al responsable de riego a decidir cuándo regar cada sector y a detectar a tiempo los fallos del
 > riego y de las sondas, diciendo siempre cuánto puede fiarse del dato y del modelo.**
+
+*Tabla 1.0. La decisión que el gemelo quiere mejorar. Fuente: elaboración propia.*
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Qué decisión mejora? | **Cuándo regar cada sector**, y cuándo **no decidir** porque el dato o el modelo no son fiables |
+| ¿Para quién? | Para el responsable de riego de la finca (U1). El dataset da para cada sector un umbral de humedad para empezar a regar y otro para parar [8]: una regla así depende de que la sonda mida bien, y la de S3 está averiada desde julio |
+| ¿Cómo se sabría que ha mejorado? | En una finca en marcha: menos horas de estrés por sector (KPI 1) con la misma agua, y ningún día decidido con una sonda averiada o con datos caducados. Se compararía una campaña con gemelo con la anterior |
+| ¿Qué se puede medir hoy, con un registro histórico? | No la mejora, porque no se puede regar el pasado. Sí lo que la hace posible: que el fallo se avisa a tiempo (tabla 1.4), que la previsión mejora a «mañana igual que hoy» donde se usa, y que cada valor lleva la edad de su dato |
+| ¿Qué queda fuera? | Cuánto regar, regar automáticamente y la fertirrigación (§1.8) |
 
 El gemelo **recomienda y avisa; no riega**. La persona sigue programando el riego (ver §1.7). El activo es la
 finca de Arnesano. Como no hay acceso a su plataforma IoT, se usa un simulador: el registro real de la
@@ -42,7 +54,7 @@ midiendo en directo. La guía lo admite: «el activo (o su simulador)».
 | U1 | **Responsable de riego** (usuario principal) | Cuándo regar cada sector y si puede fiarse del dato | Estado de cada sector, horas hasta el umbral de riego, qué hacer, avisos de decisión y edad del dato | Vista para quien decide (Grafana), avisos MQTT, asistente, maqueta 3D |
 | U2 | Técnico de instrumentación y riego | Qué sonda, gotero o pasarela reparar, y con qué urgencia | Avisos de sonda caída o congelada, sin datos, red caída y riego sin efecto, con su causa probable | Avisos MQTT, panel técnico |
 | U3 | Responsable del gemelo (analista) | Si el modelo sigue valiendo y cuándo reentrenarlo | Habilidad y disponibilidad (KPI), residuos, registro del asistente, resultados de validación | Panel técnico, `python/resultados/` |
-| U4 | Dirección de la finca | En qué invertir (caudalímetro, segunda sonda) y si el riego cumple | Indicadores, litros apuntados y evidencias de lo que falla | Vista para quien decide, informe |
+| U4 | Dirección de la finca | En qué invertir (segunda sonda, caudalímetro) y si el riego cumple | Indicadores, litros apuntados y evidencias de lo que falla | Vista para quien decide, informe |
 
 Sistemas externos: la **plataforma IoT del ensayo** (sondas `SUT0000n` y `SNPK0000n`, válvulas `AIRR0000n`,
 clima interior `STI`/`SUI`) y el **servicio meteorológico** (Open-Meteo, ERA5). Los dos están representados
@@ -58,7 +70,7 @@ por el reproductor del CSV (§1.9).
 | E2 | Decisión de riego | Humedad bajo el umbral de inicio 30 min con la válvula cerrada | Aviso `regar` (nivel decisión) con la humedad y el umbral | U1 decide si riega |
 | E3 | Sonda averiada | La sonda marca 0 % durante 6 h (S3 desde julio) | Aviso `sonda_caida`; el sector pasa a «revisar la sonda: no decidir con este dato» | U2 revisa la sonda; U1 no decide con ese sector |
 | E4 | Riego que no llega | 30 min de válvula abierta y la humedad no sube 2 puntos | Aviso `riego_sin_efecto` (¿gotero atascado?) | U2 revisa la línea |
-| E5 | Agua que nadie ha puesto | La humedad sube más de lo que explica el gemelo durante 1 h (S5) | Aviso de residuo a 1 h con su causa probable | U3 lo analiza; U4 valora instalar un caudalímetro |
+| E5 | Agua que nadie ha puesto | La humedad sube más de lo que explica el gemelo durante 1 h (S5) | Aviso de residuo a 1 h con su causa probable | U3 lo contrasta con la telemetría en bruto de la válvula y corrige el registro |
 | E6 | Corte de comunicación | Tres sectores o más sin datos a la vez, o el servicio del gemelo se cae | Aviso `red_caida`, datos marcados como caducados y el testamento MQTT (LWT) en el panel | U2 revisa la pasarela; U1 no decide hasta que vuelvan los datos |
 | E7 | Pregunta en lenguaje natural | «¿Cuándo tengo que regar el arándano?» | Respuesta con evidencia, origen y confianza; nunca actúa | U1 o U4 |
 | E8 | «¿Y si…?» | El responsable pide un escenario | Simula 72 h sin riego, un riego ahora o una ola de calor, y da las horas hasta el umbral, el estrés y la marchitez | U1 planifica |
@@ -77,7 +89,7 @@ escalera de madurez de la S01 [1].*
 | CAP-02 | Clasificar el estado agronómico de cada sector y guardar el histórico | Sombra digital + InfluxDB | U1 | Ver de un vistazo qué sector está en estrés o en peligro | Imprescindible | 2 |
 | CAP-03 | Prever la humedad y las horas hasta el umbral de riego | Servicio del gemelo (balance FAO-56, SINDy) | U1 | Anticipar el riego. En el arándano mejora a «mañana igual que hoy» (habilidad 0,58) | Imprescindible | 3 |
 | CAP-04 | Avisar a quien corresponde, con confirmación | Reglas y vigilante (Node-RED) | U1, U2 | Que actúe la persona correcta sin inundarla de avisos (3 lecturas e histéresis) | Imprescindible | 2 |
-| CAP-05 | Detectar lo que el modelo no explica y dar su causa probable | Detectores de residuo | U2-U4 | Descubrió que el arándano recibe pulsos que el contador no apunta | Deseable | 3 |
+| CAP-05 | Detectar lo que el modelo no explica y dar su causa probable | Detectores de residuo | U2-U4 | Descubrió que al registro de riego le falta el 89 % del agua del arándano y el 48 % de la del calabacín | Deseable | 3 |
 | CAP-06 | Medir la confianza: frescura del dato, disponibilidad y habilidad del gemelo | KPI y reglas R1-R4 | U1, U3 | Saber cuándo **no** decidir con el gemelo | Imprescindible | 2-3 |
 | CAP-07 | Simular escenarios «¿y si…?» sin tocar la finca | Escenarios del gemelo | U1 | ¿Cuántas horas aguanta un sector sin regar en una ola de calor? | Deseable | 4 (parcial) |
 | CAP-08 | Responder en lenguaje natural sin actuar | Asistente gobernado | U1, U4 | Consultar sin saber Grafana, con evidencia y sin inventar cifras | Deseable | 2-3 |
@@ -107,8 +119,8 @@ correcta no es «¿en qué nivel estoy?», sino «¿qué nivel necesita mi objet
 
 | Sector | Nivel objetivo | Nivel alcanzado | Por qué |
 |---|---|---|---|
-| S5 arándano | 3 · predictivo | **3** | Prevé el secado a 24-72 h con habilidad 0,58 en datos no vistos |
-| S4 calabacín | 3 · predictivo | 2 · informativo | Prevé, pero apenas mejora a la persistencia (habilidad 0,06). Su previsión no se usa para decidir |
+| S5 arándano | 3 · predictivo | **3, solo cuando no se riega** | Prevé el secado a 24-72 h con habilidad 0,58 en datos no vistos (septiembre). En agosto, con riego, la habilidad es −6,4: el modelo no conoce el riego |
+| S4 calabacín | 3 · predictivo | 2 · informativo | Prevé, pero apenas mejora a la persistencia (habilidad 0,06). Su previsión no se usa para decidir. Se calibró con un registro al que le falta la mitad del riego |
 | S1, S2 tomate al aire libre | 2 · informativo | 2 | Sin riego desde julio: no hay dinámica que prever. Estado, avisos y KPI en casi tiempo real |
 | S3 tomate en maceta | 2 · informativo | 0 · no es un gemelo | La sonda apenas mide en primavera y marca 0 % desde julio. Solo se detecta y se avisa del fallo |
 | Escenarios y recalibración en línea | 4 · integral (parcial) | Demostrado, sin validar | Simula «¿y si…?» y recalibra un parámetro en línea (RLS), pero no hay datos para validar los escenarios |
@@ -122,13 +134,14 @@ una decisión de diseño, no una carencia. Tiene cuatro motivos:
 
 1. **No hay válvula a la que mandar.** El activo se reproduce desde un registro histórico, y una orden no
    cambiaría el pasado.
-2. **Los modelos no permiten dosificar.** En S5 el gemelo no sabe cuánta agua entra (los pulsos no se
-   apuntan) y en S4 su previsión apenas mejora a la persistencia. Recomendar una dosis sería inventar.
+2. **Los modelos no permiten dosificar.** En S5 el gemelo no sabe cuánta agua entra (sus pulsos no están en
+   el registro) y en S4 su previsión apenas mejora a la persistencia. Recomendar una dosis sería inventar.
 3. **Un riego automático equivocado cuesta más que uno manual tardío.** Encharcar el arándano o secar el
    calabacín pierde cosecha. Avisar una hora tarde, no.
 4. **Gobernanza (S12).** Nada del nivel 4 escribe en el actuador. El asistente y el gemelo solo leen.
 
-Condiciones para cerrar el lazo automáticamente en el futuro: caudalímetro en S5, habilidad ≥ 0,3 sostenida
+Condiciones para cerrar el lazo automáticamente en el futuro: el riego reconstruido desde la telemetría en
+bruto y un caudalímetro en S5, habilidad ≥ 0,3 sostenida
 30 días en el sector y enclavamientos (no actuar con dato caducado, tope de litros al día, mando manual
 prioritario y válvula cerrada si se pierde el gemelo).
 
@@ -141,7 +154,7 @@ prioritario y válvula cerrada si se pierde el gemelo).
 | Los 5 sectores del ensayo, temporada del 9-feb al 27-sep-2025 (reproducción del registro real) | Conexión en directo con la plataforma IoT real: no hay acceso. Se sustituye por el reproductor, con la misma interfaz MQTT |
 | Humedad, CE y pH del suelo, telemetría de válvulas (minutos y litros) y tiempo (ERA5) | Fertirrigación: los canales N, P, K y pH de la unidad compartida no tienen calidad suficiente para modelarlos |
 | Modelos por sector con dato válido (S1, S2, S4 y S5) | S3: sonda averiada; solo se detecta el fallo |
-| Recomendar **cuándo** regar (horas hasta el umbral) | Recomendar **cuánto** regar: sin caudal real en S5 y con poca habilidad en S4 |
+| Recomendar **cuándo** regar (horas hasta el umbral) | Recomendar **cuánto** regar: con el registro de riego incompleto en S4 y S5, ningún modelo sabe cuánto sube la humedad con un riego |
 | Avisos, KPI, escenarios, asistente, maqueta 3D y paneles | Actuación automática sobre las válvulas (§1.7) |
 | Una sonda por sector, supuesta representativa | Heterogeneidad dentro del bancal: haría falta más de una sonda por sector |
 
@@ -154,9 +167,9 @@ sus servicios, los cuatro usuarios y el lazo de retorno con una persona en medio
 
 ## 1.10 Contraste del CONOPS con alguien ajeno al proyecto
 
-> **Pendiente de hacer.** Este apartado se rellena después de enseñar el CONOPS a alguien que no haya
-> participado en el proyecto (propuesta: la sesión de trabajo del 2 de diciembre, o una persona que cultive).
-> Hay que anotar lo que diga, no lo que se esperaba oír.
+> **Sin hacer.** Este apartado se rellena después de enseñar el CONOPS a alguien que no haya participado en el
+> proyecto (un compañero de otro grupo o una persona que cultive). Hay que anotar lo que diga, no lo que se
+> esperaba oír. Mientras la tabla 1.7 esté vacía, el contraste cuenta como no hecho.
 
 Preguntas para el contraste:
 
@@ -174,7 +187,7 @@ Preguntas para el contraste:
 
 ## 1.11 Evolución desde la propuesta de la S01
 
-La propuesta de la S01 [Borrador S01] planteaba un gemelo del sistema de riego de un invernadero que decidía
+La propuesta de la S01 [21] planteaba un gemelo del sistema de riego de un invernadero que decidía
 cada 6 h si regar y cuánto, con actuación automática dentro de un rango de seguridad. El objetivo era reducir
 el consumo un 20 % frente al riego por horario.
 
@@ -182,7 +195,7 @@ el consumo un 20 % frente al riego por horario.
 
 | En la S01 | Ahora | Motivo |
 |---|---|---|
-| Decidir si regar y **con qué volumen**, cada 6 h | Recomendar **cuándo** regar (horas hasta el umbral), con cada lectura | Los datos no explican la dosis: los pulsos de S5 no se registran y S4 tiene poca habilidad |
+| Decidir si regar y **con qué volumen**, cada 6 h | Recomendar **cuándo** regar (horas hasta el umbral), con cada lectura | Los datos no explican la dosis: al registro le faltan los pulsos de S5 y S4 tiene poca habilidad |
 | Actuación automática sobre la electroválvula | Recomendación con una persona en el lazo | §1.7: no hay válvula real y el error automático es caro |
 | Éxito: −20 % de agua | Éxito: anticipación, detección de fallos y confianza medida (tabla 1.4) | El ahorro no se puede medir sobre un registro histórico |
 | Nodos ESP32 por wifi, propios | Plataforma IoT del ensayo, simulada por el reproductor | Se usan los datos reales del ensayo de Arnesano (CC BY 4.0) |

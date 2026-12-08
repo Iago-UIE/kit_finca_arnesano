@@ -62,11 +62,18 @@ async function interaccion(nav) {
     await pag.close();
 }
 
-async function directo(nav) {
+function brokerLocal() {
     const aedes = require('aedes')();
     const net = require('node:net'), http = require('node:http'), ws = require('websocket-stream');
     const tcp = net.createServer(aedes.handle).listen(1883);
     const web = http.createServer(); ws.createServer({ server: web }, aedes.handle); web.listen(9001);
+    const publicar = (topic, payload, qos = 0, retain = false) => aedes.publish({ topic, payload: JSON.stringify(payload), qos, retain }, () => {});
+    const parar = () => new Promise(r => { tcp.close(); web.close(); aedes.close(r); });
+    return { publicar, parar };
+}
+
+async function directo(nav) {
+    let broker = brokerLocal();
     const grabacion = path.join(__dirname, '..', 'herramientas', 'grabacion.jsonl');
     if (!fs.existsSync(grabacion)) { console.log('(falta herramientas/grabacion.jsonl: node herramientas/grabar.js)'); fallos++; return; }
     const filas = []; let fila = null;
@@ -81,14 +88,37 @@ async function directo(nav) {
     await pag.goto(VISOR); await listo(pag);
     await pag.click('.modo button[data-modo="directo"]');
     await pag.waitForTimeout(1500);
-    for (const f of filas) { for (const [t, p] of f) aedes.publish({ topic: t, payload: JSON.stringify(p), qos: 0, retain: false }, () => {}); await new Promise(r => setTimeout(r, 60)); }
+    for (const f of filas) { for (const [t, p] of f) broker.publicar(t, p); await new Promise(r => setTimeout(r, 60)); }
     await pag.waitForTimeout(1500);
     const r = await pag.evaluate(() => ({ n: window.__visor.D.n, hora: document.querySelector('.r-hora').textContent, estado: document.querySelector('.d-estado').textContent }));
     comprobar(r.n === filas.length, `directo: ${r.n} de ${filas.length} pasos recibidos`);
     comprobar(r.hora === '07:50' && /Conectado/.test(r.estado), `directo: muestra el último paso (${r.hora}) y el estado de la conexión`);
-    comprobar(e.length === 0, `directo sin errores${e.length ? ' → ' + e.join(' | ') : ''}`);
+    // R4: el estado del servicio del gemelo (mensaje retenido) y su testamento MQTT se ven en la maqueta
+    broker.publicar('finca/gemelo/estado', { en_marcha: true }, 1, true); await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(() => { const g = document.querySelector('.d-gemelo'); return !g.hidden && /en marcha/.test(g.textContent); }),
+        'directo: dice que el servicio del gemelo está en marcha');
+    broker.publicar('finca/gemelo/estado', { en_marcha: false }, 1, true); await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(() => /caído/.test(document.querySelector('.d-gemelo').textContent) && document.body.dataset.gemelo === 'caido'),
+        'directo: el testamento del gemelo se ve como «Gemelo caído»');
+    // QoS 1 puede repetir un mensaje: el mismo aviso dos veces se apunta una sola
+    const ultimoTs = filas[filas.length - 1][0][1].ts;
+    const aviso = { ts: ultimoTs, sector: 'sector2', cultivo: 'tomate (suelo)', humedad: 19, tipo: 'peligro', nivel: 'alarma', mensaje: 'Peligro (aviso de prueba)' };
+    const antes = await pag.evaluate(() => window.__visor.D.d.alertas.length);
+    broker.publicar('finca/alerta/peligro/sector2', aviso, 1); broker.publicar('finca/alerta/peligro/sector2', aviso, 1);
+    await pag.waitForTimeout(400);
+    comprobar(await pag.evaluate(a => window.__visor.D.d.alertas.length === a + 1, antes), 'directo: un aviso que llega repetido se apunta una sola vez');
+    // el broker se cae y vuelve: la maqueta lo dice y se reconecta sola sin perder lo que ya tenía
+    await broker.parar(); await pag.waitForTimeout(1200);
+    const caido = await pag.evaluate(() => document.querySelector('.d-estado').textContent);
+    comprobar(/Sin conexión|No se puede conectar/.test(caido) && /intentar/.test(caido), `directo: con el broker caído lo dice («${caido.slice(0, 40)}…»)`);
+    broker = brokerLocal();
+    await pag.waitForFunction(() => /Conectado/.test(document.querySelector('.d-estado').textContent), null, { timeout: 15000 }).catch(() => {});
+    const vuelta = await pag.evaluate(() => ({ estado: document.querySelector('.d-estado').textContent, n: window.__visor.D.n }));
+    comprobar(/Conectado/.test(vuelta.estado) && vuelta.n === filas.length, `directo: al volver el broker se reconecta sola y conserva los ${vuelta.n} pasos`);
+    const e2 = e.filter(x => !/WebSocket|ws:\/\//.test(x));
+    comprobar(e2.length === 0, `directo sin errores${e2.length ? ' → ' + e2.join(' | ') : ''}`);
     await pag.close();
-    tcp.close(); web.close(); aedes.close();
+    await broker.parar();
 }
 
 (async () => {

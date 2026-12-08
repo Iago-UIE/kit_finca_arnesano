@@ -272,3 +272,16 @@ body[data-modo="directo"] .modo button[data-modo="directo"]::before { background
 /* en directo el tiempo lo marca el broker: sin reproducir ni velocidad */
 body[data-modo="directo"] .play, body[data-modo="directo"] .velocidad { display: none; }
 body[data-modo="directo"] .linea { grid-template-columns: minmax(0, 1fr); }
+
+/* botón de exportar la maqueta (solo en el fichero del kit: una página publicada no puede iniciar descargas) */
+.ayuda-raton { display: flex; align-items: center; gap: 10px; }
+.exportar { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--linea); background: var(--sup); color: var(--tinta); font-size: 12.5px; font-weight: 500; }
+.exportar[hidden] { display: none; }
+
+/* estado del servicio del gemelo en directo (R4) */
+.d-gemelo { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--linea); background: var(--sup); font-size: 13px; font-weight: 500; }
+.d-gemelo[hidden] { display: none; }
+.d-gemelo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2f9e44; }
+.d-gemelo[data-estado="caido"] { color: var(--alarma); border-color: var(--alarma); }
+.d-gemelo[data-estado="caido"]::before { background: var(--alarma); }
+body[data-gemelo="caido"] .p-cifras { opacity: .45; }

@@ -4,8 +4,8 @@
 #     python docs/herramientas/trazabilidad.py --comprobar (falla si hay huecos en la trazabilidad)
 # Estados: Cumple · Parcial · Pendiente (la prueba aún no se ha hecho) · No cumple
 
-version: "1.0"
-fecha: "2026-11-27"
+version: "1.1"
+fecha: "2026-12-03"
 
 capacidades:   # docs/01_conops.md, tabla 1.3
   CAP-01: {nombre: "Adquirir y validar los datos del campo, con su calidad y su hora", prioridad: Imprescindible}
@@ -35,28 +35,34 @@ componentes:   # docs/03_diseno.md
   COMP-13: {nombre: "Despliegue y operación", donde: "docker-compose.yml, Dockerfiles, node-red/arrancar.sh, scripts/"}
 
 pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demostración | inspección
-  PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por topic y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (25-nov): 5472 filas en 8,9 s; avisos de residuo a 1 h 58 en S4 y 104 en S5, iguales a gemelo.json; regenerado idéntico"}
-  PRU-02: {nombre: "Validación y cuarentena con valores límite", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 3 casos, 12 valores límite"}
-  PRU-03: {nombre: "Clasificación agronómica en los umbrales de cada cultivo", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 5 cultivos × 9 valores, estado retenido"}
-  PRU-04: {nombre: "Reglas de alerta con secuencias de lecturas", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 8 secuencias (regar, peligro, sonda caída y congelada, riego sin efecto, formato)"}
-  PRU-05: {nombre: "Vigilante: sin datos y red caída", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): sin datos a los 130 min, red caída única y avisos de vuelta"}
-  PRU-06: {nombre: "ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): 0,63 ± 0,02 mm/h de día y ≈ 0 de noche"}
-  PRU-07: {nombre: "Error de previsión y habilidad en el periodo de prueba", tipo: análisis, donde: "python/entrenar_gemelo.py → resultados/metricas.csv", resultado: "Hecha: S5 habilidad 0,58; S4 0,06; S1 y S2 sin cambio"}
-  PRU-08: {nombre: "Relleno de huecos de 72 h (PINN frente a lineal y FAO-56)", tipo: análisis, donde: "python/probar_pinn.py → resultados/resumen.md", resultado: "Hecha: PINN 1,21 pp frente a lineal 2,62 y FAO-56 2,00"}
-  PRU-09: {nombre: "Detectores de residuo en datos no vistos", tipo: análisis, donde: "python/evaluar_explotacion.py → resultados/detectores.csv", resultado: "Hecha: residuo a 1 h 15/27 en S4 (3,7/semana) y 49/65 en S5"}
-  PRU-10: {nombre: "Definición de los tres KPI y de la frescura con datos sintéticos", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): estrés, disponibilidad, habilidad sin dato y caducado"}
-  PRU-11: {nombre: "Escenarios: no cambian el estado y responden en el sentido físico", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): estado intacto; más ET0 seca antes; más litros retrasan el umbral"}
-  PRU-12: {nombre: "Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias", tipo: análisis, donde: "python/evaluar_asistente.py → resultados/asistente.md", resultado: "Hecha: desarrollo F0,5 = 1,00; ciego F0,5 = 0,83; 9 salidas sucias controladas"}
-  PRU-13: {nombre: "Registro encadenado: detecta una fila alterada", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): detecta la fila 3 alterada; la cadena sigue al reabrir"}
-  PRU-14: {nombre: "Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio", tipo: automática, donde: "pruebas/arranque_nodered.sh", resultado: "Pasa (27-nov): 5 de 5 casos"}
-  PRU-15: {nombre: "Despliegue en otra máquina (PC Windows del autor)", tipo: demostración, donde: "docs/07_despliegue.md · capturas/", resultado: "Hecha el 23-nov en el PC Windows del autor (5 contenedores en marcha); falta archivar la captura"}
-  PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, donde: "visor/pruebas/", resultado: "Pasa (27-nov): 22 comprobaciones, con 84 de 84 pasos en directo"}
-  PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (27-nov): 19 de 19 consultas válidas"}
-  PRU-18: {nombre: "Fallos provocados en directo: sonda, red y servicio del gemelo", tipo: demostración, donde: "docs/07_despliegue.md §7.8 · pruebas/flujo.test.js", resultado: "Parte automática pasa (27-nov): 4 pruebas de fallos provocados en pruebas/flujo.test.js. Falta ensayar el guion en directo"}
-  PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, donde: "scripts/copia_seguridad.* · scripts/restaurar.*", resultado: "Pendiente: scripts escritos; probar en el PC del autor"}
-  PRU-20: {nombre: "Trazabilidad completa en los dos sentidos", tipo: automática, donde: "docs/herramientas/trazabilidad.py --comprobar", resultado: "Pasa (27-nov): sin huecos; la comprobación detecta un hueco provocado"}
-  PRU-21: {nombre: "Maqueta glTF válida y con los tags de cada elemento", tipo: automática, donde: "visor/pruebas/", resultado: "Pendiente: la maqueta glTF está por hacer"}
-  PRU-22: {nombre: "Revisión de credenciales y accesos", tipo: inspección, donde: "docs/04_interfaces.md · seguridad", resultado: "Hecha (27-nov): broker anónimo y token en el repositorio (ver REQ-33)"}
+  PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por tema y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (3-dic): 5472 filas en 4,8 s; 269 avisos (182 de residuo a 1 h: 58 en S4 y 124 en S5, iguales a gemelo.json); regenerada idéntica byte a byte"}
+  PRU-02: {nombre: "Validación, cuarentena y lago de datos con valores límite", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 4 casos, 12 valores límite; la lectura fuera de rango queda en bruto con su valor"}
+  PRU-03: {nombre: "Clasificación agronómica en los umbrales de cada cultivo", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 5 cultivos × 9 valores, estado retenido"}
+  PRU-04: {nombre: "Reglas de alerta con secuencias de lecturas", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 10 secuencias (regar, peligro, sonda caída, congelada y recuperada, riego sin efecto, residuo con cambio de signo, formato)"}
+  PRU-05: {nombre: "Vigilante: sin datos y red caída", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (3-dic): 4 casos; sin datos a los 130 min, red caída única, avisos de vuelta y sector que sigue callado tras volver la red"}
+  PRU-06: {nombre: "ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): 0,63 ± 0,02 mm/h de día y ≈ 0 de noche"}
+  PRU-07: {nombre: "Error de previsión y habilidad en el periodo de prueba", tipo: análisis, donde: "python/entrenar_gemelo.py → resultados/metricas.csv", resultado: "Hecha (22-nov): S5 habilidad 0,58; S4 0,06; S1 y S2 sin cambio"}
+  PRU-08: {nombre: "Relleno de huecos de 72 h (PINN frente a lineal y FAO-56)", tipo: análisis, donde: "python/probar_pinn.py → resultados/resumen.md", resultado: "Hecha (22-nov): PINN 1,21 pp frente a lineal 2,62 y FAO-56 2,00"}
+  PRU-09: {nombre: "Detectores de residuo en datos no vistos", tipo: análisis, donde: "python/evaluar_explotacion.py → resultados/detectores.csv", resultado: "Hecha (3-dic, con la regla corregida): residuo a 1 h 15 de 27 en S4 (3,7 avisos/semana) y 52 de 65 en S5 (23,5/semana). Antes de corregir: 49 de 65 y 19,7"}
+  PRU-10: {nombre: "Definición de los tres KPI y de la frescura con datos sintéticos", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): estrés, disponibilidad, habilidad sin dato y caducado"}
+  PRU-11: {nombre: "Escenarios: no cambian el estado y responden en el sentido físico", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): estado intacto; más ET0 seca antes; más litros retrasan el umbral"}
+  PRU-12: {nombre: "Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias", tipo: análisis, donde: "python/evaluar_asistente.py → resultados/asistente.md", resultado: "Hecha (22-nov): desarrollo F0,5 = 1,00; ciego F0,5 = 0,83; 9 salidas sucias controladas"}
+  PRU-13: {nombre: "Registro encadenado: detecta una fila alterada", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): detecta la fila 3 alterada; la cadena sigue al reabrir"}
+  PRU-14: {nombre: "Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio", tipo: automática, donde: "pruebas/arranque_nodered.sh", resultado: "Pasa (3-dic): 5 de 5 casos"}
+  PRU-15: {nombre: "Despliegue en otra máquina (PC Windows del autor)", tipo: demostración, donde: "docs/07_despliegue.md · capturas/", resultado: "Hecha el 23-nov en el PC Windows del autor (5 contenedores en marcha). Falta archivar la captura y repetirla con la versión de la entrega"}
+  PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, donde: "visor/pruebas/probar_visor.js", resultado: "Pasa (3-dic): 27 comprobaciones; 84 de 84 pasos en directo, estado del gemelo, aviso repetido y reconexión tras caer el broker"}
+  PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (3-dic): 19 de 19 consultas válidas; todos sus campos existen en lo que Node-RED escribe"}
+  PRU-18: {nombre: "Fallos provocados en directo: sonda, red, pulso y servicio del gemelo", tipo: demostración, donde: "docs/08_verificacion.md §8.4 · pruebas/flujo.test.js", resultado: "Hecha (3-dic) sobre Mosquitto, Node-RED y el servicio en marcha, sin Docker: tabla 8.4. Falta repetirla en el PC del autor con InfluxDB y Grafana"}
+  PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, donde: "scripts/copia_seguridad.* · scripts/restaurar.*", resultado: "Pendiente: guiones escritos; sin ejecutar"}
+  PRU-20: {nombre: "Trazabilidad completa en los dos sentidos", tipo: automática, donde: "docs/herramientas/trazabilidad.py --comprobar", resultado: "Pasa (3-dic): sin huecos; la comprobación detecta un hueco provocado"}
+  PRU-21: {nombre: "Maqueta glTF válida y con los tags de cada elemento", tipo: automática, donde: "visor/pruebas/exportar_maqueta.js", resultado: "Pasa (3-dic): validador de Khronos, 0 errores y 0 avisos; 11 comprobaciones de jerarquía y tags"}
+  PRU-22: {nombre: "Revisión de credenciales y accesos", tipo: inspección, donde: "docs/04_interfaces.md §4.7", resultado: "Hecha (3-dic): broker sin usuario y token en el repositorio (ver REQ-33)"}
+  PRU-23: {nombre: "Mensajes repetidos (QoS 1): avisos, preguntas y escenarios", tipo: automática, donde: "pruebas/test_modelos.py · visor/pruebas/probar_visor.js", resultado: "Pasa (3-dic): 3 pruebas y 1 en la maqueta. En vivo: la misma pregunta dos veces da una fila en el registro"}
+  PRU-24: {nombre: "Qué sale hacia el modelo de lenguaje y qué pasa si no contesta", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (3-dic): solo salen el esquema, la fecha y la pregunta; con el proveedor caído responden las reglas"}
+  PRU-25: {nombre: "Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación", tipo: demostración, donde: "docs/08_verificacion.md §8.4", resultado: "Hecha (3-dic): 113 018 mensajes en 18 min 24 s; los 113 005 guardados, idénticos; 269 avisos con QoS 1 y ninguno repetido; 88 009 puntos escritos sin conflictos de tipo"}
+  PRU-26: {nombre: "Comprobación de la cadena desplegada, punto por punto", tipo: automática, donde: "python/verificar.py", resultado: "Pasa en parte (3-dic, sin Docker): 22 comprobaciones de broker, sensores, sombra, gemelo, órdenes, asistente y avisos. InfluxDB y Grafana: sin ejecutar"}
+  PRU-27: {nombre: "Riego en la telemetría en bruto frente al registro procesado", tipo: análisis, donde: "python/comprobar_riego_bruto.py → resultados/riego_bruto.md", resultado: "Hecha (3-dic): al registro le falta el 89 % del riego de S5 y el 48 % del de S4"}
+  PRU-28: {nombre: "Caída del broker con la demo en marcha", tipo: demostración, donde: "docs/08_verificacion.md §8.4", resultado: "Hecha (3-dic, sin Docker): reconexión sola en 5 s; se pierden las lecturas de ese rato y el vigilante avisa del hueco"}
 
 requisitos:
   # ---------------------------------------------------------------- CAP-01 · adquirir y validar
@@ -69,9 +75,9 @@ requisitos:
     verificacion: Prueba
     capacidades: [CAP-01]
     componentes: [COMP-01, COMP-02]
-    pruebas: [PRU-01]
+    pruebas: [PRU-01, PRU-25]
     estado: Cumple
-    evidencia: "grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados."
+    evidencia: "grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados. En vivo (3-dic): los mismos mensajes, idénticos uno a uno."
   - id: REQ-02
     nombre: Reproducción configurable
     tipo: Funcional
@@ -83,7 +89,7 @@ requisitos:
     componentes: [COMP-01]
     pruebas: [PRU-01, PRU-18]
     estado: Cumple
-    evidencia: "Botones ▶ Demo: agosto (200 ms/fila, ≈ 18 min) y ▶ Temporada (100 ms/fila, hora original)."
+    evidencia: "Medido el 3-dic: 5472 filas en 18 min 24 s, con 200,2 ms por fila (p95: 201,4). Con la temporada completa, Node-RED escribe cada punto con su hora de 2025 pasada a UTC (2025-02-09 00:00 local = 2025-02-08 23:00 UTC)."
   - id: REQ-03
     nombre: Validación y cuarentena
     tipo: Datos
@@ -105,9 +111,9 @@ requisitos:
     verificacion: Inspección
     capacidades: [CAP-01, CAP-02]
     componentes: [COMP-03, COMP-05]
-    pruebas: [PRU-18]
-    estado: Cumple
-    evidencia: "Data Explorer de InfluxDB tras la demo. Bucket finca sin retención (infinita)."
+    pruebas: [PRU-25, PRU-26]
+    estado: Parcial
+    evidencia: "El 3-dic Node-RED escribió 88 009 puntos con el token, la organización y el bucket correctos y sin conflictos de tipo, contra un programa que habla la API de escritura de InfluxDB 2. Falta archivar la comprobación con InfluxDB real (verificar.py)."
   # ---------------------------------------------------------------- CAP-02 · clasificar
   - id: REQ-05
     nombre: Clase agronómica
@@ -131,9 +137,9 @@ requisitos:
     verificacion: Prueba
     capacidades: [CAP-03]
     componentes: [COMP-06]
-    pruebas: [PRU-01]
+    pruebas: [PRU-01, PRU-25]
     estado: Cumple
-    evidencia: "grabar.js: el núcleo del servicio responde a cada lectura válida; 8,9 s para 5472 filas."
+    evidencia: "19 977 salidas para 19 977 lecturas válidas. En vivo: 43 ms de mediana, 48 ms en el p95 y 128 ms como máximo."
   - id: REQ-07
     nombre: Previsión mejor que la persistencia
     tipo: Modelo
@@ -230,7 +236,7 @@ requisitos:
     componentes: [COMP-04]
     pruebas: [PRU-04, PRU-01]
     estado: Cumple
-    evidencia: "PRU-04: caída a la lectura 36, congelada a la 289 (288 repeticiones) y recuperación. Agosto: S3."
+    evidencia: "PRU-04: caída a la lectura 36, congelada a la 289 y aviso de recuperación en los dos casos. Agosto: S3. En vivo: congelada provocada en 59 s y recuperada en 4,6 s."
   - id: REQ-15
     nombre: Sin datos y red caída
     tipo: Funcional
@@ -242,7 +248,7 @@ requisitos:
     componentes: [COMP-04]
     pruebas: [PRU-05, PRU-18]
     estado: Cumple
-    evidencia: "PRU-05: sin_datos a los 130 min y un único red_caida. Agosto: 7 red_caida y 6 sin_datos. Queda demostrarlo en directo (PRU-18)."
+    evidencia: "PRU-05: sin_datos a los 130 min y un único red_caida. Agosto: 7 red_caida y 9 sin_datos. En vivo (PRU-18): los dos avisos en 2,6 s de demo, que son 130 min de finca."
   - id: REQ-16
     nombre: Formato y entrega de las alertas
     tipo: Interfaz
@@ -252,9 +258,9 @@ requisitos:
     verificacion: Inspección
     capacidades: [CAP-04]
     componentes: [COMP-04, COMP-05]
-    pruebas: [PRU-01]
+    pruebas: [PRU-01, PRU-25]
     estado: Cumple
-    evidencia: "PRU-04 comprueba topic, QoS 1, sin retener y los seis campos; 246 alertas de agosto con el esquema completo."
+    evidencia: "PRU-04 comprueba tema, QoS 1, sin retener y los seis campos. En vivo: 269 avisos recibidos con QoS 1, ninguno repetido, y 269 puntos en la medida alerta."
   - id: REQ-17
     nombre: Carga de avisos acotada
     tipo: Rendimiento
@@ -266,7 +272,7 @@ requisitos:
     componentes: [COMP-07, COMP-08]
     pruebas: [PRU-09]
     estado: Cumple
-    evidencia: "Banda ±4,5 pp en S4 y ±2 pp en S5 (resultados/curva_avisos_1h.png)."
+    evidencia: "Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27)."
   # ---------------------------------------------------------------- CAP-05 · lo que el modelo no explica
   - id: REQ-18
     nombre: Detección del agua no registrada
@@ -277,9 +283,9 @@ requisitos:
     verificacion: Análisis
     capacidades: [CAP-05]
     componentes: [COMP-08, COMP-04]
-    pruebas: [PRU-09, PRU-01]
+    pruebas: [PRU-09, PRU-01, PRU-27]
     estado: Cumple
-    evidencia: "Residuo a 1 h: 15 de 27 en S4 (3,7 avisos/semana) y 49 de 65 en S5."
+    evidencia: "Residuo a 1 h: 15 de 27 en S4 (56 %, 3,7 avisos/semana) y 52 de 65 en S5 (80 %). La telemetría en bruto confirma la causa: hay aviso de subida 37 de los 38 días con riego sin registrar en S5."
   # ---------------------------------------------------------------- CAP-06 · confianza
   - id: REQ-19
     nombre: Tres KPI cada hora
@@ -304,7 +310,7 @@ requisitos:
     componentes: [COMP-09, COMP-11, COMP-12]
     pruebas: [PRU-16, PRU-18]
     estado: Parcial
-    evidencia: "Implementado en los KPI, los dos paneles y la maqueta. Falta demostrarlo con un fallo provocado (PRU-18)."
+    evidencia: "Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). Falta verlo en los paneles de Grafana."
   - id: REQ-21
     nombre: Estado del servicio y testamento
     tipo: Interfaz
@@ -314,9 +320,9 @@ requisitos:
     verificacion: Demostración
     capacidades: [CAP-06]
     componentes: [COMP-06, COMP-02, COMP-11]
-    pruebas: [PRU-18]
-    estado: Pendiente
-    evidencia: "Implementado (will_set, retain). Falta la demostración (PRU-18)."
+    pruebas: [PRU-18, PRU-16]
+    estado: Parcial
+    evidencia: "Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16) y Node-RED lo escribe en la medida servicio. Falta verlo en el panel de Grafana."
   # ---------------------------------------------------------------- CAP-07 · escenarios
   - id: REQ-22
     nombre: Escenarios «¿y si…?»
@@ -377,9 +383,9 @@ requisitos:
     verificacion: Demostración
     capacidades: [CAP-09, CAP-06]
     componentes: [COMP-11]
-    pruebas: [PRU-17, PRU-18]
+    pruebas: [PRU-17, PRU-18, PRU-26]
     estado: Parcial
-    evidencia: "Consultas validadas con el analizador oficial. Falta verlo con datos reales en Grafana."
+    evidencia: "19 consultas validadas con el analizador oficial, y todos sus campos existen en lo que Node-RED escribe. Falta verlo con datos en Grafana: verificar.py ejecuta las 19 contra InfluxDB."
   - id: REQ-27
     nombre: Maqueta 3D con datos
     tipo: Interfaz de usuario
@@ -391,7 +397,7 @@ requisitos:
     componentes: [COMP-12, COMP-02]
     pruebas: [PRU-16]
     estado: Cumple
-    evidencia: "Pruebas con Playwright: tres anchos, clic, teclado y 1684 mensajes en directo sin errores."
+    evidencia: "27 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo y reconexión. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/)."
   - id: REQ-28
     nombre: Maqueta en formato estándar vinculada a los tags
     tipo: Datos
@@ -402,8 +408,8 @@ requisitos:
     capacidades: [CAP-09]
     componentes: [COMP-12]
     pruebas: [PRU-21]
-    estado: Pendiente
-    evidencia: "Por hacer."
+    estado: Cumple
+    evidencia: "visor/maqueta/finca_arnesano.glb: 0 errores y 0 avisos en el validador de Khronos; cada sector contiene su sonda y su válvula con identificador y tags (tabla 5.1)."
   # ---------------------------------------------------------------- CAP-10 · desplegar y mantener
   - id: REQ-29
     nombre: Despliegue con una orden
@@ -414,9 +420,9 @@ requisitos:
     verificacion: Demostración
     capacidades: [CAP-10]
     componentes: [COMP-13]
-    pruebas: [PRU-14, PRU-15]
+    pruebas: [PRU-14, PRU-15, PRU-26]
     estado: Parcial
-    evidencia: "PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov: falta archivar la captura (PRU-15)."
+    evidencia: "PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov, sin captura archivada. La versión de la entrega no se ha levantado con Docker: verificar.py deja la evidencia."
   - id: REQ-30
     nombre: Operación documentada
     tipo: Despliegue
@@ -428,7 +434,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-19]
     estado: Parcial
-    evidencia: "Arranque y parada en el README; scripts de copia y restauración escritos (sh y PowerShell). Falta probarlos con Docker (PRU-19)."
+    evidencia: "Arranque y parada documentados (§7.4). Guiones de copia y restauración escritos (sh y PowerShell) y sin ejecutar (PRU-19)."
   - id: REQ-31
     nombre: Pruebas automáticas con una orden
     tipo: Mantenimiento
@@ -440,7 +446,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-20, PRU-02, PRU-06]
     estado: Cumple
-    evidencia: "sh scripts/probar.sh (o scripts\\probar.ps1) ejecuta 39 comprobaciones en 4 bloques; integración continua en .github/workflows/pruebas.yml."
+    evidencia: "sh scripts/probar.sh (o scripts\\probar.ps1) ejecuta 50 comprobaciones en 4 bloques; con --todo, además 19 consultas, 27 de la maqueta, 11 del glTF y la grabación. Integración continua en .github/workflows/pruebas.yml."
   - id: REQ-32
     nombre: Versiones fijadas y reproducibles
     tipo: Mantenimiento
@@ -452,7 +458,7 @@ requisitos:
     componentes: [COMP-13, COMP-12]
     pruebas: [PRU-01]
     estado: Parcial
-    evidencia: "Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados); grabación regenerada idéntica (PRU-01)."
+    evidencia: "Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados) y Mosquitto (2, sin la versión menor). Grabación regenerada idéntica (PRU-01)."
   - id: REQ-33
     nombre: Credenciales y accesos
     tipo: Seguridad
@@ -464,4 +470,53 @@ requisitos:
     componentes: [COMP-02, COMP-13]
     pruebas: [PRU-22]
     estado: No cumple
-    evidencia: "Entorno de laboratorio: broker anónimo y token en el repositorio. Acción en docs/04_interfaces.md."
+    evidencia: "Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar."
+  # ---------------------------------------------------------------- añadidos el 3-dic (revisión con la prueba en vivo)
+  - id: REQ-34
+    nombre: Lago de datos
+    tipo: Datos
+    prioridad: Deseable
+    texto: "Cada lectura de sonda se guardará tal cual llega, con su hora de origen, antes de validarla. Una lectura apartada por la validación no se borrará ni se sustituirá."
+    criterio: "Una lectura fuera de rango aparece en la medida crudo con su valor y su hora de origen, y en la medida calidad con su motivo."
+    verificacion: Prueba
+    capacidades: [CAP-01]
+    componentes: [COMP-03, COMP-05]
+    pruebas: [PRU-02, PRU-26]
+    estado: Parcial
+    evidencia: "PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. Falta verlo en InfluxDB real."
+  - id: REQ-35
+    nombre: Mensajes repetidos
+    tipo: Interfaz
+    prioridad: Deseable
+    texto: "Un aviso, una orden o una pregunta que llegue repetido, como permite QoS 1, no se contará ni se apuntará dos veces."
+    criterio: "El mismo mensaje entregado dos veces deja un solo aviso en el historial y en la maqueta y una sola fila en el registro del asistente."
+    verificacion: Prueba
+    capacidades: [CAP-04, CAP-08]
+    componentes: [COMP-06, COMP-10, COMP-12]
+    pruebas: [PRU-23]
+    estado: Cumple
+    evidencia: "PRU-23: 3 pruebas y 1 en la maqueta. En vivo: la misma pregunta publicada dos veces da dos respuestas iguales y una fila en el registro."
+  - id: REQ-36
+    nombre: Datos que salen hacia el modelo de lenguaje
+    tipo: Seguridad
+    prioridad: Imprescindible
+    texto: "Si se activa un modelo de lenguaje, solo recibirá el esquema de salida, la fecha y la pregunta del usuario: ningún dato de la finca. Si no responde, contestarán las reglas y la respuesta lo indicará."
+    criterio: "El cuerpo de la petición contiene solo esos tres elementos. Con el proveedor caído, origen = reglas."
+    verificacion: Prueba
+    capacidades: [CAP-08]
+    componentes: [COMP-10]
+    pruebas: [PRU-24]
+    estado: Cumple
+    evidencia: "PRU-24 pasa. No se ha probado con un modelo de lenguaje real."
+  - id: REQ-37
+    nombre: Reconexión tras caer el broker
+    tipo: Funcional
+    prioridad: Deseable
+    texto: "Si el broker se cae y vuelve, Node-RED, el servicio del gemelo y la maqueta se reconectarán solos, y el hueco de datos se avisará."
+    criterio: "Reconexión en 30 s o menos sin intervención, y avisos red_caida y red_recuperada por el hueco."
+    verificacion: Demostración
+    capacidades: [CAP-10, CAP-06]
+    componentes: [COMP-02, COMP-04, COMP-06, COMP-12]
+    pruebas: [PRU-28, PRU-16]
+    estado: Cumple
+    evidencia: "Medido el 3-dic sin Docker: Node-RED y el gemelo vuelven en 5 s; la maqueta reintenta cada 3 s (PRU-16); el vigilante avisa del hueco. Las lecturas de ese rato se pierden (QoS 0)."
