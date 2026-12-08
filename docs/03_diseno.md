@@ -77,6 +77,7 @@ invernadero (`STI`, `SUI`, `STE`, `SUE`), y la pasarela que lo envía todo a la 
 | COMP-12 | Maqueta 3D | three.js 0.170, un solo HTML de 3,0 MB (lleva dentro las dos grabaciones) | 1837 líneas | — (navegador) |
 | COMP-13 | Despliegue y operación | Docker Compose, guiones de copia y de pruebas | — | — |
 | COMP-14 | Finca simulada con riego automático | Python (NumPy y pandas): simulador, controlador y evaluación | Un CSV de 5 436 filas y un JSON con su gemelo | Fuera de línea; el CSV lo reproduce `finca-nodered` |
+| COMP-15 | Servicio de avisos por correo (versión 7.2) | Python 3.12: `smtplib` de la biblioteca estándar y paho-mqtt | 468 líneas de Python y una página de 150 | `finca-avisos` |
 
 ## 3.5 Interfaces y flujos de ejecución
 
@@ -92,12 +93,14 @@ Fuente: elaboración propia.*
 | KPI y frescura | MQTT `finca/gemelo/kpi/sectorN` | Servicio del gemelo | Node-RED (InfluxDB), maqueta, asistente |
 | Escenarios | MQTT `finca/cmd/gemelo` → `finca/gemelo/escenario/sectorN` | Quien pregunta → gemelo | Node-RED, asistente |
 | Asistente | Web `GET /asistente/pregunta?q=` → MQTT `finca/cmd/asistente` → `finca/asistente/respuesta` | Página → Node-RED → gemelo | Persona |
+| Avisos por correo (7.2) | MQTT `finca/alerta/#` y testamento del gemelo → correo por SMTP; cada correo en `finca/aviso/correo` y el estado, retenido, en `finca/aviso/estado`; página en `127.0.0.1:8090` | Servicio de avisos | Técnico (U2), por correo |
 | Histórico | API de InfluxDB (puerto 8086, con token) | Node-RED | Grafana |
 | Estado del servicio | MQTT `finca/gemelo/estado` (retenido, con testamento) | Servicio del gemelo y broker | Node-RED, Grafana, maqueta |
 
-Interfaces externas: el registro del ensayo (CSV), el navegador del usuario (puertos 1880, 3000 y 9001) y, solo si
-se activa, un modelo de lenguaje con la API de OpenAI. Interfaces internas: el bus MQTT, la API de InfluxDB y dos
-ficheros: `gemelo.json` (los modelos, de solo lectura para el servicio) y `registro/asistente.jsonl`.
+Interfaces externas: el registro del ensayo (CSV), el navegador del usuario (puertos 1880, 3000, 9001 y 8090) y,
+solo si se activan, un modelo de lenguaje con la API de OpenAI y un servidor de correo por SMTP (la cuenta va en
+`.env`). Interfaces internas: el bus MQTT, la API de InfluxDB y dos ficheros: `gemelo.json` (los modelos, de solo
+lectura para el servicio) y `registro/asistente.jsonl`.
 
 *Tabla 3.5. Recorrido de una lectura, con el tiempo medido en la reproducción completa de agosto del 3-dic-2026
 (113 018 mensajes; tiempos de llegada a un cliente MQTT que lo graba todo; §8.4).*
@@ -122,7 +125,10 @@ identificador único; el servicio la traduce a filtros, calcula con sus datos y 
 respuesta a la página. Medido: de 0,02 a 0,07 s. Si el servicio no contesta en 10 s, la página lo dice y no
 inventa nada. *El servicio del gemelo se cae*: el broker publica su testamento (`en_marcha: false`) y el panel,
 la maqueta y Node-RED lo enseñan. Medido: menos de 0,1 s al matar el proceso. *Arranque*: `docker compose up`
-levanta los cinco contenedores; Node-RED carga solo su flujo y el servicio lee `gemelo.json`.
+levanta los seis contenedores; Node-RED carga solo su flujo y el servicio lee `gemelo.json`. *Una avería llega por
+correo* (versión 7.2): el servicio de avisos escucha las alertas y el estado del gemelo y, si hay que ir a arreglar
+algo, manda un correo. Ensayado con un servidor de correo local: sale 0,1 s después del aviso, también cuando el
+que se cae es el gemelo (PRU-38).
 
 ## 3.6 Decisiones de diseño y alternativas descartadas
 
@@ -154,6 +160,7 @@ de `python/resultados/` y del capítulo 8.*
 | D-21 | **Cada finca, su gemelo**: al cambiar el origen, el servicio cambia de modelos y vacía la memoria | Usar sobre la finca simulada el gemelo entrenado con la real | Los modelos reales no conocen el riego del arándano ni tienen modelo para el S3: darían alarmas que no son de la simulación. Y mezclar lecturas de las dos fincas falsearía los KPI de 24 h y de 7 días |
 | D-22 | El flujo de Node-RED **se actualiza solo** si es el de una versión anterior sin tocar (se reconoce por una huella de su contenido) | Borrar el volumen a mano en cada versión | El 4-dic hubo que hacerlo a mano, y un flujo antiguo con el resto nuevo falla sin avisar. Un flujo cambiado por quien lo usa no se pisa, y se guarda copia del sustituido |
 | D-23 | **Cada ▶ para la demo que esté en marcha**, y una fila de otra reproducción no se publica (versión 7.1) | Dejar que la segunda demo espere en la cola de la primera, que era lo que hacía la 7; o mandar el origen en cada mensaje en vez de anunciarlo | El 6-dic, usándolo, el rótulo y los datos fueron de fincas distintas: la segunda demo se anunciaba al pulsar y sus filas salían hasta 18 minutos después (§8.4.4). Parar la anterior hace verdad el anuncio sin cambiar ningún mensaje; llevar el origen en cada punto queda como límite (tabla 8.9) |
+| D-24 | **Las averías llegan por correo, desde un servicio aparte y con presupuesto**: solo lo que alguien tiene que ir a arreglar, una vez cada avería y como mucho 2 por hora (versión 7.2) | Mandar todas las alertas; un SMS; o mandarlo desde Node-RED con un nodo de correo | Un correo por cada «Regar» o por cada caída de red (siete en agosto, que vuelven solas) se deja de leer: es el mismo presupuesto de carga de alarmas que el residuo a 1 h (ISA-18.2). El SMS necesita una pasarela de pago; el correo es gratis con una contraseña de aplicación. Aparte del gemelo, «Gemelo caído» sale aunque se caiga; con `smtplib` no hay paquetes nuevos ni contraseñas en el flujo |
 
 ## 3.7 Qué vive en el borde y qué podría vivir en la nube
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 744" font-family="Inter, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">Arquitectura por capas del gemelo del riego</title>
-  <desc id="d">Siete capas de arriba abajo: activo (finca, invernadero, tiempo y registro de 2025), conector (reproductor del CSV), comunicación (Mosquitto), plataforma de datos (lago, validación, sombra digital e InfluxDB), modelos y analítica (servicio del gemelo, reglas, KPI y entrenamiento fuera de línea), servicios (avisos, Grafana, maqueta 3D, asistente y escenarios) y usuarios. El lazo de retorno vuelve de los usuarios al activo a través de una persona.</desc>
+  <desc id="d">Siete capas de arriba abajo: activo (finca, invernadero, tiempo y registro de 2025), conector (reproductor del CSV), comunicación (Mosquitto), plataforma de datos (lago, validación, sombra digital e InfluxDB), modelos y analítica (servicio del gemelo, reglas, KPI y entrenamiento fuera de línea), servicios (avisos por MQTT y, las averías, por correo; Grafana, maqueta 3D, asistente y escenarios) y usuarios. El lazo de retorno vuelve de los usuarios al activo a través de una persona.</desc>
   <defs>
     <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2B6CB0"/></marker>
     <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B86A2E"/></marker>
@@ -89,8 +89,8 @@
   <text x="28" y="595" font-size="13.5" fill="#46524B">usuario</text>
   <rect x="168" y="540" width="159" height="68" rx="8" fill="#FFFFFF" stroke="#CFC8B8"/>
   <text x="180" y="561" font-size="14.5" font-weight="700" fill="#15211B">Avisos</text>
-  <text x="180" y="579" font-size="13.5" font-weight="400" fill="#46524B">finca/alerta/#</text>
-  <text x="180" y="597" font-size="13.5" font-weight="400" fill="#46524B">con QoS 1</text>
+  <text x="180" y="579" font-size="13.5" font-weight="400" fill="#46524B">MQTT con QoS 1</text>
+  <text x="180" y="597" font-size="13.5" font-weight="400" fill="#46524B">y averías por correo</text>
   <rect x="337" y="540" width="159" height="68" rx="8" fill="#FFFFFF" stroke="#CFC8B8"/>
   <text x="349" y="561" font-size="14.5" font-weight="700" fill="#15211B">Grafana</text>
   <text x="349" y="579" font-size="13.5" font-weight="400" fill="#46524B">vista de decisión</text>

@@ -38,7 +38,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Prueba 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-06 | Cumple 31, Parcial 8, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-07 | Cumple 31, Parcial 8, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -131,7 +131,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-14** | CAP-04 | COMP-04 | PRU-04, PRU-01 | Cumple |
 | **REQ-15** | CAP-04, CAP-06 | COMP-04 | PRU-05, PRU-18 | Cumple |
 | **REQ-16** | CAP-04 | COMP-04, COMP-05 | PRU-01, PRU-25 | Cumple |
-| **REQ-17** | CAP-04, CAP-05 | COMP-07, COMP-08 | PRU-09 | Cumple |
+| **REQ-17** | CAP-04, CAP-05 | COMP-07, COMP-08, COMP-15 | PRU-09, PRU-36, PRU-38 | Cumple |
 | **REQ-18** | CAP-05 | COMP-08, COMP-04 | PRU-09, PRU-01, PRU-27 | Cumple |
 | **REQ-19** | CAP-06 | COMP-09, COMP-06 | PRU-10, PRU-01 | Cumple |
 | **REQ-20** | CAP-06 | COMP-09, COMP-11, COMP-12 | PRU-16, PRU-18 | Parcial |
@@ -147,7 +147,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-30** | CAP-10 | COMP-13 | PRU-19 | Parcial |
 | **REQ-31** | CAP-10 | COMP-13 | PRU-20, PRU-02, PRU-06 | Cumple |
 | **REQ-32** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Parcial |
-| **REQ-33** | CAP-10, CAP-01 | COMP-02, COMP-13 | PRU-22 | No cumple |
+| **REQ-33** | CAP-10, CAP-01 | COMP-02, COMP-13, COMP-15 | PRU-22, PRU-37 | No cumple |
 | **REQ-34** | CAP-01 | COMP-03, COMP-05 | PRU-02, PRU-26 | Parcial |
 | **REQ-35** | CAP-04, CAP-08 | COMP-06, COMP-10, COMP-12 | PRU-23 | Cumple |
 | **REQ-36** | CAP-08 | COMP-10 | PRU-24 | Cumple |
@@ -176,6 +176,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **COMP-12** | Maqueta 3D | REQ-20, REQ-27, REQ-28, REQ-32, REQ-35, REQ-37, REQ-39 |
 | **COMP-13** | Despliegue y operación | REQ-29, REQ-30, REQ-31, REQ-32, REQ-33, REQ-40 |
 | **COMP-14** | Finca simulada con riego automático | REQ-38, REQ-39 |
+| **COMP-15** | Servicio de avisos por correo | REQ-17, REQ-33 |
 
 *Tabla 2.6. Trazabilidad hacia atrás: qué requisitos verifica cada prueba.*
 
@@ -216,6 +217,9 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **PRU-33** | Finca simulada por el flujo y el servicio del kit, sin MQTT | REQ-38 |
 | **PRU-34** | Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro | REQ-38, REQ-39, REQ-40 |
 | **PRU-35** | Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción | REQ-39, REQ-40 |
+| **PRU-36** | Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo | REQ-17 |
+| **PRU-37** | Avisos por correo: el correo sale por SMTP, o dice por qué no, sin enseñar la dirección entera | REQ-33 |
+| **PRU-38** | La demo de la exposición con el servicio de avisos y un servidor de correo local | REQ-17 |
 <!-- fin:inversa -->
 
 ## 2.5 Fichas de requisito
@@ -436,14 +440,14 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 
 | Campo | Valor |
 |---|---|
-| Enunciado | La banda del residuo a 1 h se elegirá para dar como mucho 1 aviso al día por sector con los datos de entrenamiento (presupuesto de carga de alarmas, ISA-18.2). |
+| Enunciado | La banda del residuo a 1 h se elegirá para dar como mucho 1 aviso al día por sector con los datos de entrenamiento (presupuesto de carga de alarmas, ISA-18.2). Por correo saldrán solo las averías que alguien tiene que ir a arreglar, una vez cada una y como mucho 2 por hora. |
 | Tipo · prioridad | Rendimiento · Deseable |
-| Criterio de aceptación | ≤ 1 aviso/día/sector en entrenamiento. |
+| Criterio de aceptación | ≤ 1 aviso/día/sector en entrenamiento. Correo: uno por avería y ≤ 2 por hora en secuencias de prueba. |
 | Método de verificación | Análisis |
 | Origen (CONOPS) | CAP-04 Avisar a quien corresponde, con confirmación; CAP-05 Detectar lo que el modelo no explica y dar su causa probable |
-| Componentes | COMP-07 Modelos y entrenamiento; COMP-08 Detectores de residuo |
-| Pruebas | PRU-09 Detectores de residuo en datos no vistos |
-| Estado y evidencia | **Cumple**. Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). |
+| Componentes | COMP-07 Modelos y entrenamiento; COMP-08 Detectores de residuo; COMP-15 Servicio de avisos por correo |
+| Pruebas | PRU-09 Detectores de residuo en datos no vistos; PRU-36 Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo; PRU-38 La demo de la exposición con el servicio de avisos y un servidor de correo local |
+| Estado y evidencia | **Cumple**. Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, pendiente. |
 
 #### REQ-18 · Detección del agua no registrada
 
@@ -599,7 +603,7 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible |
 | Componentes | COMP-13 Despliegue y operación |
 | Pruebas | PRU-14 Arranque de Node-RED: carga el flujo en volumen nuevo, actualiza el de una versión anterior intacto y respeta uno propio; PRU-15 Despliegue en otra máquina (PC Windows del autor); PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): sin levantar con Docker todavía (REQ-40). |
+| Estado y evidencia | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40). |
 
 #### REQ-30 · Operación documentada
 
@@ -649,9 +653,9 @@ el CONOPS, los componentes que lo implementan, las pruebas que lo verifican y su
 | Criterio de aceptación | Fichero de contraseñas y ACL de Mosquitto en el perfil de producción; token de InfluxDB en una variable de entorno. |
 | Método de verificación | Inspección |
 | Origen (CONOPS) | CAP-10 Desplegarse y mantenerse de forma reproducible; CAP-01 Adquirir y validar los datos del campo, con su calidad y su hora |
-| Componentes | COMP-02 Broker MQTT; COMP-13 Despliegue y operación |
-| Pruebas | PRU-22 Revisión de credenciales y accesos |
-| Estado y evidencia | **No cumple**. Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. |
+| Componentes | COMP-02 Broker MQTT; COMP-13 Despliegue y operación; COMP-15 Servicio de avisos por correo |
+| Pruebas | PRU-22 Revisión de credenciales y accesos; PRU-37 Avisos por correo: el correo sale por SMTP, o dice por qué no, sin enseñar la dirección entera |
+| Estado y evidencia | **No cumple**. Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. La contraseña del correo (7.2) sí va fuera del código y del repositorio: en el fichero .env, que .gitignore deja fuera; la página y MQTT solo enseñan la dirección tapada (PRU-37). |
 
 #### REQ-34 · Lago de datos
 

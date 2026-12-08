@@ -12,12 +12,19 @@ residuo** comparados con el protocolo de la S09, un **panel de Grafana** que se 
 Es el mismo esquema que la práctica de Helsinki (broker → Node-RED → InfluxDB → Grafana), pero con
 datos agrícolas reales y la lógica del proyecto.
 
+**¿Es la primera vez?** La guía corta para instalarlo, arrancarlo, comprobarlo y pararlo está en
+[`INSTALAR.md`](INSTALAR.md) (y en PDF, `INSTALAR.pdf`). Este README es la referencia completa.
+
 **Desde la versión 7 hay además una finca simulada con riego automático** (botón «▶ Demo: riego automático
 (simulación)» en Node-RED y «Simulación con riego» en la maqueta): el mismo tiempo de agosto de 2025, un suelo
 simulado y un controlador que abre cada válvula cuando su sector entra en estrés y la cierra en la franja óptima.
 **No son datos de la finca** y va siempre rotulada como simulación. El registro real sigue al lado, sin tocar,
 porque de él salen las cifras y el hallazgo del proyecto. Ver
 [La finca simulada con riego automático](#la-finca-simulada-con-riego-automático).
+
+**Desde la versión 7.2, las averías llegan por correo** (servicio `avisos`, opcional): sonda caída o congelada,
+un sector sin datos, riego sin efecto o el gemelo caído. Pocos correos: uno por avería y como mucho dos por hora;
+en la demo de la exposición salen dos. Sin configurar no manda nada. Ver [Avisos por correo](#avisos-por-correo).
 
 **Documentación técnica** (resumen, CONOPS, requisitos, diseño, interfaces, maqueta, modelos, despliegue,
 verificación): carpeta [`docs/`](docs/README.md). **Pruebas automáticas**: `sh scripts/probar.sh` (o
@@ -30,7 +37,8 @@ resultado medido el 3-dic en [`docs/08_verificacion.md`](docs/08_verificacion.md
 
 ```
 kit-finca/
-├── docker-compose.yml               Mosquitto + Node-RED + InfluxDB 2.7 + Grafana + servicio del gemelo
+├── docker-compose.yml               Mosquitto + Node-RED + InfluxDB 2.7 + Grafana + servicio del gemelo + avisos por correo
+├── .env.ejemplo                     la cuenta de correo para los avisos: cópialo como .env y rellénalo (el .env no se comparte)
 ├── mosquitto.conf
 ├── datos/
 │   ├── finca_arnesano_10min.csv     el «Excel»: 33 259 filas (una cada 10 min, 9-feb → 27-sep-2025), 36 columnas
@@ -52,6 +60,7 @@ kit-finca/
 │   ├── detectores.py                umbral + confirmación, residuo a 1 h, EWMA, CUSUM e Isolation Forest
 │   ├── asistente.py                 el asistente: esquema cerrado, reglas, LLM opcional, motor y registro
 │   ├── gemelo_servicio.py           el servicio MQTT (contenedor finca-gemelo); cambia de gemelo según el origen de los datos
+│   ├── avisos_correo.py · .html     avisos por correo de las averías (contenedor finca-avisos, página en localhost:8090)
 │   ├── finca_simulada.py            la finca simulada: planta, riego automático y enclavamientos → datos/finca_simulada_riego_auto.csv
 │   ├── evaluar_simulacion.py        cómo se porta el gemelo en la finca simulada (residuo, avisos, KPI)
 │   ├── entrenar_gemelo.py           entrena, evalúa y exporta → modelos/gemelo.json + resultados/
@@ -120,12 +129,13 @@ kit-finca/
 | IA (entrenamiento) | SINDy descubre la ecuación, la PINN identifica sus coeficientes con huecos de datos, el ML se compara con la física | Python: `entrenar_gemelo.py` |
 | Decisión con el modelo | Alarmas de residuo (10 min y 1 h), 3 KPI con umbral y decisión, escenarios «¿y si…?» | Node-RED, pestaña 4 |
 | Asistente | Traduce preguntas en castellano a filtros con esquema cerrado; el gemelo calcula; no actúa; registro encadenado | Python `asistente.py` + Node-RED, pestaña 5 |
+| Avisos por correo | Manda por correo las averías que alguien tiene que ir a arreglar, una vez cada una y como mucho dos por hora; va aparte del gemelo | Python: servicio `finca-avisos` (`avisos_correo.py`) |
 
 ## Puesta en marcha
 
 1. **Para el laboratorio de Helsinki** si lo tienes levantado (usa los mismos puertos): en su carpeta, `docker compose down`.
-2. En esta carpeta: `docker compose up -d --build`. La primera vez construye dos imágenes, la del gemelo y la
-   del Node-RED de la finca (unos minutos). Comprueba que los cinco contenedores están en marcha con
+2. En esta carpeta: `docker compose up -d --build`. La primera vez construye las imágenes del gemelo, del
+   servicio de avisos y del Node-RED de la finca (unos minutos). Comprueba que los seis contenedores están en marcha con
    `docker compose ps`, que el gemelo ha arrancado con `docker compose logs gemelo` («Conectado al broker») y que
    Node-RED ha cargado el flujo con `docker compose logs nodered` («[finca] Flujo de la finca cargado»; si
    vienes de la versión 6, 6.1 o 7, «[finca] El flujo del volumen era el del kit […]: actualizado al de esta
@@ -142,6 +152,8 @@ kit-finca/
      **Finca de Arnesano · vista para quien decide** (ya vienen hechos, ver más abajo);
    - la **maqueta 3D**: abre `visor/gemelo_3d.html` con doble clic y pulsa **En directo** (ver *Visor 3D*);
    - el **asistente** en <http://localhost:1880/asistente>: «¿cuándo tengo que regar el arándano?»;
+   - los **avisos por correo** en <http://localhost:8090>: los correos de averías que ha mandado (para que salgan de
+     verdad hace falta tu cuenta: ver *Avisos por correo*);
    - MQTT Explorer conectado a `localhost:1883`, suscrito a `finca/#`;
    - InfluxDB en <http://localhost:8086> (usuario `lab`, contraseña `lab-finca-2026`) → *Data Explorer* → bucket `finca`.
 6. **Comprueba la cadena entera con una orden** (unos 30 s; no hay que instalar nada):
@@ -152,11 +164,12 @@ kit-finca/
 
    Repasa el broker, los sensores, la sombra digital, el gemelo, las órdenes, el asistente, los avisos (provoca
    una caída de red y mira que se avise), InfluxDB, las 21 consultas de Grafana, que la tabla «Qué hacer» no se
-   contradiga y de dónde salen los datos (registro real o simulación): 61 comprobaciones. Dice qué funciona y qué
+   contradiga, de dónde salen los datos (registro real o simulación) y el servicio de avisos por correo (entra en
+   el servidor de correo sin mandar ninguno): 64 comprobaciones. Dice qué funciona y qué
    no, y deja el resultado en `registro/verificacion_FECHA.txt`. Guarda ese fichero: es la evidencia del
    despliegue. **No es la simulación**: termina sola (ver *Si no ves nada moverse*). Con `--simulacion` para lo
    que haya, arranca agosto y, con agosto en marcha, la finca simulada, y comprueba que no se cuela ninguna fila
-   de agosto con el rótulo de la simulación y que el riego automático funciona: 62 comprobaciones.
+   de agosto con el rótulo de la simulación y que el riego automático funciona: 65 comprobaciones.
 
 ### Si no ves nada moverse
 
@@ -199,7 +212,7 @@ Si aun así lo ves vacío, tienes dos salidas:
 Descomprime este zip en una carpeta nueva (o **encima** de la anterior): Docker reutiliza los volúmenes y
 conservas los datos de InfluxDB y Grafana. **No uses `docker compose down -v`**: borraría los datos.
 
-**Si vienes de la versión 6, la 6.1 o la 7** (del 3 al 5-dic), en la carpeta del kit nuevo:
+**Si vienes de la versión 6, la 6.1, la 7 o la 7.1** (del 3 al 6-dic), en la carpeta del kit nuevo:
 
 ```
 docker compose up -d --build
@@ -212,10 +225,13 @@ docker compose exec gemelo python verificar.py --con-fallo
   `flows_anterior.json`, dentro del volumen. El token de InfluxDB se conserva. Lo dice en
   `docker compose logs nodered`: «[finca] El flujo del volumen era el del kit 7 (4-dic-2026), sin cambios:
   actualizado al de esta versión (copia en flows_anterior.json)».
-- La segunda hace que el gemelo y Grafana carguen el código, los modelos y los paneles nuevos.
-- La tercera comprueba el resultado: 61 comprobaciones. El bloque 3 dice si el flujo cargado es el actual y el
-  bloque 4, si el servicio del gemelo es el de esta versión. Después, `… verificar.py --simulacion` (62)
-  comprueba la simulación y el cambio de una demo a otra sin «⏹ Parar».
+- La segunda hace que el gemelo y Grafana carguen el código, los modelos y los paneles nuevos. El servicio de
+  avisos por correo es nuevo en la 7.2: lo crea la primera orden.
+- La tercera comprueba el resultado: 64 comprobaciones. El bloque 3 dice si el flujo cargado es el actual; el
+  bloque 4, si el servicio del gemelo es el de esta versión, y el 10, el de los avisos por correo. Después,
+  `… verificar.py --simulacion` (65) comprueba la simulación y el cambio de una demo a otra sin «⏹ Parar».
+- La 7.2 no cambia el flujo de Node-RED: si vienes de la 7.1, el registro dice «Ya hay un flujo con nodos […] se
+  deja como está», y está bien, porque es el mismo.
 
 **Si habías cambiado algo en el flujo** (y pulsaste *Deploy*), no se pisa: el registro dice «[finca] Ya hay un
 flujo con nodos […] se deja como está» y `verificar.py` avisa de que el flujo es antiguo. Entonces empieza
@@ -241,8 +257,8 @@ cuarta hace que Mosquitto lea su configuración nueva y que el servicio y Grafan
 | ▶ Demo: riego automático (simulación) | 25-jul 06:00 → 1-sep-2025, **finca simulada** | 5 436 | 200 ms/fila | ~18 min | la de ahora |
 | ▶ Temporada completa | 9-feb → 27-sep-2025 | 33 259 | 100 ms/fila | ~55 min | la original del dataset |
 
-- Los dos primeros leen el registro real (`datos/finca_arnesano_10min.csv`); el tercero, la finca simulada
-  (`datos/finca_simulada_riego_auto.csv`). El fichero lo decide el campo `origen` del botón y nada más, y cada
+- **▶ Demo: agosto** y **▶ Temporada completa** leen el registro real (`datos/finca_arnesano_10min.csv`); **▶ Demo:
+  riego automático (simulación)**, la finca simulada (`datos/finca_simulada_riego_auto.csv`). El fichero lo decide el campo `origen` del botón y nada más, y cada
   reproducción lo anuncia en `finca/origen` al arrancar.
 - Para cambiar la velocidad o las fechas: doble clic en el botón y edita `ms_por_fila`, `desde` y `hasta`.
 - **Cada ▶ para la reproducción que esté en marcha** y empieza la suya desde el principio, aunque sea la misma: para
@@ -410,6 +426,9 @@ python python/evaluar_simulacion.py                 # cómo se porta el gemelo e
 | `finca/asistente/respuesta` | `id, pregunta, filtros, origen (ia/reglas/vacio), respuesta, confianza, evidencia, ignorado, versiones, registro_n, actua_sobre_la_finca: false` | 1 |
 | `finca/gemelo/estado` | modelos cargados y sus ecuaciones, `origen` y `finca` (con qué finca trabaja), `version` (retenido; `en_marcha: false` si el servicio se cae) | 1 |
 | `finca/origen` | de dónde salen los datos que se reproducen: `origen` (`registro` o `simulacion`), `simulacion` (true/false), `nombre, desde, hasta, ts` (retenido; lo publica el reproductor al arrancar) | 1 |
+| `finca/aviso/correo` | cada correo de avería: `id, tipo, sector, asunto, estado` (`enviado`, `error`, `sin_configurar`, `limite`), `detalle, ts_finca, simulacion` | 1 |
+| `finca/aviso/estado` | el servicio de avisos: `en_marcha, version, correo_configurado, para` (tapada), `servidor, max_hora` (retenido; `en_marcha: false` si se cae) | 1 |
+| `finca/cmd/avisos` | `{"comprobar": true}` entra en el servidor de correo sin mandar nada (respuesta en `finca/aviso/acceso`) · `{"prueba": true}` manda un correo de prueba | 1 |
 
 QoS 1 significa «al menos una vez»: el mismo mensaje puede llegar repetido. El servicio del gemelo y la maqueta
 reconocen un aviso o una pregunta repetidos y no los cuentan dos veces. Cada pulsación de un botón del asistente
@@ -516,6 +535,59 @@ Qué se puede contar con esto en la presentación:
   más frágil del sistema, más que a una sonda concreta.
 - **La sonda del sector 3 está muerta.** Por eso el sistema necesita detectar fallos de sensor y no solo
   vigilar el cultivo.
+
+## Avisos por correo
+
+Las alertas llegan a Node-RED, a Grafana y a la maqueta, pero quien mantiene la finca (el técnico de instrumentación
+y riego, U2 del CONOPS) no está mirando una pantalla. Desde la 7.2, el servicio `avisos` (`python/avisos_correo.py`)
+le manda un correo cuando hay una **avería que alguien tiene que ir a arreglar**:
+
+| Manda correo | No manda correo |
+|---|---|
+| `sonda_caida`, `sonda_congelada`, `sin_datos`, `riego_sin_efecto` y el gemelo caído | `regar` y `peligro`, que son para quien decide (maqueta y vista para quien decide); `red_caida`, que en el registro se va y vuelve sola (Grafana), y las alarmas del residuo |
+
+**Pocos correos** (un presupuesto de carga de alarmas, como el del residuo a 1 h): uno por avería, hasta que se
+arregla (`sonda_recuperada`, `datos_recuperados` o el gemelo que vuelve), y **como mucho 2 por hora**
+(`CORREO_MAX_HORA`). Lo que pasa del límite no sale, y la página lo dice. Cada ▶ Demo empieza de cero. Lo de la
+finca simulada llega con «SIMULACIÓN ·» delante.
+
+**Va aparte del gemelo**: es otro contenedor, así que si el gemelo se cae, el correo «Gemelo caído» sale igual (lo
+sabe por el testamento MQTT del gemelo). Usa la biblioteca estándar de Python (`smtplib`): no añade paquetes.
+
+### Para que salga de verdad (con tu Gmail, gratis)
+
+1. En tu cuenta de Google, activa la **verificación en dos pasos** y crea una **contraseña de aplicación**:
+   *Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones*. Son 16 letras. Las
+   cuentas de la universidad suelen tenerlo desactivado: usa una personal. Nunca pongas la contraseña normal.
+2. En la carpeta del kit, copia `.env.ejemplo` como `.env` y rellena `CORREO_USUARIO` y `CORREO_CLAVE` (y
+   `CORREO_PARA`, si quieres que llegue a otra dirección). En Windows, desde PowerShell:
+   `Copy-Item .env.ejemplo .env` y después `notepad .env`. **El `.env` es tuyo**: no lo subas ni lo mandes a nadie
+   (`.gitignore` ya lo deja fuera de git).
+3. `docker compose up -d`: vuelve a crear el contenedor `avisos` con la cuenta.
+4. Abre <http://localhost:8090> y pulsa **Mandar un correo de prueba**. En unos segundos pone «✓ Enviado» y te
+   llega el correo. Si no, dice por qué: el usuario o la contraseña no valen, o no llega al servidor de correo.
+5. `docker compose exec gemelo python verificar.py`: el bloque 10 entra en el servidor de correo con tu cuenta y
+   sale, **sin mandar ningún correo**.
+
+Con otro proveedor: `CORREO_SERVIDOR` y `CORREO_PUERTO` (465 con SSL o 587 con STARTTLS). La página solo se abre en
+este ordenador (`127.0.0.1:8090`) y enseña la dirección tapada (`a***@gmail.com`).
+
+**Si en clase no sale:** algunas redes, como las de muchas universidades, bloquean el correo saliente. Conecta el
+portátil a los datos del móvil. La página lo dice: «no llego a smtp.gmail.com».
+
+### En la demo de la exposición
+
+Ensayado el 7-dic sin Docker y con un servidor de correo de mentira
+(`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`): **2 correos en 92 s**.
+
+| Paso | Qué pasa | Correo |
+|---|---|---|
+| 1 · ▶ Demo: agosto | a los 8 s salta `sonda_caida` en el sector 3 | «Gemelo del riego: Sonda caída en el sector 3 (tomate en maceta)» |
+| 2 · ▶ Demo: riego automático (simulación) | solo avisos «Regar», que atiende el riego automático | ninguno |
+| 3 · parar el gemelo | el broker publica su testamento | «Gemelo del riego: Gemelo caído», en menos de 1 s |
+
+Cada correo dice qué ha pasado, qué hacer, la hora de la finca (y si es el registro real o la simulación) y la
+hora del aviso.
 
 ## Grafana
 
@@ -1107,14 +1179,17 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **La versión 7.1 no se ha levantado todavía con Docker.** La 7 sí: el 6-dic, en el PC del autor y con Docker,
+- **Las versiones 7.1 y 7.2 no se han levantado todavía con Docker.** La 7 sí: el 6-dic, en el PC del autor y con Docker,
   `verificar.py --simulacion` pasó 61 de 61, con InfluxDB y las 21 consultas de Grafana de verdad, la tabla
   «Qué hacer» coherente y la franja del origen apuntando «simulación»
   (`docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`). Usándola, el autor encontró el fallo del
   cambio de demo que corrige la 7.1. La 7.1 se ha probado sin Docker, con Mosquitto, Node-RED y el servicio de
-  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta en el PC, con la 7.1:
-  `docker compose exec gemelo python verificar.py --con-fallo` (61 comprobaciones) con agosto, y
-  `… verificar.py --simulacion` (62).
+  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta en el PC, con la 7.2:
+  `docker compose exec gemelo python verificar.py --con-fallo` (64 comprobaciones) con agosto, y
+  `… verificar.py --simulacion` (65).
+- **Los avisos por correo no han salido todavía a un buzón de verdad.** Se han probado sin Docker, con un servidor
+  de correo de mentira en el mismo ordenador (`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`). Falta, en el PC
+  del autor y con su contraseña de aplicación de Gmail, el correo de prueba de <http://localhost:8090>.
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
 - Falta una captura de cada panel de Grafana con datos.
@@ -1135,9 +1210,11 @@ La lista completa de límites, con lo que significa cada uno y su siguiente paso
 
 ## Datos y licencia
 
-- *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial
-  (Arnesano, Apulia, Italy, 2025)*, Mendeley Data, V1 (2026), licencia **CC BY 4.0**. Completa los autores
-  y el DOI con los de la página de Mendeley de la que lo descargaste: el README del dataset aún no los trae.
+- Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E. y Lomonte, N. (2026). *Soil Moisture, Irrigation Actuator
+  and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)*.
+  Mendeley Data, V2, doi:10.17632/c837v6p8ph.2, licencia **CC BY 4.0**. Se descarga en
+  <https://data.mendeley.com/datasets/c837v6p8ph>. Su README interno, escrito antes de publicarlo, aún dice
+  «Version 1.0». Los autores piden citar también su artículo (bibliografía [8] de `docs/09`).
 - La meteorología es el reanálisis ERA5 servido por Open-Meteo (CC BY 4.0).
 - El CSV de este kit es una obra derivada (columnas renombradas y unidas en una sola tabla) y mantiene
   la misma licencia, citando la fuente.

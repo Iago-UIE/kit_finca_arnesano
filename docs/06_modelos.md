@@ -23,6 +23,8 @@ Los modelos forman una cadena: cada uno alimenta al siguiente.
 | — | **M5** · PINN | Serie con huecos y ET0 | Humedad en los huecos | CAP-03, relleno de datos | Fuera de línea |
 | — | Referencias: persistencia y *gradient boosting* | — | — | Contra qué se compara | Fuera de línea |
 | — | **M6** · Finca simulada con riego automático (§6.11) | El tiempo real de agosto y parámetros de cultivo | Humedad y riego simulados de los cinco sectores | CAP-07: enseñar el lazo completo. **No son datos de la finca** | Fuera de línea; después se reproduce como el registro |
+| 5 | **M7** · Asistente gobernado (§6.12) | Una pregunta en castellano y los datos del gemelo | Respuesta con evidencia, origen y confianza | CAP-08 responder sin actuar (U1, U4) | En línea, con cada pregunta |
+| 5 | **M8** · Decisor de avisos por correo (§6.12) | Los avisos y el estado del gemelo | Un correo por avería, con tope | CAP-04 avisar a quien corresponde (U2) | En línea, en un servicio aparte |
 
 ## 6.2 Datos, partición y protocolo de validación
 
@@ -384,3 +386,39 @@ por encima del 5 % que pide el REQ-38 para la simulación del kit: los 30 minuto
 cuando el suelo se seca el doble de rápido. Con el doble, el tope diario de riego salta dos veces. Por eso las
 cifras de la tabla 6.14 son las de **esta** simulación, no una estimación para la finca.
 
+## 6.12 Fichas M7 y M8 · Los modelos de los dos servicios que usa una persona
+
+Los dos usan la salida de los modelos anteriores y la entregan a una persona: el asistente, a quien pregunta; los
+avisos por correo, al técnico. Ninguno actúa sobre la finca.
+
+*Tabla 6.17. Ficha del modelo M7, asistente gobernado. Fuente: `python/asistente.py`, `python/evaluar_asistente.py`
+y `python/resultados/asistente.md`.*
+
+| Campo | Valor |
+|---|---|
+| Propósito | Responder en castellano preguntas sobre la finca, sin actuar (CAP-08). Usuarios: U1 y U4 |
+| Tipo | Patrón de la S12: un traductor convierte la pregunta en un filtro con esquema cerrado (reglas o, si se activa, un modelo de lenguaje compatible con la API de OpenAI) y el gemelo calcula la respuesta con un motor determinista |
+| Entradas | La pregunta (texto). Para calcular: el historial, las previsiones, los KPI y los escenarios del gemelo |
+| Salidas | Respuesta con su evidencia, su origen (`reglas` o modelo de lenguaje), su confianza y una fila del registro |
+| Parámetros | Esquema: `accion` ∈ {consultar, simular, explicar, nula}; 11 métricas; sector S1 a S5 o todos; periodo (ahora, hoy, ayer, 24 h, 7 días, todo); horas de 1 a 168; litros de 1 a 200; factor de ET0 de 1 a 2. Espera al modelo de lenguaje: 15 s |
+| Rango validado | 65 preguntas en castellano sobre los datos del kit: 43 de desarrollo y 22 ciegas, con las reglas v1.0 |
+| Rango nominal | Cualquier pregunta. Lo que no cabe en el esquema recibe «no lo sé» o la acción nula |
+| Calibración | Reglas escritas con el conjunto de desarrollo y congeladas (v1.0) antes de escribir el conjunto ciego |
+| Validación | Métrica F0,5, porque una cifra falsa es peor que un «no lo he entendido». Conjunto ciego: precisión 86 %, recobrado 75 %, **F0,5 = 0,83**. El de desarrollo da 1,00, pero es optimista. Nueve salidas defectuosas de un modelo de lenguaje quedan controladas |
+| Gobernanza | Solo lee: no tiene ninguna función de escritura. Al modelo de lenguaje no le llega ningún dato de la finca (REQ-36, PRU-24). Cada interacción queda en `registro/asistente.jsonl`, encadenada con SHA-256 |
+| Límites | Seis fallos en el conjunto ciego; por ejemplo, «¿es fiable la previsión del arándano?» se traduce a la previsión y no a la habilidad. Con un modelo de lenguaje real todavía no se ha probado |
+
+*Tabla 6.18. Ficha del modelo M8, decisor de avisos por correo. Fuente: `python/avisos_correo.py`,
+`pruebas/test_avisos_correo.py` y `docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`.*
+
+| Campo | Valor |
+|---|---|
+| Propósito | Que el técnico (U2) se entere de las averías que alguien tiene que ir a arreglar sin mirar una pantalla (CAP-04) |
+| Tipo | Reglas con un presupuesto de alarmas [9], en un servicio aparte del gemelo |
+| Entradas | Los avisos (`finca/alerta/#`), el estado del gemelo con su testamento (`finca/gemelo/estado`) y el origen de los datos (`finca/origen`) |
+| Salidas | Un correo por SMTP; cada correo, publicado en `finca/aviso/correo`; el estado del servicio, retenido, en `finca/aviso/estado` |
+| Parámetros | Mandan correo: `sonda_caida`, `sonda_congelada`, `sin_datos`, `riego_sin_efecto` y el gemelo caído. Lo cierran: `sonda_recuperada`, `datos_recuperados` y el gemelo que vuelve. Reaviso de la misma avería: 12 h. Tope: 2 por hora (`CORREO_MAX_HORA`). Correo de prueba: uno por minuto |
+| Rango validado | La demo de la exposición (agosto, finca simulada y gemelo parado), con un servidor de correo de prueba |
+| Calibración | No se ajusta a datos: el tope y el reaviso son decisiones de diseño para que lleguen pocos correos (D-24) |
+| Validación | 15 pruebas automáticas. Ensayo del 7-dic: 2 correos en 92 s, «Sonda caída» a los 8 s y «Gemelo caído» 0,1 s después de pararlo; ninguno durante la finca simulada, y la red caída no se manda (PRU-38) |
+| Límites | Todavía no ha llegado un correo a un buzón real y la 7.2 no se ha levantado con Docker. Si la red bloquea el correo saliente, no sale, y la página lo dice |

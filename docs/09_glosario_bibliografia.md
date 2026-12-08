@@ -81,10 +81,15 @@ del texto remiten a esta lista.
 7. de Silva, B. M., Champion, K., Quade, M., Loiseau, J.-C., Kutz, J. N. y Brunton, S. L. (2020). PySINDy: a
    Python package for the sparse identification of nonlinear dynamical systems from data. *Journal of Open
    Source Software*, 5(49), 2104.
-8. Autores pendientes de publicar en el propio dataset (2026). *Soil Moisture, Irrigation Actuator and Weather
-   Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)*. Mendeley
-   Data, V1. Licencia CC BY 4.0. El README de la versión 1.0 deja los autores y el DOI «por completar»: hay que
-   copiarlos de la página de Mendeley desde la que se descargó.
+8. Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E. y Lomonte, N. (2026). *Soil Moisture, Irrigation
+   Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy,
+   2025)* (V2) [Conjunto de datos]. Mendeley Data. <https://doi.org/10.17632/c837v6p8ph.2>. Licencia CC BY 4.0;
+   publicada el 14-9-2026. Los ficheros usados llevan fecha del 18-9-2026, posterior a
+   esa publicación; el README interno, escrito antes de publicar, aún dice «Version 1.0» y deja el DOI por
+   asignar. Los autores piden citar también el artículo que usa el dataset: Adamo, T., Colizzi, L., Dimauro, G.,
+   Guerriero, E. y Lomonte, N. (2026). Empirical decision model learning for multi-sector greenhouse irrigation
+   under water supply restrictions. *Smart Agricultural Technology*, 15, 102558.
+   doi:10.1016/j.atech.2026.102558.
 9. ANSI/ISA-18.2-2016. *Management of Alarm Systems for the Process Industries*. International Society of
    Automation.
 10. Liu, F. T., Ting, K. M. y Zhou, Z.-H. (2008). Isolation Forest. *Eighth IEEE International Conference on

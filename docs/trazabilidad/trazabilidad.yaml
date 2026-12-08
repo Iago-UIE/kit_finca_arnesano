@@ -4,8 +4,8 @@
 #     python docs/herramientas/trazabilidad.py --comprobar (falla si hay huecos en la trazabilidad)
 # Estados: Cumple · Parcial · Pendiente (la prueba aún no se ha hecho) · No cumple
 
-version: "1.4"
-fecha: "2026-12-06"
+version: "1.5"
+fecha: "2026-12-07"
 
 capacidades:   # docs/01_conops.md, tabla 1.3
   CAP-01: {nombre: "Adquirir y validar los datos del campo, con su calidad y su hora", prioridad: Imprescindible}
@@ -34,6 +34,7 @@ componentes:   # docs/03_diseno.md
   COMP-12: {nombre: "Maqueta 3D", donde: "visor/"}
   COMP-13: {nombre: "Despliegue y operación", donde: "docker-compose.yml, Dockerfiles, node-red/arrancar.sh, scripts/"}
   COMP-14: {nombre: "Finca simulada con riego automático", donde: "python/finca_simulada.py, evaluar_simulacion.py · datos/finca_simulada_riego_auto.csv · python/modelos/gemelo_simulada.json"}
+  COMP-15: {nombre: "Servicio de avisos por correo", donde: "python/avisos_correo.py y avisos_correo.html · contenedor «avisos» (página en 127.0.0.1:8090) · .env.ejemplo"}
 
 pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demostración | inspección
   PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por tema y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (4-dic): 5472 filas en 4,9 s; 269 avisos (182 de residuo a 1 h: 58 en S4 y 124 en S5, iguales a gemelo.json); regenerada idéntica byte a byte. Frente a la v6 cambian 765 mensajes de 113 018, solo en horas_hasta_riego (umbral estricto, PRU-29) Con el flujo de la versión 7 (4-dic) sale idéntica byte a byte"}
@@ -71,6 +72,9 @@ pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demo
   PRU-33: {nombre: "Finca simulada por el flujo y el servicio del kit, sin MQTT", tipo: automática, donde: "visor/herramientas/grabar.js --simulacion · python/evaluar_simulacion.py --comprobar", resultado: "Pasa (4-dic): 5436 filas; 128 avisos, todos «regar», uno por riego (S1 13, S2 12, S3 51, S4 26, S5 26); residuo de 0,22 pp RMS y 0,99 pp como máximo (umbral 2 pp); el KPI de estrés no pasa de 2 h en 24 h tras el primer día. La habilidad a 7 días baja del umbral 47 h en S3 y 34 h en S5"}
   PRU-34: {nombre: "Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro", tipo: demostración, donde: "docs/08_verificacion.md §8.4.3 · docs/evidencias/ (finca_simulada_cadena_real y verificar_v7_sin_docker, 4-dic)", resultado: "Hecha (4-dic) con Mosquitto, Node-RED 4.1 y el servicio de verdad. El flujo de la 6.1 del volumen se actualiza solo, con copia; uno tocado a mano no se pisa. El aviso finca/origen queda retenido y Node-RED escribe la medida origen; el servicio cambia de gemelo en los dos sentidos; la maqueta en directo pone y quita el rótulo. La simulación entera: 5436 filas en 18 min 16 s, 124 089 mensajes; los 124 051 comparables guardados, idénticos a la grabación sin MQTT; 128 avisos «regar» con QoS 1, ninguno repetido; 124 094 escrituras sin conflictos de tipo. verificar.py: 58, 61 y 64 comprobaciones según las opciones, y los fallos esperados en dos casos provocados. Sin repetir con Docker"}
   PRU-35: {nombre: "Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción", tipo: automática, donde: "pruebas/flujo.test.js · visor/pruebas/probar_visor.js · python/verificar.py --simulacion · docs/08_verificacion.md §8.4.4", resultado: "Pasa (6-dic): 3 pruebas del flujo (cada ▶ vacía la cola del Ritmo y marca sus filas; una fila de la reproducción anterior no pasa el filtro ni se publica; sin marca no sale) y 1 de la maqueta en directo (al cambiar de finca empieza de cero). Con Mosquitto, Node-RED 4.1 y el servicio de verdad, sin Docker: con la versión 7, a los 12 s de pasar de agosto a la simulación habían salido 266 lecturas del registro real rotuladas «simulación», y al revés, 285 de la finca simulada rotuladas «registro»; con la 7.1, ninguna. verificar.py --simulacion: 62 de 62 con la 7.1 y, contra el flujo de la 7, 3 fallos que lo señalan. Sin repetir con Docker"}
+  PRU-36: {nombre: "Avisos por correo: solo averías, una vez cada una, como mucho 2 por hora y de cero en cada ▶ Demo", tipo: automática, donde: "pruebas/test_avisos_correo.py", resultado: "Pasa (7-dic): 9 pruebas. En los primeros 30 s de la demo de agosto solo la sonda caída del sector 3 pide correo; la misma avería no se repite hasta que se arregla; la tercera en una hora no sale y la página lo dice; el gemelo caído sale aunque el gemelo no esté"}
+  PRU-37: {nombre: "Avisos por correo: el correo sale por SMTP, o dice por qué no, sin enseñar la dirección entera", tipo: automática, donde: "pruebas/test_avisos_correo.py", resultado: "Pasa (7-dic): 6 pruebas contra un servidor de correo local: asunto, texto y contraseña sin espacios; contraseña mala y sin conexión, explicadas; «comprobar» entra sin mandar nada; la página y lo publicado por MQTT llevan la dirección tapada"}
+  PRU-38: {nombre: "La demo de la exposición con el servicio de avisos y un servidor de correo local", tipo: demostración, donde: "docs/evidencias/ensayo_correo_7_2_2026-12-07.txt", resultado: "Hecha (7-dic, sin Docker): 2 correos en 92 s, «Sonda caída» a los 8 s del paso 1 y «Gemelo caído» nada más parar el gemelo; ninguno en la simulación. Con Gmail y Docker: pendiente, en el PC del autor"}
 
 requisitos:
   # ---------------------------------------------------------------- CAP-01 · adquirir y validar
@@ -273,14 +277,14 @@ requisitos:
     nombre: Carga de avisos acotada
     tipo: Rendimiento
     prioridad: Deseable
-    texto: "La banda del residuo a 1 h se elegirá para dar como mucho 1 aviso al día por sector con los datos de entrenamiento (presupuesto de carga de alarmas, ISA-18.2)."
-    criterio: "≤ 1 aviso/día/sector en entrenamiento."
+    texto: "La banda del residuo a 1 h se elegirá para dar como mucho 1 aviso al día por sector con los datos de entrenamiento (presupuesto de carga de alarmas, ISA-18.2). Por correo saldrán solo las averías que alguien tiene que ir a arreglar, una vez cada una y como mucho 2 por hora."
+    criterio: "≤ 1 aviso/día/sector en entrenamiento. Correo: uno por avería y ≤ 2 por hora en secuencias de prueba."
     verificacion: Análisis
     capacidades: [CAP-04, CAP-05]
-    componentes: [COMP-07, COMP-08]
-    pruebas: [PRU-09]
+    componentes: [COMP-07, COMP-08, COMP-15]
+    pruebas: [PRU-09, PRU-36, PRU-38]
     estado: Cumple
-    evidencia: "Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27)."
+    evidencia: "Banda desplegada: ±4,5 pp en S4 y ±2 pp en S5, sin cambios al recalcular con la regla corregida. En la comparación con datos no vistos (PRU-09, resultados/curva_avisos_1h.png) la banda se recalcula con el tramo de entrenamiento: ±5,0 pp en S4 (0,5 avisos al día en la prueba) y ±2,0 pp en S5 (3,4 al día, 23,5 por semana: el riego que falta en su registro es diario, PRU-27). Correo (7.2): PRU-36 pasa; en el ensayo de la demo salen 2 correos en 92 s, «Sonda caída» y «Gemelo caído», y ninguno en la simulación (PRU-38). Con Gmail y Docker, pendiente."
   # ---------------------------------------------------------------- CAP-05 · lo que el modelo no explica
   - id: REQ-18
     nombre: Detección del agua no registrada
@@ -430,7 +434,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-14, PRU-15, PRU-26]
     estado: Cumple
-    evidencia: "PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): sin levantar con Docker todavía (REQ-40)."
+    evidencia: "PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-40)."
   - id: REQ-30
     nombre: Operación documentada
     tipo: Despliegue
@@ -475,10 +479,10 @@ requisitos:
     criterio: "Fichero de contraseñas y ACL de Mosquitto en el perfil de producción; token de InfluxDB en una variable de entorno."
     verificacion: Inspección
     capacidades: [CAP-10, CAP-01]
-    componentes: [COMP-02, COMP-13]
-    pruebas: [PRU-22]
+    componentes: [COMP-02, COMP-13, COMP-15]
+    pruebas: [PRU-22, PRU-37]
     estado: No cumple
-    evidencia: "Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar."
+    evidencia: "Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. La contraseña del correo (7.2) sí va fuera del código y del repositorio: en el fichero .env, que .gitignore deja fuera; la página y MQTT solo enseñan la dirección tapada (PRU-37)."
   # ---------------------------------------------------------------- añadidos el 3-dic (revisión con la prueba en vivo)
   - id: REQ-34
     nombre: Lago de datos

@@ -1,6 +1,7 @@
 # Laboratorio del proyecto: gemelo digital del riego de la finca de Arnesano
-# Levanta: broker local (Mosquitto), Node-RED, InfluxDB 2.7, Grafana (el mismo esquema que Helsinki)
-# y el servicio del gemelo digital en Python (FAO-56 + SINDy, recalibración en línea, KPI y asistente).
+# Levanta: broker local (Mosquitto), Node-RED, InfluxDB 2.7, Grafana (el mismo esquema que Helsinki),
+# el servicio del gemelo digital en Python (FAO-56 + SINDy, recalibración en línea, KPI y asistente)
+# y el servicio de avisos por correo (opcional: sin el fichero .env no manda nada; ver .env.ejemplo).
 # Grafana arranca con la fuente de datos y el panel del gemelo ya creados (carpeta grafana/).
 # Uso:  docker compose up -d --build   /   docker compose down   /   docker compose down -v (¡borra los datos!)
 # Si tienes levantado el laboratorio de Helsinki, páralo antes (docker compose down en su carpeta):
@@ -82,6 +83,30 @@ services:
       # - ASISTENTE_LLM_MODELO=qwen2.5:7b
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+  # Avisos por correo (python/avisos_correo.py): las averías que alguien tiene que ir a arreglar (sonda caída o
+  # congelada, sector sin datos, riego sin efecto, gemelo caído), una vez cada una y como mucho 2 por hora.
+  # Va aparte del gemelo: si el gemelo se cae, el correo «Gemelo caído» sale igual. La cuenta y la contraseña de
+  # aplicación se leen del fichero .env de esta carpeta (copia .env.ejemplo); sin él, solo lo enseña la página
+  # http://localhost:8090, que se abre solo en este ordenador.
+  avisos:
+    build: ./python
+    container_name: finca-avisos
+    command: ["python", "avisos_correo.py", "--broker", "mosquitto"]
+    ports:
+      - "127.0.0.1:8090:8090"   # página de los correos
+    volumes:
+      - ./python:/app:ro
+    environment:
+      - TZ=Europe/Madrid
+      - CORREO_USUARIO=${CORREO_USUARIO:-}
+      - CORREO_CLAVE=${CORREO_CLAVE:-}
+      - CORREO_PARA=${CORREO_PARA:-}
+      - CORREO_SERVIDOR=${CORREO_SERVIDOR:-smtp.gmail.com}
+      - CORREO_PUERTO=${CORREO_PUERTO:-465}
+      - CORREO_MAX_HORA=${CORREO_MAX_HORA:-2}
     depends_on: [mosquitto]
     restart: unless-stopped
 

@@ -10,7 +10,7 @@ function Paso($titulo, [scriptblock]$orden) {
     & $orden
     if ($LASTEXITCODE -eq 0) { Write-Host "-> bien" } else { Write-Host "-> FALLA"; $script:fallos++ }
 }
-Paso "Modelos, KPI, escenarios, registro, duplicados, LLM, tabla de decisión, umbral y finca simulada (PRU-06, 09, 10, 11, 13, 20, 23, 24, 26, 29, 31, 32, 33)" { python -m pytest pruebas -q -p no:cacheprovider }
+Paso "Modelos, KPI, escenarios, registro, duplicados, LLM, tabla de decisión, umbral, finca simulada y avisos por correo (PRU-06, 09, 10, 11, 13, 20, 23, 24, 26, 29, 31, 32, 33, 36, 37)" { python -m pytest pruebas -q -p no:cacheprovider }
 Paso "Funciones del flujo de Node-RED (PRU-02 a 05, 32 y 35)" { node --test pruebas/flujo.test.js }
 Paso "Trazabilidad completa (PRU-20)" { python docs/herramientas/trazabilidad.py --comprobar }
 if (Get-Command sh -ErrorAction SilentlyContinue) {

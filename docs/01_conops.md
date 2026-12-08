@@ -52,7 +52,7 @@ midiendo en directo. La guía lo admite: «el activo (o su simulador)».
 | ID | Usuario | Qué necesita decidir | Qué le da el gemelo | Por dónde lo recibe |
 |---|---|---|---|---|
 | U1 | **Responsable de riego** (usuario principal) | Cuándo regar cada sector y si puede fiarse del dato | Estado de cada sector, horas hasta el umbral de riego, qué hacer, avisos de decisión y edad del dato | Vista para quien decide (Grafana), avisos MQTT, asistente, maqueta 3D |
-| U2 | Técnico de instrumentación y riego | Qué sonda, gotero o pasarela reparar, y con qué urgencia | Avisos de sonda caída o congelada, sin datos, red caída y riego sin efecto, con su causa probable | Avisos MQTT, panel técnico |
+| U2 | Técnico de instrumentación y riego | Qué sonda, gotero o pasarela reparar, y con qué urgencia | Avisos de sonda caída o congelada, sin datos, red caída y riego sin efecto, con su causa probable | Avisos MQTT, panel técnico y, desde la 7.2, un correo por avería |
 | U3 | Responsable del gemelo (analista) | Si el modelo sigue valiendo y cuándo reentrenarlo | Habilidad y disponibilidad (KPI), residuos, registro del asistente, resultados de validación | Panel técnico, `python/resultados/` |
 | U4 | Dirección de la finca | En qué invertir (segunda sonda, caudalímetro) y si el riego cumple | Indicadores, litros apuntados y evidencias de lo que falla | Vista para quien decide, informe |
 
@@ -89,7 +89,7 @@ escalera de madurez de la S01 [1].*
 | CAP-01 | Adquirir y validar los datos del campo, con su calidad y su hora | Sombra digital (Node-RED) | U1-U3 | Sin dato fiable no hay decisión. En agosto aparta 15 lecturas imposibles a cuarentena | Imprescindible | 2 |
 | CAP-02 | Clasificar el estado agronómico de cada sector y guardar el histórico | Sombra digital + InfluxDB | U1 | Ver de un vistazo qué sector está en estrés o en peligro | Imprescindible | 2 |
 | CAP-03 | Prever la humedad y las horas hasta el umbral de riego | Servicio del gemelo (balance FAO-56, SINDy) | U1 | Anticipar el riego. En el arándano mejora a «mañana igual que hoy» (habilidad 0,58) | Imprescindible | 3 |
-| CAP-04 | Avisar a quien corresponde, con confirmación | Reglas y vigilante (Node-RED) | U1, U2 | Que actúe la persona correcta sin inundarla de avisos (3 lecturas e histéresis) | Imprescindible | 2 |
+| CAP-04 | Avisar a quien corresponde, con confirmación | Reglas y vigilante (Node-RED); averías por correo (7.2) | U1, U2 | Que actúe la persona correcta sin inundarla de avisos (3 lecturas e histéresis) | Imprescindible | 2 |
 | CAP-05 | Detectar lo que el modelo no explica y dar su causa probable | Detectores de residuo | U2-U4 | Descubrió que al registro de riego le falta el 89 % del agua del arándano y el 48 % de la del calabacín | Deseable | 3 |
 | CAP-06 | Medir la confianza: frescura del dato, disponibilidad y habilidad del gemelo | KPI y reglas R1-R4 | U1, U3 | Saber cuándo **no** decidir con el gemelo | Imprescindible | 2-3 |
 | CAP-07 | Simular escenarios «¿y si…?» sin tocar la finca | Escenarios del gemelo y finca simulada con riego automático (§6.11) | U1, U4 | ¿Cuántas horas aguanta un sector sin regar en una ola de calor? ¿Qué se vería si el riego se pusiera en marcha solo al entrar en estrés? | Deseable | 4 (parcial) |
@@ -177,13 +177,18 @@ sus servicios, los cuatro usuarios y el lazo de retorno con una persona en medio
 > proyecto (un compañero de otro grupo o una persona que cultive). Hay que anotar lo que diga, no lo que se
 > esperaba oír. Mientras la tabla 1.7 esté vacía, el contraste cuenta como no hecho.
 
-Preguntas para el contraste:
+Preguntas para el contraste (las escribió el autor el 8-dic; van en una hoja aparte junto al CONOPS resumido en
+una página):
 
-1. Leyendo solo el §1.2, ¿para qué crees que sirve el gemelo y quién lo usaría?
-2. Si fueras el responsable de riego, ¿qué te falta en la tabla 1.2 para fiarte de él?
-3. ¿Te parece razonable que el gemelo recomiende y no riegue? ¿Cuándo te fiarías de que regase solo?
-4. ¿Qué capacidad de la tabla 1.3 quitarías por no aportar valor? ¿Cuál echas de menos?
-5. ¿Son medibles y razonables los criterios de éxito de la tabla 1.4?
+1. ¿Entiendes que el sistema está diseñado para ayudar a decidir, no para regar automáticamente? ¿Qué parte te
+   resulta menos clara?
+2. ¿Qué datos piensas que sería adecuado predecir en una finca?
+3. ¿Te parecería seguro que este sistema activara las válvulas por sí solo, o preferirías que una persona
+   revisara y aprobara siempre la recomendación? ¿Por qué?
+4. Como usuario o responsable de una finca, ¿qué capacidades te resultarían más útiles: recomendaciones, alertas,
+   previsión, detección de sensores estropeados o explicación del origen de cada aviso?
+5. ¿Qué criterio usarías para considerar que el sistema funciona bien: reducir fallos, ahorrar agua, detectar
+   antes los problemas o mejorar las decisiones de riego? ¿Qué limitación debería corregirse primero?
 
 *Tabla 1.7. Resultado del contraste (a rellenar).*
 

@@ -10,7 +10,9 @@
 
 | Carpeta | Qué contiene | Componente |
 |---|---|---|
-| `docker-compose.yml` | Orquestación de los cinco contenedores, con nombre de proyecto fijo (`kit-finca`) | COMP-13 |
+| `INSTALAR.md` · `INSTALAR.pdf` | Guía corta de instalación y arranque para quien lo levanta por primera vez | — |
+| `docker-compose.yml` | Orquestación de los seis contenedores, con nombre de proyecto fijo (`kit-finca`) | COMP-13 |
+| `.env.ejemplo` | La cuenta de correo de los avisos (7.2): se copia como `.env`, que no se comparte ni va a git | COMP-15 |
 | `node-red/` | Flujo de 5 pestañas, imagen propia (Node-RED 4.1 + nodo de InfluxDB) y `arrancar.sh`, que lo carga solo y lo actualiza si es el de una versión anterior sin tocar | COMP-01, 03, 04 |
 | `python/` | Gemelo: FAO-56, modelos, servicio MQTT, KPI, detectores, asistente; entrenamiento y evaluación; `verificar.py` (§7.9); la finca simulada (`finca_simulada.py`, `evaluar_simulacion.py`) | COMP-06 a 10 y 14 |
 | `grafana/` | Fuente de datos y paneles aprovisionados, generador de la vista para quien decide, prueba de las consultas | COMP-11 |
@@ -31,13 +33,15 @@ columna, el ensayo del 3-dic-2026 (§8.4).*
 | InfluxDB | `influxdb:2.7` | Sí | Sin Docker no se pudo. Con Docker, el 3-dic en el PC del autor: la de esa imagen (la versión menor no se anotó) |
 | Grafana | `grafana/grafana:latest` | **No** (§8.6) | Igual: la que `latest` trajo ese día, sin anotar |
 | Servicio del gemelo | `python:3.12-slim`, NumPy, paho-mqtt ≥ 2.0, tzdata | La de Python | Python 3.13, paho-mqtt 2.2.0 |
+| Servicio de avisos por correo (7.2) | La misma imagen que el gemelo; el correo, con `smtplib` | La de Python | Python 3.13, el 7-dic, sin Docker |
 | Maqueta 3D | three 0.170.0, empaquetada en el HTML | Sí | 0.170.0 |
 | Modelos | `gemelo.json` del 22-nov-2026; bandas recalculadas el 3-dic-2026. `gemelo_simulada.json` del 4-dic-2026 (finca simulada) | En el repositorio | Los mismos (el de la simulada no existía) |
 
 ## 7.2 Máquina necesaria
 
 Cualquier PC con **Docker Desktop** (Windows o macOS) o Docker Engine con Compose v2 (Linux), 4 GB de RAM
-libres y los puertos 1880, 1883, 3000, 8086 y 9001 libres. Para desarrollar y ejecutar las pruebas hacen falta
+libres y los puertos 1880, 1883, 3000, 8086, 9001 y 8090 libres (el 8090, solo en el propio ordenador, para la
+página de los avisos por correo). Para desarrollar y ejecutar las pruebas hacen falta
 además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita un navegador.
 
 ## 7.3 Entornos: desarrollo y producción
@@ -46,11 +50,11 @@ además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita
 
 | | Desarrollo | Producción (demo) |
 |---|---|---|
-| Dónde | El PC, sin contenedores: Python, Node y un navegador | Los cinco contenedores de `docker-compose.yml` |
+| Dónde | El PC, sin contenedores: Python, Node y un navegador | Los seis contenedores de `docker-compose.yml` (el de avisos por correo, desde la 7.2) |
 | Para qué | Entrenar y evaluar modelos, cambiar el flujo o la maqueta, pasar las pruebas | Servir el gemelo: datos, modelos, avisos, paneles y asistente |
 | Modelos | `python entrenar_gemelo.py` reescribe `modelos/gemelo.json` y `resultados/` | El servicio lee `modelos/gemelo.json` al arrancar (solo lectura) |
 | Datos | El CSV y los resultados de evaluación | Volúmenes de InfluxDB, Node-RED y Grafana |
-| Comprobación | `sh scripts/probar.sh` (83 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
+| Comprobación | `sh scripts/probar.sh` (98 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
 
 **Paso de un modelo de desarrollo a producción.** Se reentrena en desarrollo. Antes de pasarlo hay que
 comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeorar la del modelo desplegado
@@ -67,12 +71,13 @@ laboratorio, con el broker abierto y el token en el repositorio. El plan para se
 
 | Qué | Orden (en la carpeta del kit) | Qué debe pasar |
 |---|---|---|
-| Arrancar todo | `docker compose up -d --build` | 5 contenedores en marcha. La primera vez construye dos imágenes (unos minutos) |
+| Arrancar todo | `docker compose up -d --build` | 6 contenedores en marcha. La primera vez construye las imágenes (unos minutos) |
+| Activar los avisos por correo | Copiar `.env.ejemplo` como `.env`, poner la cuenta y su contraseña de aplicación · `docker compose up -d` | <http://localhost:8090> dice «Correo configurado»; su botón manda un correo de prueba |
 | Ver el estado | `docker compose ps` · `docker compose logs gemelo` · `docker compose logs nodered` | «Conectado al broker» y «[finca] Flujo de la finca cargado» (o, al actualizar, «[finca] El flujo del volumen era el del kit 6 o 6.1 […]: actualizado al de esta versión») |
 | Parar (sin perder datos) | `docker compose down` | Se paran y se borran los contenedores; los volúmenes se quedan |
 | Reiniciar una pieza | `docker compose restart gemelo` (o `mosquitto`, `nodered`, `grafana`…) | Vuelve en segundos; el gemelo recarga `gemelo.json` y Mosquitto, su configuración |
 | Comprobar la cadena | `docker compose exec gemelo python verificar.py` | Lista de comprobaciones con ✔ o ✘ y un fichero en `registro/` (§7.9) |
-| Actualizar desde la versión 6, 6.1 o 7 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-40) |
+| Actualizar desde la versión 6, 6.1, 7 o 7.1 | `docker compose up -d --build` · `docker compose restart gemelo grafana` | Node-RED sustituye solo el flujo anterior si nadie lo ha tocado y guarda copia (`flows_anterior.json`); el gemelo y Grafana cargan lo nuevo (REQ-40) |
 | Cargar el flujo nuevo a la fuerza (versión anterior a la 6, o flujo tocado) | `docker compose rm -sf nodered` · `docker volume rm kit-finca_nodered_data` · `docker compose up -d --build` | Node-RED arranca con el flujo del repositorio (borra solo el volumen de Node-RED) |
 | Ver la finca simulada | Node-RED, pestaña 1: ▶ Demo: riego automático (simulación); la demo que estuviera en marcha se para sola. O `docker compose exec gemelo python verificar.py --simulacion` | Todas las pantallas dicen «Simulación». Para volver al registro real: ▶ Demo: agosto |
 | **Nunca** | `docker compose down -v` | Borra **todos** los volúmenes, también los datos de InfluxDB |
@@ -236,6 +241,7 @@ Docker (§8.4) y, el mismo día a las 22:11, con Docker y la versión 6 en el PC
 
 | 2, 3, 4, 8 y 9, desde la versión 7 | De dónde salen los datos: el reproductor lo dice en `finca/origen`, el gemelo usa los modelos de esa finca, InfluxDB lo tiene apuntado y los dos paneles llevan la franja. Con `--simulacion`: arranca la finca simulada y mira que la regla recomiende regar y que una válvula se abra | ✔ Comprobado con Docker el 6-dic (PC del autor, versión 7, `--simulacion`: 61 de 61; `docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`) |
 | 2 y 3, desde la versión 7.1 | Con `--simulacion`, la simulación se pulsa con agosto en marcha y no sale ninguna fila de agosto con su rótulo; el bloque 3 reconoce el flujo de la 7 como antiguo | **Sin ejecutar con Docker**. Sin Docker pasan (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`) |
+| 10. Avisos por correo, desde la versión 7.2 | El servicio de avisos está en marcha y es el de esta versión; entra en el servidor de correo con la cuenta del `.env` y sale sin mandar nada; responde su página | ✔ Comprobado sin Docker el 7-dic en cuatro casos: sin cuenta, cuenta buena, contraseña mala y servicio parado (`docs/evidencias/ensayo_correo_7_2_2026-12-07.txt`). Con Docker y Gmail: pendiente |
 
 El resultado se guarda en `registro/verificacion_AAAA-MM-DD_HHMM.txt`. Ese fichero es la evidencia del
 despliegue (PRU-15 y PRU-26). El del 3-dic, con sus 53 comprobaciones, está copiado en
@@ -243,16 +249,23 @@ despliegue (PRU-15 y PRU-26). El del 3-dic, con sus 53 comprobaciones, está cop
 cargado en Grafana sean los de esta versión (para no dar por buena una carpeta nueva con los contenedores viejos).
 Con la versión 7 son 58 sin opciones, 61 con `--con-fallo` o con `--simulacion` y 64 con las dos. Con la 7.1,
 `--simulacion` arranca agosto, pulsa la simulación con agosto en marcha y añade una: que no salga ninguna fila de
-agosto con el rótulo de la simulación. Son 58, 61, 62 y 65. El bloque 3 reconoce además el flujo de la 7.
+agosto con el rótulo de la simulación. Son 58, 61, 62 y 65. El bloque 3 reconoce además el flujo de la 7. La 7.2
+añade el bloque 10, avisos por correo, con tres: el servicio está en marcha y es el de esta versión; entra en el
+servidor de correo con la cuenta y sale **sin mandar ningún correo** (o, sin cuenta, dice que no manda nada); y
+responde su página. Son 61, 64, 65 y 68.
 
 **Una comprobación que pasa no basta si mira poco.** Las 53 del 3-dic pasaron con la tabla «Qué hacer»
 equivocada, porque solo se miraba que la consulta devolviera filas. Lo cuenta §8.4.1.
 
 ## 7.10 Control de versiones y registro de cambios
 
-El proyecto se ha entregado como una carpeta versionada por fecha, **sin historial de git**. Es una carencia
-frente a la rúbrica (criterio A7) y se declara: el repositorio se crea con la versión de la entrega y no se
-reconstruye un historial que no existió.
+Desde el 8-dic el kit es un **repositorio git**. Durante el desarrollo no se usó git: cada versión se entregó
+como un zip fechado. El 8-dic se importaron en orden las doce entregas de la tabla 7.10, una por commit y tal como
+se entregaron, con la fecha de la versión en el mensaje y una etiqueta por versión (`v1` a `v7.2`). La fecha de
+cada commit es la de la importación y no se ha inventado ningún paso intermedio. Por eso el historial enseña qué
+cambió de una versión a otra (por ejemplo, `git diff v6 v7 --stat`), pero no los cambios pequeños dentro de cada
+una. Frente a la rúbrica (A7 pide un historial significativo desde el inicio) sigue siendo una carencia, y se
+declara así.
 
 *Tabla 7.10. Versiones del kit. Fuente: los ficheros entregados en cada fecha.*
 
@@ -267,3 +280,4 @@ reconstruye un historial que no existió.
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
 | 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |
 | 7.1 | 6-dic-2026 | Tras usar la 7 con Docker en el PC del autor (`verificar.py --simulacion`: 61 de 61): cada ▶ para la demo en marcha y las filas de la anterior se descartan, porque un ▶ pulsado con otra demo en marcha rotulaba con el nombre de una finca los datos de la otra (§8.4.4); la maqueta en directo empieza de cero al cambiar de finca; el flujo de la 7 se actualiza solo. Prueba PRU-35 |
+| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia |

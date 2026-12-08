@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.4 | 6-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.5 | 7-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -14,7 +14,7 @@ No decide cuánto regar y no abre ninguna válvula: recomienda, y una persona de
 ## Qué se ha construido
 
 El registro real de la temporada de 2025 se reproduce por MQTT como si los sensores midieran en directo. Sobre
-ese flujo hay cinco piezas en marcha:
+ese flujo hay seis piezas en marcha:
 
 1. **Sombra digital** (Node-RED): guarda cada lectura en bruto, aparta lo imposible con su motivo, clasifica el
    estado de cada sector y lo guarda en InfluxDB.
@@ -23,6 +23,8 @@ ese flujo hay cinco piezas en marcha:
    24 h y las horas hasta el umbral de riego. Publica tres indicadores de confianza.
 4. **Asistente**: contesta preguntas en castellano con su evidencia. No puede actuar.
 5. **Paneles de Grafana y maqueta 3D**, con la edad de cada dato junto a su valor.
+6. **Avisos por correo** (versión 7.2): las averías que alguien tiene que ir a arreglar llegan por correo, una vez
+   cada una y como mucho dos por hora. Va aparte del gemelo, así que «Gemelo caído» llega aunque se caiga.
 
 Aparte, y **solo en simulación**, hay una finca simulada con riego automático (§6.11): el mismo tiempo de
 agosto, un suelo simulado y un controlador que riega cada sector cuando entra en estrés. Enseña el lazo completo
@@ -51,7 +53,8 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **Está desplegado con Docker y comprobado.** El 3-dic, en el PC del autor y con la versión 6, `verificar.py`
   pasó sus 53 comprobaciones, con InfluxDB y las 19 consultas de los paneles de Grafana (§8.4.1). El 6-dic, con
   la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
-  franja del origen (§8.4.4). La versión 7.1 no se ha levantado aún con Docker.
+  franja del origen (§8.4.4). Las versiones 7.1 y 7.2 no se han levantado aún con Docker. Los avisos por correo se
+  han probado con un servidor de correo de mentira: en la demo de la exposición salen dos correos en 92 s (§8.4.5).
 - **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
   agosto en marcha, la maqueta rotuló «Simulación» lecturas del registro real; al revés, la finca simulada salía
   rotulada como registro. La versión 7.1 hace que cada ▶ pare la demo en marcha, y una prueba lo comprueba en
@@ -106,8 +109,8 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | 3. Arquitectura y diseño | A3 | Hecho: 23 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho. La seguridad de la interfaz está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
-| 6. Modelos | A6 | Hecho: 6 fichas (la sexta, la finca simulada), validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Sin historial de git. Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7) |
+| 6. Modelos | A6 | Hecho: 8 fichas (la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
+| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7) |
 | 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker, la finca simulada por la cadena real, el fallo del cambio de demo, límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho |
 | 10. Uso de inteligencia artificial | — | Borrador: hay que pasarlo a la plantilla del campus |

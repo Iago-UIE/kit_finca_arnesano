@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Comprueba la cadena entera del gemelo, punto por punto: broker → sensores → sombra digital → gemelo →
-órdenes → asistente → InfluxDB → Grafana. Dice qué funciona y qué no, y deja el resultado en un fichero.
+órdenes → asistente → InfluxDB → Grafana → avisos por correo. Dice qué funciona y qué no, y deja el resultado
+en un fichero.
 
 Con Docker en marcha, desde la carpeta del kit (no hay que instalar nada: se ejecuta dentro del contenedor):
 
@@ -213,6 +214,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--local", action="store_true", help="fuera de Docker: todo en localhost")
     ap.add_argument("--broker"), ap.add_argument("--nodered"), ap.add_argument("--influx"), ap.add_argument("--grafana")
+    ap.add_argument("--avisos", help="página del servicio de avisos por correo (por defecto, http://avisos:8090)")
     ap.add_argument("--token", default=os.environ.get("INFLUX_TOKEN", "lab-finca-token-0001"))
     ap.add_argument("--org", default="lab")
     ap.add_argument("--grafana-usuario", default="lab:lab-finca-2026")
@@ -238,6 +240,7 @@ def main():
     nodered = (a.nodered or f"http://{anfitrion('nodered')}:1880").rstrip("/")
     influx = (a.influx or f"http://{anfitrion('influxdb')}:8086").rstrip("/")
     grafana = (a.grafana or f"http://{anfitrion('grafana')}:3000").rstrip("/")
+    avisos_web = (a.avisos or f"http://{anfitrion('avisos')}:8090").rstrip("/")
 
     I = Informe()
     I.decir(f"Comprobación de la cadena del gemelo del riego · {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -500,7 +503,42 @@ def main():
                                 "; ".join(f"{s} {'; '.join(m)}" for s, m in sorted(mal.items())) if mal else f"{len(filas)} sectores")
     elif not tableros:
         I.aviso("sin Grafana ni los JSON de los paneles a mano: no se han comprobado sus consultas")
+    avisos_por_correo(I, E, avisos_web)
     return terminar(I, a)
+
+
+def avisos_por_correo(I, E, web):
+    """Bloque 10: el servicio de avisos por correo (opcional: sin .env no manda nada, y eso también está bien).
+    Comprueba que la cuenta entra en el servidor de correo SIN mandar ningún correo."""
+    I.bloque("10. Avisos por correo (servicio aparte)")
+    E.esperar(lambda t, p: t == "finca/aviso/estado" and isinstance(p, dict), 0, 3)
+    estados = E.todos(lambda t, p: t == "finca/aviso/estado" and isinstance(p, dict))
+    est = estados[-1][2] if estados else {}
+    marcha, conf = est.get("en_marcha") is True, bool(est.get("correo_configurado"))
+    I.punto(marcha and est.get("version") == VERSION, f"el servicio de avisos por correo está en marcha y es el de esta versión ({VERSION})",
+            "no está en marcha: desde la carpeta de este kit,  docker compose up -d --build" if not marcha
+            else f"es el de la versión {est.get('version')}: desde la carpeta de este kit,  docker compose up -d --build"
+            if est.get("version") != VERSION
+            else f"correo a {est.get('para')} por {est.get('servidor')}, como mucho {est.get('max_hora')} por hora" if conf
+            else "sin configurar: no sale ningún correo (es opcional: README, «Avisos por correo»)")
+    if not marcha:
+        return
+    i = E.marca()
+    E.publicar("finca/cmd/avisos", {"comprobar": True})
+    r = E.esperar(lambda t, p: t == "finca/aviso/acceso" and isinstance(p, dict), i, 30)
+    estado = r[2].get("estado") if r else None
+    I.punto(estado == ("acceso_ok" if conf else "sin_configurar"),
+            "el servidor de correo acepta la cuenta (entra y sale, sin mandar ningún correo)" if conf
+            else "sin cuenta de correo, el servicio lo dice y no intenta mandar nada",
+            r[2].get("detalle") if r else "el servicio no contesta en 30 s")
+    codigo, texto = http(f"{web}/correos")
+    try:
+        d = json.loads(texto) if codigo == 200 else {}
+    except ValueError:
+        d = {}
+    I.punto(codigo == 200 and "correos" in d, "responde la página de los correos (http://localhost:8090, solo en este ordenador)",
+            f"{len([c for c in d.get('correos', []) if not c.get('separador')])} correos en la bandeja, "
+            f"{d.get('ultima_hora')} de {d.get('max_hora')} en la última hora" if d else f"HTTP {codigo}: {texto[:100]}")
 
 
 def cambio_de_demo(I, E, nodered, desde):

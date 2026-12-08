@@ -36,7 +36,7 @@ CAPAS = [
         ["KPI y frescura", "estrés · disponibilidad", "habilidad del gemelo", "edad de cada dato"],
         ["Fuera de línea", "entrenar y validar", "SINDy, PINN y ML", "→ gemelo.json"]]),
     ("Servicios", "lo que recibe el usuario", "#F6F4EE", 92, [
-        ["Avisos", "finca/alerta/#", "con QoS 1"],
+        ["Avisos", "MQTT con QoS 1", "y averías por correo"],
         ["Grafana", "vista de decisión", "y panel técnico"],
         ["Maqueta 3D", "three.js · glTF", "en directo"],
         ["Asistente", "traduce la pregunta", "nunca actúa"],
@@ -95,7 +95,7 @@ def main():
     alto_total = y + 22
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 {alto_total}" font-family="Inter, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">Arquitectura por capas del gemelo del riego</title>
-  <desc id="d">Siete capas de arriba abajo: activo (finca, invernadero, tiempo y registro de 2025), conector (reproductor del CSV), comunicación (Mosquitto), plataforma de datos (lago, validación, sombra digital e InfluxDB), modelos y analítica (servicio del gemelo, reglas, KPI y entrenamiento fuera de línea), servicios (avisos, Grafana, maqueta 3D, asistente y escenarios) y usuarios. El lazo de retorno vuelve de los usuarios al activo a través de una persona.</desc>
+  <desc id="d">Siete capas de arriba abajo: activo (finca, invernadero, tiempo y registro de 2025), conector (reproductor del CSV), comunicación (Mosquitto), plataforma de datos (lago, validación, sombra digital e InfluxDB), modelos y analítica (servicio del gemelo, reglas, KPI y entrenamiento fuera de línea), servicios (avisos por MQTT y, las averías, por correo; Grafana, maqueta 3D, asistente y escenarios) y usuarios. El lazo de retorno vuelve de los usuarios al activo a través de una persona.</desc>
   <defs>
     <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{AZUL}"/></marker>
     <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{NARANJA}"/></marker>

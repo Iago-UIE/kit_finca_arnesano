@@ -39,6 +39,10 @@ no de una estación). No miden la finca: describen la celda de ERA5 que la conti
 que varía poco en pocos kilómetros, y no lo es para la lluvia de una tormenta local. **INT-04, modelo de
 lenguaje.** Solo se le envía un texto fijo (el esquema de salida), la fecha y la pregunta del usuario. No recibe
 ningún dato de la finca (PRU-24). Si no contesta en 15 s, responden las reglas y la respuesta lo indica.
+**INT-05, correo (versión 7.2).** El servicio de avisos se conecta por SMTP cifrado (puerto 465, o 587 con
+STARTTLS) al servidor de la cuenta que se pone en el fichero `.env` (Gmail por defecto, con una contraseña de
+aplicación). Solo sale el aviso: qué ha pasado, en qué sector, qué hacer y la hora. El único dato personal es la
+dirección de destino, que pone quien lo instala. Sin cuenta, no sale nada (PRU-37).
 
 ## 4.3 Catálogo de tags
 
@@ -84,6 +88,8 @@ Todos los mensajes llevan además `ts`, la hora de la medida.
 | `finca/gemelo/estado` · `en_marcha` | Servicio del gemelo en marcha. `false` es su testamento | sí o no | Al arrancar y al caer. Retenido, QoS 1 | Servicio y broker |
 | … · `origen`, `finca`, `version` | Con qué finca trabaja el gemelo (registro real o simulada) y de qué versión del kit es | — | Al arrancar y cada vez que cambia el origen | Servicio del gemelo |
 | `finca/origen` · `origen`, `simulacion`, `nombre`, `desde`, `hasta` | **Procedencia** de lo que se reproduce: `registro` (la finca) o `simulacion` (la finca simulada, §6.11) | — | Al arrancar cada reproducción. Retenido, QoS 1 | Node-RED (reproductor) |
+| `finca/aviso/correo` · `tipo`, `sector`, `asunto`, `estado`, `detalle` | Cada correo de avería y si ha salido (`enviado`, `error`, `sin_configurar`, `limite`) | — | Al decidir el correo y al saber si ha salido. QoS 1 | Servicio de avisos (7.2) |
+| `finca/aviso/estado` · `en_marcha`, `correo_configurado`, `para`, `max_hora` | Servicio de avisos en marcha; la dirección va tapada (`a***@gmail.com`). `false` es su testamento | — | Al arrancar y al caer. Retenido, QoS 1 | Servicio de avisos (7.2) |
 
 ## 4.4 Mensajes, con ejemplos
 
@@ -221,7 +227,9 @@ reproducción de agosto, sin conflictos de tipo).*
 
 **Estado actual (laboratorio).** El broker acepta conexiones sin usuario. El token de InfluxDB y las contraseñas
 están en el repositorio. No hay cifrado. Es aceptable solo porque todo corre en un PC y los datos son públicos
-(CC BY 4.0, sin datos personales). **REQ-33 no se cumple** y se declara así.
+(CC BY 4.0, sin datos personales). **REQ-33 no se cumple** y se declara así. La contraseña del correo (7.2) es la
+excepción: va en el fichero `.env`, fuera del código y del repositorio (`.gitignore`), y la página de los correos y
+MQTT solo enseñan la dirección tapada. La página solo se abre en el propio ordenador (`127.0.0.1:8090`).
 
 *Tabla 4.8. Usuarios y permisos previstos para producción. Fuente: elaboración propia. Sin implementar.*
 
@@ -231,6 +239,7 @@ están en el repositorio. No hay cifrado. Es aceptable solo porque todo corre en
 | `borde` | Node-RED | `finca/+/estado`, `finca/alerta/#`, `finca/cmd/#` | `finca/#` |
 | `gemelo` | Servicio de los modelos | `finca/gemelo/#`, `finca/asistente/respuesta` | `finca/#` |
 | `visor` | Maqueta y paneles | Nada | `finca/#` |
+| `avisos` | Servicio de avisos por correo (7.2) | `finca/aviso/#` | `finca/alerta/#`, `finca/gemelo/estado`, `finca/origen`, `finca/cmd/avisos` |
 
 Pasos, por orden: (1) fichero de contraseñas y lista de permisos de Mosquitto con la tabla anterior; (2) el token
 y las contraseñas, en variables de entorno fuera del repositorio; (3) TLS en los puertos 8883 y 9443 con

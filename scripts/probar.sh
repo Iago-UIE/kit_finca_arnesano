@@ -10,7 +10,7 @@ fallos=0
 paso() { echo; echo "== $1"; shift; if "$@"; then echo "-> bien"; else echo "-> FALLA"; fallos=$((fallos + 1)); fi; }
 PY=$(command -v python3 || command -v python)
 
-paso "Modelos, KPI, escenarios, registro, duplicados, LLM, tabla de decisión, umbral y finca simulada (PRU-06, 09, 10, 11, 13, 20, 23, 24, 26, 29, 31, 32, 33)" "$PY" -m pytest pruebas -q -p no:cacheprovider
+paso "Modelos, KPI, escenarios, registro, duplicados, LLM, tabla de decisión, umbral, finca simulada y avisos por correo (PRU-06, 09, 10, 11, 13, 20, 23, 24, 26, 29, 31, 32, 33, 36, 37)" "$PY" -m pytest pruebas -q -p no:cacheprovider
 paso "Funciones del flujo de Node-RED (PRU-02 a 05, 32 y 35)" node --test pruebas/flujo.test.js
 paso "Arranque de Node-RED (PRU-14)" sh pruebas/arranque_nodered.sh
 paso "Trazabilidad completa (PRU-20)" "$PY" docs/herramientas/trazabilidad.py --comprobar

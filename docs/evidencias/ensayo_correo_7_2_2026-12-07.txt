@@ -1,0 +1,106 @@
+Avisos por correo (versión 7.2) · ensayo de la demo de la exposición y bloque 10 de verificar.py · 7-dic-2026
+==============================================================================================================
+
+QUÉ ES ESTO. Dos pruebas hechas en el entorno de trabajo, SIN Docker y SIN una cuenta de correo de verdad:
+
+  1. La demo de la exposición tal como la cuenta la presentación (agosto 30 s → simulación 40 s → parar el gemelo
+     10 s → arrancarlo), con el servicio de avisos por correo del kit (python/avisos_correo.py) en marcha como proceso
+     aparte, configurado por variables de entorno como en Docker. PRU-38.
+  2. El bloque 10 de python/verificar.py (avisos por correo) en cuatro casos: servicio sin configurar, cuenta buena,
+     contraseña mala y servicio parado. El bloque comprueba el acceso al correo sin mandar ningún correo.
+
+CON QUÉ. Mosquitto, Node-RED 4.1 con el flujo del kit (el de la 7.1, que la 7.2 no cambia) y el servicio del gemelo,
+de verdad. El servidor de correo es DE MENTIRA: un programa de prueba en este ordenador (127.0.0.1, sin TLS) que acepta
+lo que le llega y lo cuenta. No sale ningún correo a internet. Falta probarlo con Docker y con la cuenta de Gmail del
+autor (contraseña de aplicación): eso solo se puede hacer en su PC.
+
+Programas: /home/claude/pila/ensayo_correo.py y probar_bloque10.py (fuera del kit, como los de las otras evidencias).
+
+1 · ENSAYO DE LA DEMO
+---------------------
+
+Ensayo de la demo con el servicio de avisos por correo · 2026-12-07 13:35:40
+Pila nativa (Mosquitto, Node-RED 4.1 con el flujo del kit, servicio del gemelo) + python/avisos_correo.py
+con un servidor de correo de mentira en 127.0.0.1:2525 (sin TLS). Tiempos en segundos desde cada paso.
+
+== Avisos de Node-RED y del gemelo que podrían pedir correo ==
+  paso 1 agosto             0.0 s  gemelo en_marcha=True 
+  paso 1 agosto             1.5 s  regar sector1
+  paso 1 agosto             1.5 s  regar sector2
+  paso 1 agosto             1.5 s  regar sector4
+  paso 1 agosto             8.3 s  sonda_caida sector3
+  paso 1 agosto             9.1 s  gemelo_sube_1h sector4
+  paso 1 agosto             9.1 s  gemelo_sube_1h sector5
+  paso 1 agosto            15.5 s  gemelo_sube_1h sector5
+  paso 1 agosto            18.9 s  red_caida todos
+  paso 1 agosto            25.7 s  red_recuperada todos
+  paso 1 agosto            26.1 s  regar sector4
+  paso 2 simulación         0.0 s  gemelo en_marcha=True 
+  paso 2 simulación         0.6 s  regar sector1
+  paso 2 simulación         0.6 s  regar sector2
+  paso 2 simulación         0.6 s  regar sector3
+  paso 2 simulación         0.6 s  regar sector4
+  paso 2 simulación         9.4 s  regar sector3
+  paso 2 simulación        31.6 s  regar sector4
+  paso 2 simulación        31.6 s  regar sector5
+  paso 2 simulación        32.2 s  regar sector3
+  paso 2 simulación        39.8 s  regar sector3
+  paso 3 gemelo parado      0.0 s  gemelo en_marcha=False 
+  paso 3 gemelo arrancado   0.1 s  gemelo en_marcha=True 
+  paso 3 gemelo arrancado   0.1 s  gemelo en_marcha=True 
+
+== Correos que han llegado al servidor de correo ==
+  paso 1 agosto             8.3 s  «Gemelo del riego: Sonda caída en el sector 3 (tomate en maceta)»
+  paso 3 gemelo parado      0.1 s  «Gemelo del riego: Gemelo caído»
+
+Total: 2 correos en 92 s de demo.
+
+== Lo que publica el servicio por MQTT (finca/aviso/correo) ==
+  paso 1 agosto             8.3 s  correo-1 · enviado · 127.0.0.1 lo ha aceptado para r***@example.com
+  paso 3 gemelo parado      0.1 s  correo-2 · enviado · 127.0.0.1 lo ha aceptado para r***@example.com
+
+finca/aviso/estado (retenido): {'en_marcha': True, 'version': '7.2', 'correo_configurado': True, 'para': 'r***@example.com', 'servidor': '127.0.0.1', 'max_hora': 2}
+Página http://127.0.0.1:8090: responde; 2 correos en la bandeja, 1 en la última hora de esta demo, destinatario enseñado como r***@example.com
+
+== El primer correo, entero ==
+Asunto: Gemelo del riego: Sonda caída en el sector 3 (tomate en maceta)
+
+Sonda caída en el sector 3 (tomate en maceta).
+
+La sonda marca 0 % desde hace 6 h: probablemente está averiada o desconectada.
+
+Qué hacer: Revisar la sonda y su cable o conexión. Mientras no se arregle, este sector no tiene recomendación de riego.
+
+Hora de la finca: 25 jul 2025, 06:00 (registro real de 2025, reproducido en la demo)
+Hora del aviso: 7 dic 2026, 13:34:15
+
+—
+Gemelo digital del riego · finca de Arnesano
+Este correo lo manda el servicio de avisos del kit cuando hay una avería que alguien tiene que ir a arreglar: uno por avería y como mucho 2 por hora. Lo demás está en la maqueta y en Grafana.
+
+
+2 · BLOQUE 10 DE VERIFICAR.PY EN CUATRO CASOS
+---------------------------------------------
+
+ 10. Avisos por correo (servicio aparte)
+   ✔ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — sin configurar: no sale ningún correo (es opcional: README, «Avisos por correo»)
+   ✔ sin cuenta de correo, el servicio lo dice y no intenta mandar nada — faltan CORREO_USUARIO y CORREO_CLAVE en el fichero .env
+   ✔ responde la página de los correos (http://localhost:8090, solo en este ordenador) — 0 correos en la bandeja, 0 de 2 en la última hora
+--- caso B sin configurar: 3 bien, 0 mal
+
+ 10. Avisos por correo (servicio aparte)
+   ✔ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — correo a r***@example.com por 127.0.0.1, como mucho 2 por hora
+   ✔ el servidor de correo acepta la cuenta (entra y sale, sin mandar ningún correo) — 127.0.0.1 acepta la cuenta r***@example.com
+   ✔ responde la página de los correos (http://localhost:8090, solo en este ordenador) — 0 correos en la bandeja, 0 de 2 en la última hora
+--- caso C cuenta buena: 3 bien, 0 mal
+
+ 10. Avisos por correo (servicio aparte)
+   ✔ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — correo a r***@example.com por 127.0.0.1, como mucho 2 por hora
+   ✘ el servidor de correo acepta la cuenta (entra y sale, sin mandar ningún correo) — 127.0.0.1 no acepta el usuario o la contraseña (535). Con Gmail hace falta una contraseña de aplicación, no la de la cuenta
+   ✔ responde la página de los correos (http://localhost:8090, solo en este ordenador) — 0 correos en la bandeja, 0 de 2 en la última hora
+--- caso D contraseña mala: 2 bien, 1 mal
+
+ 10. Avisos por correo (servicio aparte)
+   ✘ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — no está en marcha: desde la carpeta de este kit,  docker compose up -d --build
+--- caso A sin servicio (después de pararlo: queda su testamento): 0 bien, 1 mal
+correos recibidos por el servidor de mentira en los cuatro casos: 0
