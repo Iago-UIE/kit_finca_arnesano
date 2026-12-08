@@ -2,9 +2,12 @@
 
 Entregables de la documentación técnica del proyecto, versionados con el código en <https://github.com/Iago-UIE/kit_finca_arnesano>. La versión corta, un
 documento de una página por criterio de la rúbrica, está en `documentos_rubrica/`. Cada capítulo corresponde a un
-criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/construir_pdf.py` (un solo PDF).
+criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/construir_pdf.py` (un solo PDF, con el
+formato de la plantilla de documentos de la UIE: portada con el logo, «Contenido» y «Cuadros, gráficos, tablas y otros
+elementos» con su página; para los números de página hace falta `pip install pypdf`). Ya construido:
+`documentos_rubrica/documentacion_tecnica_completa.pdf`.
 
-*Tabla 0.1. Capítulos, criterio de la rúbrica y estado a 7-dic-2026.*
+*Tabla 0.1. Capítulos, criterio de la rúbrica y estado a 8-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
@@ -17,7 +20,7 @@ criterio de la rúbrica. Para leerlo todo seguido: `python docs/herramientas/con
 | [6. Modelos: fichas, calibración y validación](06_modelos.md) | A6 · 12 % | Hecho: 8 fichas (la sexta, la finca simulada con riego automático; la séptima y la octava, el asistente y los avisos por correo), límites de validez y comprobación con la telemetría en bruto |
 | [7. Código, infraestructura y despliegue](07_despliegue.md) | A7 · 5 % | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2: 64 de 64) |
 | [8. Verificación y sostenimiento](08_verificacion.md) | A8 · 3 % | Hecho: matriz, ensayos del 3 y del 4-dic (el último, con la finca simulada), el fallo del cambio de demo (6-dic), el despliegue en el portátil y el asistente con Ollama (8-dic), límites y plan de sostenimiento |
-| [9. Glosario y bibliografía](09_glosario_bibliografia.md) | A9 · 3 % | Hecho. Cita completa del dataset (Mendeley Data, V2) desde el 8-dic |
+| [9. Glosario y bibliografía](09_glosario_bibliografia.md) | A9 · 3 % | Hecho. Cita completa del dataset (Mendeley Data, V2) desde el 8-dic. El PDF, con el formato de la plantilla de documentos de la UIE desde el 8-dic |
 | [10. Uso de inteligencia artificial](10_uso_ia.md) | — | Borrador para la plantilla del campus |
 | [Guion de la exposición](guion_exposicion.md) | B1 a B5 | 8 minutos con la finca simulada como eje de la demo: diez diapositivas (una dice qué temas de la asignatura hay dentro y otra, lo que enseñaron los datos), dieciséis de reserva (entre ellas los modelos parámetro por parámetro, la PINN y los avisos por correo) y una chuleta de conceptos y preguntas. No entra en el PDF |
 

@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.5 | 7-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.6 | 8-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -104,7 +104,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 ## Cómo está organizado el documento
 
-*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 6-dic-2026.*
+*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 8-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
@@ -126,5 +126,5 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
-| Despliegue reproducible en otra máquina | §7.7 y §7.9 | ✔ Hecho en el PC Windows del autor: el 3-dic con la versión 6 (`verificar.py`, 53 de 53) y el 6-dic con la 7 (`--simulacion`, 61 de 61) (`docs/evidencias/`). Sin repetir con la 7.1 |
+| Despliegue reproducible en otra máquina | §7.7, §7.9 y §8.4.6 | ✔ Con Docker en el PC Windows del autor (3-dic, versión 6: `verificar.py`, 53 de 53; 6-dic, versión 7: `--simulacion`, 61 de 61) y en el portátil de la exposición (8-dic, versión 7.2: `--con-fallo`, 64 de 64) (`docs/evidencias/`) |
 | Decisiones documentadas y trazadas | §3.6 y capítulo 2 | ✔ |
