@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" font-family="Inter, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">OV-1 · Vista operacional del gemelo del riego</title>
+  <desc id="d">La finca de Arnesano y su plataforma IoT, simulada por el reproductor del CSV, envían cada 10 minutos sus datos por MQTT al gemelo digital (sombra digital en Node-RED, servicio del gemelo en Python, InfluxDB, asistente, Grafana y maqueta 3D). El gemelo entrega información a cuatro usuarios. El lazo de retorno pasa por el responsable de riego, que programa las válvulas.</desc>
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2B6CB0"/></marker>
+    <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B86A2E"/></marker>
+    <g id="persona"><circle cx="0" cy="-13" r="8" fill="#46524B"/><path d="M-13 12c0-11 6-16 13-16s13 5 13 16z" fill="#46524B"/></g>
+    <g id="sonda"><path d="M0 -10v16" stroke="#46524B" stroke-width="2"/><rect x="-4" y="-16" width="8" height="7" rx="1.5" fill="#46524B"/></g>
+    <g id="valvula"><path d="M-7 -6l14 12M-7 6l14 -12" stroke="#2B6CB0" stroke-width="2.4" stroke-linecap="round"/><path d="M-7 -6v12M7 -6v12" stroke="#2B6CB0" stroke-width="2.4" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="1000" height="690" fill="#FFFFFF"/>
+
+  <!-- ============ Finca (activo) ============ -->
+  <rect x="14" y="20" width="250" height="560" rx="14" fill="#F4EFE2" stroke="#CDBD93" stroke-width="1.5"/>
+  <text x="30" y="52" font-size="21" font-weight="700" fill="#15211B">Finca de Arnesano</text>
+  <text x="30" y="74" font-size="15" fill="#46524B">el activo físico</text>
+  <g font-size="16" fill="#15211B">
+    <g transform="translate(30 92)"><rect width="218" height="40" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/><text x="12" y="26">S1 · tomate</text><use href="#sonda" x="176" y="24"/><use href="#valvula" x="200" y="20"/></g>
+    <g transform="translate(30 140)"><rect width="218" height="40" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/><text x="12" y="26">S2 · tomate</text><use href="#sonda" x="176" y="24"/><use href="#valvula" x="200" y="20"/></g>
+    <g transform="translate(30 188)"><rect width="218" height="40" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/><text x="12" y="26">S3 · tomate maceta</text><use href="#sonda" x="176" y="24"/><use href="#valvula" x="200" y="20"/></g>
+    <g transform="translate(30 236)"><rect width="218" height="40" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/><text x="12" y="26">S4 · calabacín</text><use href="#sonda" x="176" y="24"/><use href="#valvula" x="200" y="20"/></g>
+    <g transform="translate(30 284)"><rect width="218" height="40" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/><text x="12" y="26">S5 · arándano</text><use href="#sonda" x="176" y="24"/><use href="#valvula" x="200" y="20"/></g>
+  </g>
+  <text x="30" y="352" font-size="14" fill="#46524B">Sondas SUT y SNPK</text>
+  <text x="30" y="370" font-size="14" fill="#46524B">válvulas AIRR · clima STI y SUI</text>
+  <g transform="translate(30 386)">
+    <rect width="218" height="54" rx="8" fill="#FFFFFF" stroke="#D9CFB4"/>
+    <path d="M18 34a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z" fill="none" stroke="#46524B" stroke-width="2"/>
+    <text x="54" y="24" font-size="15" fill="#15211B">Tiempo: Open-Meteo</text>
+    <text x="54" y="43" font-size="14" fill="#46524B">reanálisis ERA5</text>
+  </g>
+  <g transform="translate(30 458)">
+    <rect width="218" height="104" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-dasharray="5 4"/>
+    <text x="12" y="25" font-size="15" font-weight="700" fill="#15211B">Reproductor del CSV</text>
+    <text x="12" y="46" font-size="14" fill="#46524B">simula la plataforma IoT:</text>
+    <text x="12" y="65" font-size="14" fill="#46524B">33 259 filas reales,</text>
+    <text x="12" y="84" font-size="14" fill="#46524B">una cada 10 min</text>
+  </g>
+
+  <!-- flecha finca → gemelo -->
+  <path d="M248 510 H292 V300 H338" fill="none" stroke="#2B6CB0" stroke-width="2.6" marker-end="url(#fa)"/>
+  <text x="300" y="248" font-size="14" fill="#2B6CB0" text-anchor="middle">MQTT</text>
+  <text x="300" y="266" font-size="14" fill="#2B6CB0" text-anchor="middle">cada</text>
+  <text x="300" y="284" font-size="14" fill="#2B6CB0" text-anchor="middle">10 min</text>
+
+  <!-- ============ Gemelo ============ -->
+  <rect x="342" y="20" width="324" height="560" rx="14" fill="#EEF4FA" stroke="#2B6CB0" stroke-width="1.5"/>
+  <text x="358" y="52" font-size="21" font-weight="700" fill="#15211B">Gemelo digital del riego</text>
+  <text x="358" y="74" font-size="15" fill="#46524B">contenedores Docker</text>
+  <g font-size="15" fill="#15211B">
+    <rect x="358" y="90" width="292" height="44" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="504" y="118" text-anchor="middle" font-weight="700">Broker MQTT · Mosquitto</text>
+
+    <rect x="358" y="150" width="140" height="112" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="370" y="174" font-weight="700">Sombra digital</text>
+    <text x="370" y="193" font-size="14" fill="#46524B">Node-RED</text>
+    <text x="370" y="216" font-size="14">validar, clasificar</text>
+    <text x="370" y="235" font-size="14">reglas y vigilante</text>
+    <text x="370" y="254" font-size="14">guardar</text>
+
+    <rect x="510" y="150" width="140" height="112" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="522" y="174" font-weight="700">Gemelo</text>
+    <text x="522" y="193" font-size="14" fill="#46524B">servicio Python</text>
+    <text x="522" y="216" font-size="14">FAO-56, SINDy</text>
+    <text x="522" y="235" font-size="14">PINN, residuos</text>
+    <text x="522" y="254" font-size="14">KPI, escenarios</text>
+
+    <rect x="358" y="278" width="140" height="62" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="370" y="303" font-weight="700">InfluxDB</text>
+    <text x="370" y="324" font-size="14" fill="#46524B">series temporales</text>
+
+    <rect x="510" y="278" width="140" height="62" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="522" y="303" font-weight="700">Asistente</text>
+    <text x="522" y="324" font-size="14" fill="#46524B">solo lee, no actúa</text>
+
+    <rect x="358" y="356" width="292" height="62" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="370" y="381" font-weight="700">Grafana</text>
+    <text x="370" y="402" font-size="14" fill="#46524B">vista para quien decide · panel técnico</text>
+
+    <rect x="358" y="434" width="292" height="62" rx="8" fill="#FFFFFF" stroke="#8FA9C4"/>
+    <text x="370" y="459" font-weight="700">Maqueta 3D</text>
+    <text x="370" y="480" font-size="14" fill="#46524B">three.js · glTF con los tags</text>
+  </g>
+  <path d="M428 134v16M580 134v16" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fa)" marker-start="url(#fa)"/>
+  <path d="M428 262v16" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fa)"/>
+  <path d="M428 340v16" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fa)"/>
+  <text x="358" y="522" font-size="14" fill="#46524B">Un dato, un dueño: Node-RED es el único</text>
+  <text x="358" y="541" font-size="14" fill="#46524B">conector con la finca y con InfluxDB</text>
+
+  <!-- flechas gemelo → usuarios -->
+  <g fill="none" stroke="#2B6CB0" stroke-width="2.4" marker-end="url(#fa)">
+    <path d="M666 140 H740"/>
+    <path d="M666 262 H740"/>
+    <path d="M666 384 H740"/>
+    <path d="M666 504 H740"/>
+  </g>
+
+  <!-- ============ Usuarios ============ -->
+  <rect x="744" y="20" width="242" height="560" rx="14" fill="#F6F4EE" stroke="#DCD6C9" stroke-width="1.5"/>
+  <text x="760" y="52" font-size="21" font-weight="700" fill="#15211B">Usuarios</text>
+  <g fill="#15211B">
+    <use href="#persona" x="778" y="112"/>
+    <text x="802" y="104" font-size="16" font-weight="700">U1 Responsable</text>
+    <text x="802" y="123" font-size="16" font-weight="700">de riego</text>
+    <text x="760" y="152" font-size="14" fill="#46524B">qué hacer · regar en X h</text>
+    <text x="760" y="171" font-size="14" fill="#46524B">avisos · edad del dato</text>
+
+    <use href="#persona" x="778" y="232"/>
+    <text x="802" y="228" font-size="16" font-weight="700">U2 Técnico de</text>
+    <text x="802" y="247" font-size="16" font-weight="700">instrumentación</text>
+    <text x="760" y="276" font-size="14" fill="#46524B">sonda caída · sin datos</text>
+    <text x="760" y="295" font-size="14" fill="#46524B">red caída · riego sin efecto</text>
+
+    <use href="#persona" x="778" y="354"/>
+    <text x="802" y="350" font-size="16" font-weight="700">U3 Responsable</text>
+    <text x="802" y="369" font-size="16" font-weight="700">del gemelo</text>
+    <text x="760" y="398" font-size="14" fill="#46524B">habilidad · disponibilidad</text>
+    <text x="760" y="417" font-size="14" fill="#46524B">residuos · cuándo reentrenar</text>
+
+    <use href="#persona" x="778" y="474"/>
+    <text x="802" y="470" font-size="16" font-weight="700">U4 Dirección</text>
+    <text x="802" y="489" font-size="16" font-weight="700">de la finca</text>
+    <text x="760" y="518" font-size="14" fill="#46524B">indicadores · litros apuntados</text>
+    <text x="760" y="537" font-size="14" fill="#46524B">evidencias para invertir</text>
+  </g>
+
+  <!-- ============ Lazo de retorno ============ -->
+  <path d="M866 182 V198 H970 V624 H139 V580" fill="none" stroke="#B86A2E" stroke-width="3" marker-end="url(#fr)"/>
+  <text x="500" y="652" font-size="16" font-weight="700" fill="#B86A2E" text-anchor="middle">Lazo de retorno con una persona en medio</text>
+  <text x="500" y="674" font-size="14" fill="#46524B" text-anchor="middle">El responsable programa el riego en las válvulas AIRR. El gemelo recomienda; no actúa sobre ellas (§1.7).</text>
+</svg>

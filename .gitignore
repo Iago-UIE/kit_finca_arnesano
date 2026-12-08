@@ -1,0 +1,9 @@
+copias/
+**/node_modules/
+visor/app/dist/
+visor/herramientas/grabacion.jsonl
+__pycache__/
+*.pyc
+.pytest_cache/
+registro/asistente.jsonl
+docs/salida/

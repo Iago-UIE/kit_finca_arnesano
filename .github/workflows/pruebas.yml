@@ -1,0 +1,18 @@
+# Integración continua: en cada push y pull request se ejecutan las pruebas automáticas (REQ-31).
+name: pruebas
+on: [push, pull_request]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r pruebas/requirements.txt
+      - name: Pruebas básicas (Python, flujo de Node-RED, arranque y trazabilidad)
+        run: sh scripts/probar.sh
+      - name: Consultas Flux de Grafana (PRU-17)
+        working-directory: grafana/pruebas
+        run: npm install --no-audit --no-fund && node validar_flux.js

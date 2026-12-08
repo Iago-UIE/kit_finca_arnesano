@@ -1,0 +1,5 @@
+# Lo necesario para las pruebas automáticas (python -m pytest pruebas)
+numpy
+pyyaml
+pytest
+tzdata

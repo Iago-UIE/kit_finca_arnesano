@@ -1,0 +1,7 @@
+{
+  "name": "pruebas-grafana-finca",
+  "private": true,
+  "description": "PRU-17: valida las consultas Flux de los paneles con el analizador oficial de Flux",
+  "scripts": { "test": "node validar_flux.js" },
+  "devDependencies": { "@influxdata/flux-lsp-node": "0.8.40" }
+}

@@ -12,6 +12,11 @@ residuo** comparados con el protocolo de la S09, un **panel de Grafana** que se 
 Es el mismo esquema que la práctica de Helsinki (broker → Node-RED → InfluxDB → Grafana), pero con
 datos agrícolas reales y la lógica del proyecto.
 
+**Documentación técnica** (CONOPS, requisitos con su trazabilidad, despliegue, verificación…): carpeta
+[`docs/`](docs/README.md). **Pruebas automáticas**: `sh scripts/probar.sh` (o `scripts\probar.ps1` en
+Windows). **Demo con fallos provocados**: botones ⚡ de la pestaña 1 de Node-RED (guion en
+[`docs/07_despliegue.md`](docs/07_despliegue.md#78-demostración-de-extremo-a-extremo-con-fallos-provocados)).
+
 ## Contenido
 
 ```
@@ -54,7 +59,11 @@ kit-finca/
 │   └── herramientas/                graban agosto con el código del kit y lo compactan para el visor
 ├── registro/                        aquí escribe el asistente su registro de solo añadir (asistente.jsonl)
 ├── scripts/
-│   └── construir_csv.py             regenera el CSV a partir del dataset original
+│   ├── construir_csv.py             regenera el CSV a partir del dataset original
+│   ├── probar.sh · probar.ps1       todas las pruebas automáticas con una orden
+│   └── copia_seguridad.* · restaurar.*   copia y restauración de InfluxDB, Node-RED y Grafana
+├── pruebas/                         pruebas del flujo de Node-RED (node --test) y del gemelo (pytest)
+├── docs/                            documentación técnica de la rúbrica y trazabilidad
 └── capturas/                        cómo se ve cada pestaña y la página del asistente
 ```
 
@@ -226,7 +235,7 @@ calabacín, ±2 pp en el arándano). Por qué hacen falta las dos escalas: ver *
 
 | Alerta | Veces | Dónde |
 |---|---|---|
-| `regar` | 42 | 40 en el calabacín (S4), 1 en S1 y 1 en S2 |
+| `regar` | 43 | 41 en el calabacín (S4), 1 en S1 y 1 en S2 |
 | `riego_sin_efecto` | 3 | calabacín (S4): más de 30 min regando y la humedad no sube |
 | `peligro` | 2 | S2 (5-ago) y S1 (24-ago): tomate en suelo seco sin riego (19 %) |
 | `sonda_caida` | 1 | S3: la sonda marca 0 % toda la temporada |
@@ -238,7 +247,7 @@ calabacín, ±2 pp en el arándano). Por qué hacen falta las dos escalas: ver *
 
 Qué se puede contar con esto en la presentación:
 
-- **El calabacín pasa mucho tiempo por debajo de su umbral de riego (80 %).** La regla pide riego 40 veces.
+- **El calabacín pasa mucho tiempo por debajo de su umbral de riego (80 %).** La regla pide riego 41 veces.
   Es justo lo que el gemelo tiene que explicar: o el umbral es demasiado alto o el riego no basta.
 - **Los cortes de datos llegan en varios sectores a la vez.** Eso apunta a la pasarela o al Wi-Fi, el punto
   más frágil del sistema, más que a una sonda concreta.

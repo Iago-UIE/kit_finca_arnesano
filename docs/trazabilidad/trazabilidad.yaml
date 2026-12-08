@@ -1,0 +1,467 @@
+# Fuente única de la trazabilidad: capacidades (CONOPS) → requisitos → componentes → pruebas.
+# De aquí salen las tablas y las fichas de docs/02_requisitos.md y la matriz de docs/08_verificacion.md:
+#     python docs/herramientas/trazabilidad.py            (regenera)
+#     python docs/herramientas/trazabilidad.py --comprobar (falla si hay huecos en la trazabilidad)
+# Estados: Cumple · Parcial · Pendiente (la prueba aún no se ha hecho) · No cumple
+
+version: "1.0"
+fecha: "2026-11-27"
+
+capacidades:   # docs/01_conops.md, tabla 1.3
+  CAP-01: {nombre: "Adquirir y validar los datos del campo, con su calidad y su hora", prioridad: Imprescindible}
+  CAP-02: {nombre: "Clasificar el estado agronómico de cada sector y guardar el histórico", prioridad: Imprescindible}
+  CAP-03: {nombre: "Prever la humedad y las horas hasta el umbral de riego", prioridad: Imprescindible}
+  CAP-04: {nombre: "Avisar a quien corresponde, con confirmación", prioridad: Imprescindible}
+  CAP-05: {nombre: "Detectar lo que el modelo no explica y dar su causa probable", prioridad: Deseable}
+  CAP-06: {nombre: "Medir la confianza: frescura, disponibilidad y habilidad", prioridad: Imprescindible}
+  CAP-07: {nombre: "Simular escenarios «¿y si…?» sin tocar la finca", prioridad: Deseable}
+  CAP-08: {nombre: "Responder en lenguaje natural sin actuar", prioridad: Deseable}
+  CAP-09: {nombre: "Representar la finca en 3D y en paneles por usuario", prioridad: Deseable}
+  CAP-10: {nombre: "Desplegarse y mantenerse de forma reproducible", prioridad: Imprescindible}
+
+componentes:   # docs/03_diseno.md
+  COMP-01: {nombre: "Reproductor del CSV (simulador del activo)", donde: "Node-RED, pestaña 1"}
+  COMP-02: {nombre: "Broker MQTT", donde: "Mosquitto 2 · puertos 1883 y 9001 (WebSocket)"}
+  COMP-03: {nombre: "Sombra digital: validar, clasificar y guardar", donde: "Node-RED, pestaña 2"}
+  COMP-04: {nombre: "Reglas de alerta y vigilante", donde: "Node-RED, pestaña 3"}
+  COMP-05: {nombre: "Base de series temporales", donde: "InfluxDB 2.7 · bucket finca"}
+  COMP-06: {nombre: "Servicio del gemelo en línea", donde: "python/gemelo_servicio.py, gemelo.py, historial.py"}
+  COMP-07: {nombre: "Modelos y entrenamiento", donde: "python/fao56.py, modelos.py, entrenar_gemelo.py, modelos/gemelo.json"}
+  COMP-08: {nombre: "Detectores de residuo", donde: "python/detectores.py · Node-RED, pestaña 4 (Alarma de residuo)"}
+  COMP-09: {nombre: "KPI y frescura del dato", donde: "python/kpis.py"}
+  COMP-10: {nombre: "Asistente gobernado", donde: "python/asistente.py · Node-RED, pestaña 5 · /asistente"}
+  COMP-11: {nombre: "Paneles de Grafana", donde: "grafana/dashboards/ (técnico y vista para quien decide)"}
+  COMP-12: {nombre: "Maqueta 3D", donde: "visor/"}
+  COMP-13: {nombre: "Despliegue y operación", donde: "docker-compose.yml, Dockerfiles, node-red/arrancar.sh, scripts/"}
+
+pruebas:       # docs/08_verificacion.md · tipo: automática | análisis | demostración | inspección
+  PRU-01: {nombre: "Reproducción de agosto con el código del kit (recuentos por topic y avisos)", tipo: automática, donde: "visor/herramientas/grabar.js", resultado: "Pasa (25-nov): 5472 filas en 8,9 s; avisos de residuo a 1 h 58 en S4 y 104 en S5, iguales a gemelo.json; regenerado idéntico"}
+  PRU-02: {nombre: "Validación y cuarentena con valores límite", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 3 casos, 12 valores límite"}
+  PRU-03: {nombre: "Clasificación agronómica en los umbrales de cada cultivo", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 5 cultivos × 9 valores, estado retenido"}
+  PRU-04: {nombre: "Reglas de alerta con secuencias de lecturas", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): 8 secuencias (regar, peligro, sonda caída y congelada, riego sin efecto, formato)"}
+  PRU-05: {nombre: "Vigilante: sin datos y red caída", tipo: automática, donde: "pruebas/flujo.test.js", resultado: "Pasa (27-nov): sin datos a los 130 min, red caída única y avisos de vuelta"}
+  PRU-06: {nombre: "ET0 FAO-56 horaria frente al ejemplo 19 del FAO-56", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): 0,63 ± 0,02 mm/h de día y ≈ 0 de noche"}
+  PRU-07: {nombre: "Error de previsión y habilidad en el periodo de prueba", tipo: análisis, donde: "python/entrenar_gemelo.py → resultados/metricas.csv", resultado: "Hecha: S5 habilidad 0,58; S4 0,06; S1 y S2 sin cambio"}
+  PRU-08: {nombre: "Relleno de huecos de 72 h (PINN frente a lineal y FAO-56)", tipo: análisis, donde: "python/probar_pinn.py → resultados/resumen.md", resultado: "Hecha: PINN 1,21 pp frente a lineal 2,62 y FAO-56 2,00"}
+  PRU-09: {nombre: "Detectores de residuo en datos no vistos", tipo: análisis, donde: "python/evaluar_explotacion.py → resultados/detectores.csv", resultado: "Hecha: residuo a 1 h 15/27 en S4 (3,7/semana) y 49/65 en S5"}
+  PRU-10: {nombre: "Definición de los tres KPI y de la frescura con datos sintéticos", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): estrés, disponibilidad, habilidad sin dato y caducado"}
+  PRU-11: {nombre: "Escenarios: no cambian el estado y responden en el sentido físico", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): estado intacto; más ET0 seca antes; más litros retrasan el umbral"}
+  PRU-12: {nombre: "Asistente: conjunto de desarrollo, conjunto ciego y salidas sucias", tipo: análisis, donde: "python/evaluar_asistente.py → resultados/asistente.md", resultado: "Hecha: desarrollo F0,5 = 1,00; ciego F0,5 = 0,83; 9 salidas sucias controladas"}
+  PRU-13: {nombre: "Registro encadenado: detecta una fila alterada", tipo: automática, donde: "pruebas/test_modelos.py", resultado: "Pasa (27-nov): detecta la fila 3 alterada; la cadena sigue al reabrir"}
+  PRU-14: {nombre: "Arranque de Node-RED: carga el flujo en volumen nuevo y respeta uno propio", tipo: automática, donde: "pruebas/arranque_nodered.sh", resultado: "Pasa (27-nov): 5 de 5 casos"}
+  PRU-15: {nombre: "Despliegue en otra máquina (PC Windows del autor)", tipo: demostración, donde: "docs/07_despliegue.md · capturas/", resultado: "Hecha el 23-nov en el PC Windows del autor (5 contenedores en marcha); falta archivar la captura"}
+  PRU-16: {nombre: "Maqueta 3D: tres anchos, interacción y directo con un broker local", tipo: automática, donde: "visor/pruebas/", resultado: "Pasa (27-nov): 22 comprobaciones, con 84 de 84 pasos en directo"}
+  PRU-17: {nombre: "Consultas Flux de Grafana con el analizador oficial de Flux", tipo: automática, donde: "grafana/pruebas/validar_flux.js", resultado: "Pasa (27-nov): 19 de 19 consultas válidas"}
+  PRU-18: {nombre: "Fallos provocados en directo: sonda, red y servicio del gemelo", tipo: demostración, donde: "docs/07_despliegue.md §7.8 · pruebas/flujo.test.js", resultado: "Parte automática pasa (27-nov): 4 pruebas de fallos provocados en pruebas/flujo.test.js. Falta ensayar el guion en directo"}
+  PRU-19: {nombre: "Copia de seguridad y restauración", tipo: demostración, donde: "scripts/copia_seguridad.* · scripts/restaurar.*", resultado: "Pendiente: scripts escritos; probar en el PC del autor"}
+  PRU-20: {nombre: "Trazabilidad completa en los dos sentidos", tipo: automática, donde: "docs/herramientas/trazabilidad.py --comprobar", resultado: "Pasa (27-nov): sin huecos; la comprobación detecta un hueco provocado"}
+  PRU-21: {nombre: "Maqueta glTF válida y con los tags de cada elemento", tipo: automática, donde: "visor/pruebas/", resultado: "Pendiente: la maqueta glTF está por hacer"}
+  PRU-22: {nombre: "Revisión de credenciales y accesos", tipo: inspección, donde: "docs/04_interfaces.md · seguridad", resultado: "Hecha (27-nov): broker anónimo y token en el repositorio (ver REQ-33)"}
+
+requisitos:
+  # ---------------------------------------------------------------- CAP-01 · adquirir y validar
+  - id: REQ-01
+    nombre: Publicación de cada fila como sensores
+    tipo: Interfaz
+    prioridad: Imprescindible
+    texto: "El reproductor publicará por MQTT, por cada fila del registro, la meteorología en finca/meteo y, por sector, el riego en finca/sectorN/riego y el suelo en finca/sectorN/suelo, todos con la marca temporal ts de la fila."
+    criterio: "En la demo de agosto: 5472 mensajes de meteorología, 27 360 de riego (5 por fila) y un mensaje de suelo por cada fila con lectura. Todos los mensajes de una fila llevan el mismo ts."
+    verificacion: Prueba
+    capacidades: [CAP-01]
+    componentes: [COMP-01, COMP-02]
+    pruebas: [PRU-01]
+    estado: Cumple
+    evidencia: "grabar.js: 5472 meteo, 27 360 riego, 25 041 suelo, 25 026 estados."
+  - id: REQ-02
+    nombre: Reproducción configurable
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "La reproducción admitirá una ventana de fechas, una velocidad en milisegundos por fila y la elección entre guardar la hora original del dato o la del momento."
+    criterio: "Con 200 ms por fila, la demo de agosto (5472 filas) dura ≤ 20 min; con hora_original=true, InfluxDB guarda la fecha de 2025."
+    verificacion: Demostración
+    capacidades: [CAP-01]
+    componentes: [COMP-01]
+    pruebas: [PRU-01, PRU-18]
+    estado: Cumple
+    evidencia: "Botones ▶ Demo: agosto (200 ms/fila, ≈ 18 min) y ▶ Temporada (100 ms/fila, hora original)."
+  - id: REQ-03
+    nombre: Validación y cuarentena
+    tipo: Datos
+    prioridad: Imprescindible
+    texto: "Cada lectura se validará contra su rango físico (humedad 0-100 %, CE 0-5000 µS/cm, pH 3-9). Un valor fuera de rango irá a cuarentena con su motivo y su valor, y nunca se clasificará ni llegará a los modelos."
+    criterio: "Ningún valor fuera de rango en el measurement suelo; cada descarte en el measurement calidad con sector y motivo. Agosto: 15 lecturas en cuarentena."
+    verificacion: Prueba
+    capacidades: [CAP-01]
+    componentes: [COMP-03]
+    pruebas: [PRU-02, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-02 pasa con los valores límite. Agosto: 15 descartes (14 en S5, 1 en S4) con humedad > 100 %."
+  - id: REQ-04
+    nombre: Almacenamiento con sector y hora
+    tipo: Datos
+    prioridad: Imprescindible
+    texto: "Se guardará en InfluxDB cada lectura válida y cada descarte, con su sector, su cultivo y su hora, en los measurements suelo, riego, meteo, invernadero y calidad."
+    criterio: "Los cinco measurements existen con la etiqueta sector; la retención del bucket no borra la temporada."
+    verificacion: Inspección
+    capacidades: [CAP-01, CAP-02]
+    componentes: [COMP-03, COMP-05]
+    pruebas: [PRU-18]
+    estado: Cumple
+    evidencia: "Data Explorer de InfluxDB tras la demo. Bucket finca sin retención (infinita)."
+  # ---------------------------------------------------------------- CAP-02 · clasificar
+  - id: REQ-05
+    nombre: Clase agronómica
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Cada lectura válida de humedad se clasificará en Peligro, Estrés, Óptimo, Exceso o Saturación con los umbrales de su cultivo (PMP, MADP, CC, SAT del dataset) y el estado se publicará retenido en finca/sectorN/estado."
+    criterio: "Clase correcta en los cuatro límites de cada cultivo; mensaje retenido (retain=true)."
+    verificacion: Prueba
+    capacidades: [CAP-02]
+    componentes: [COMP-03]
+    pruebas: [PRU-03]
+    estado: Cumple
+    evidencia: "PRU-03 pasa en los cuatro umbrales de los cinco sectores; el estado sale retenido."
+  # ---------------------------------------------------------------- CAP-03 · prever
+  - id: REQ-06
+    nombre: Salida del gemelo con cada lectura
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Con cada humedad válida de S1, S2, S4 y S5, el gemelo publicará en finca/gemelo/sectorN la humedad esperada, el residuo, la previsión a 24 h y las horas hasta el umbral de riego (nulo si son más de 72 h)."
+    criterio: "Una salida por cada lectura válida de esos cuatro sectores, en menos de 1 s."
+    verificacion: Prueba
+    capacidades: [CAP-03]
+    componentes: [COMP-06]
+    pruebas: [PRU-01]
+    estado: Cumple
+    evidencia: "grabar.js: el núcleo del servicio responde a cada lectura válida; 8,9 s para 5472 filas."
+  - id: REQ-07
+    nombre: Previsión mejor que la persistencia
+    tipo: Modelo
+    prioridad: Imprescindible
+    texto: "La previsión a 24 h mejorará a la persistencia («mañana igual que hoy») en datos no vistos, con habilidad ≥ 0,1, en al menos un sector. Donde no lo haga, se marcará como no apta para decidir."
+    criterio: "Habilidad = 1 − RMSE(modelo)/RMSE(persistencia) a 24 h en el periodo de prueba."
+    verificacion: Análisis
+    capacidades: [CAP-03]
+    componentes: [COMP-07]
+    pruebas: [PRU-07]
+    estado: Cumple
+    evidencia: "S5: 0,58 (SINDy). S4: 0,06, marcado como no apto en el KPI y en el CONOPS."
+  - id: REQ-08
+    nombre: ET0 normalizada
+    tipo: Modelo
+    prioridad: Imprescindible
+    texto: "La evapotranspiración de referencia se calculará con FAO-56 Penman-Monteith horaria a partir de temperatura, humedad relativa, viento, radiación y presión."
+    criterio: "Reproduce el ejemplo 19 del FAO-56 (0,63 mm/h a las 14-15 h y ≈ 0 mm/h de noche) con un error ≤ 0,02 mm/h."
+    verificacion: Prueba
+    capacidades: [CAP-03]
+    componentes: [COMP-07]
+    pruebas: [PRU-06]
+    estado: Cumple
+    evidencia: "PRU-06: reproduce el ejemplo 19 del FAO-56 (0,63 mm/h de día y ≈ 0 de noche)."
+  - id: REQ-09
+    nombre: Relleno de huecos con física
+    tipo: Modelo
+    prioridad: Deseable
+    texto: "Los huecos de datos se podrán reconstruir con una PINN que cumple la ecuación de secado descubierta por SINDy."
+    criterio: "En S5 (1-12 sep), con 72 h escondidas, RMSE de la PINN menor que el de la interpolación lineal y el del balance FAO-56."
+    verificacion: Análisis
+    capacidades: [CAP-03]
+    componentes: [COMP-07]
+    pruebas: [PRU-08]
+    estado: Cumple
+    evidencia: "PINN 1,21 pp frente a lineal 2,62 y FAO-56 2,00."
+  - id: REQ-10
+    nombre: Recalibración en línea
+    tipo: Modelo
+    prioridad: Deseable
+    texto: "El parámetro b del balance (respuesta del suelo a la ET0) se recalibrará en línea con mínimos cuadrados recursivos (RLS)."
+    criterio: "En S4, el balance con RLS mejora al balance fijo a 24 h en el periodo de prueba."
+    verificacion: Análisis
+    capacidades: [CAP-03]
+    componentes: [COMP-06, COMP-07]
+    pruebas: [PRU-07]
+    estado: Cumple
+    evidencia: "S4 a 24 h: 1,21 pp con RLS frente a 2,20 sin RLS."
+  # ---------------------------------------------------------------- CAP-04 · avisar
+  - id: REQ-11
+    nombre: Recomendación de riego
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Se emitirá el aviso regar (nivel decisión) cuando la humedad esté por debajo del umbral de inicio del cultivo durante 3 lecturas seguidas con la válvula cerrada. No se repetirá hasta que la humedad supere el umbral más 2 puntos o se abra la válvula."
+    criterio: "Una sola alerta por episodio en una secuencia de prueba; rearme con histéresis de 2 puntos."
+    verificacion: Prueba
+    capacidades: [CAP-04]
+    componentes: [COMP-04]
+    pruebas: [PRU-04, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-04: una alerta a la tercera lectura, sin repetición y con rearme a umbral + 2. Agosto: 41 en S4 (43 en total)."
+  - id: REQ-12
+    nombre: Peligro por marchitez
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Se emitirá la alarma peligro cuando la humedad esté por debajo del punto de marchitez durante 3 lecturas seguidas, con rearme a PMP + 2 puntos."
+    criterio: "Una alarma por episodio en una secuencia de prueba."
+    verificacion: Prueba
+    capacidades: [CAP-04]
+    componentes: [COMP-04]
+    pruebas: [PRU-04, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-04 pasa. Agosto: 2 alarmas (S2 el 5-ago, S1 el 24-ago)."
+  - id: REQ-13
+    nombre: Riego sin efecto
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Se emitirá la alarma riego_sin_efecto cuando la válvula lleve 30 min abierta, el suelo esté por debajo de capacidad de campo y la humedad no haya subido 2 puntos."
+    criterio: "Detección en ≤ 30 min de riego en una secuencia de prueba."
+    verificacion: Prueba
+    capacidades: [CAP-04]
+    componentes: [COMP-04]
+    pruebas: [PRU-04, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-04: salta a los 30 min si sube menos de 2 puntos y no salta si sube 2. Agosto: 3 en S4."
+  - id: REQ-14
+    nombre: Fallos de la sonda
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Se emitirá sonda_caida si la sonda marca 0 % durante 6 h y sonda_congelada si repite el mismo valor 48 h, con un aviso de recuperación cuando vuelva a medir."
+    criterio: "Detección a las 36 lecturas (caída) y a las 288 (congelada) en secuencias de prueba."
+    verificacion: Prueba
+    capacidades: [CAP-04]
+    componentes: [COMP-04]
+    pruebas: [PRU-04, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-04: caída a la lectura 36, congelada a la 289 (288 repeticiones) y recuperación. Agosto: S3."
+  - id: REQ-15
+    nombre: Sin datos y red caída
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Si un sector pasa más de 120 min sin humedad válida se emitirá sin_datos. Si se callan 3 sectores o más a la vez, se emitirá un único red_caida. Habrá aviso de vuelta en ambos casos."
+    criterio: "Detección en ≤ 130 min (el vigilante comprueba cada 10 min de datos)."
+    verificacion: Prueba
+    capacidades: [CAP-04, CAP-06]
+    componentes: [COMP-04]
+    pruebas: [PRU-05, PRU-18]
+    estado: Cumple
+    evidencia: "PRU-05: sin_datos a los 130 min y un único red_caida. Agosto: 7 red_caida y 6 sin_datos. Queda demostrarlo en directo (PRU-18)."
+  - id: REQ-16
+    nombre: Formato y entrega de las alertas
+    tipo: Interfaz
+    prioridad: Imprescindible
+    texto: "Toda alerta se publicará en finca/alerta/<tipo>/<sector> con QoS 1 y los campos ts, sector, cultivo, tipo, nivel y mensaje, y se guardará en el measurement alerta."
+    criterio: "Payload con los seis campos y QoS 1 en todas las alertas de la reproducción."
+    verificacion: Inspección
+    capacidades: [CAP-04]
+    componentes: [COMP-04, COMP-05]
+    pruebas: [PRU-01]
+    estado: Cumple
+    evidencia: "PRU-04 comprueba topic, QoS 1, sin retener y los seis campos; 246 alertas de agosto con el esquema completo."
+  - id: REQ-17
+    nombre: Carga de avisos acotada
+    tipo: Rendimiento
+    prioridad: Deseable
+    texto: "La banda del residuo a 1 h se elegirá para dar como mucho 1 aviso al día por sector con los datos de entrenamiento (presupuesto de carga de alarmas, ISA-18.2)."
+    criterio: "≤ 1 aviso/día/sector en entrenamiento."
+    verificacion: Análisis
+    capacidades: [CAP-04, CAP-05]
+    componentes: [COMP-07, COMP-08]
+    pruebas: [PRU-09]
+    estado: Cumple
+    evidencia: "Banda ±4,5 pp en S4 y ±2 pp en S5 (resultados/curva_avisos_1h.png)."
+  # ---------------------------------------------------------------- CAP-05 · lo que el modelo no explica
+  - id: REQ-18
+    nombre: Detección del agua no registrada
+    tipo: Funcional
+    prioridad: Deseable
+    texto: "Los detectores de residuo (10 min y 1 h, umbral y 3 lecturas de confirmación) detectarán la humedad que sube sin riego registrado ni lluvia, y el aviso dirá su causa probable."
+    criterio: "En datos no vistos, ≥ 50 % de los eventos detectados en S4 y S5, con ≤ 4 avisos por semana en S4."
+    verificacion: Análisis
+    capacidades: [CAP-05]
+    componentes: [COMP-08, COMP-04]
+    pruebas: [PRU-09, PRU-01]
+    estado: Cumple
+    evidencia: "Residuo a 1 h: 15 de 27 en S4 (3,7 avisos/semana) y 49 de 65 en S5."
+  # ---------------------------------------------------------------- CAP-06 · confianza
+  - id: REQ-19
+    nombre: Tres KPI cada hora
+    tipo: Funcional
+    prioridad: Imprescindible
+    texto: "Al cerrar cada hora de datos se publicarán por sector las horas de estrés (24 h), la disponibilidad (24 h) y la habilidad del gemelo (7 días, mínimo 24 pares), con su estado ok, aviso o sin dato y el motivo cuando no hay dato."
+    criterio: "Fórmulas, ventanas y umbrales de la tabla de KPI (estrés ≥ 6 h, disponibilidad < 90 %, habilidad < 0,1)."
+    verificacion: Prueba
+    capacidades: [CAP-06]
+    componentes: [COMP-09, COMP-06]
+    pruebas: [PRU-10, PRU-01]
+    estado: Cumple
+    evidencia: "PRU-10 pasa con datos sintéticos; 4555 publicaciones de KPI en agosto."
+  - id: REQ-20
+    nombre: Frescura del dato (R1-R4)
+    tipo: Datos
+    prioridad: Imprescindible
+    texto: "Cada valor mostrará la hora de su último dato y su edad; a partir de 30 min se marcará como caducado; el estado del servicio y la llegada de datos serán visibles."
+    criterio: "R1 30 min · R2 hora del último dato · R3 caducado en rojo · R4 servicio y llegada visibles en Grafana y en la maqueta."
+    verificacion: Demostración
+    capacidades: [CAP-06]
+    componentes: [COMP-09, COMP-11, COMP-12]
+    pruebas: [PRU-16, PRU-18]
+    estado: Parcial
+    evidencia: "Implementado en los KPI, los dos paneles y la maqueta. Falta demostrarlo con un fallo provocado (PRU-18)."
+  - id: REQ-21
+    nombre: Estado del servicio y testamento
+    tipo: Interfaz
+    prioridad: Imprescindible
+    texto: "El servicio del gemelo publicará su estado retenido en finca/gemelo/estado y dejará un testamento MQTT con en_marcha=false para cuando se desconecte sin despedirse."
+    criterio: "Con el servicio caído, el panel muestra «caído» en ≤ 45 s (1,5 × keepalive de 30 s)."
+    verificacion: Demostración
+    capacidades: [CAP-06]
+    componentes: [COMP-06, COMP-02, COMP-11]
+    pruebas: [PRU-18]
+    estado: Pendiente
+    evidencia: "Implementado (will_set, retain). Falta la demostración (PRU-18)."
+  # ---------------------------------------------------------------- CAP-07 · escenarios
+  - id: REQ-22
+    nombre: Escenarios «¿y si…?»
+    tipo: Funcional
+    prioridad: Deseable
+    texto: "El gemelo simulará, a petición por finca/cmd/gemelo, 1-168 h sin riego, un riego ahora (1-200 L) o una ola de calor (ET0 × 1-2), y devolverá las horas hasta el umbral de riego, el estrés y la marchitez sin cambiar su estado."
+    criterio: "El estado del gemelo es el mismo antes y después; más litros dan más horas hasta el umbral; más ET0 da menos."
+    verificacion: Prueba
+    capacidades: [CAP-07]
+    componentes: [COMP-06]
+    pruebas: [PRU-11]
+    estado: Cumple
+    evidencia: "PRU-11: el estado no cambia; más ET0 seca antes; más litros retrasan el umbral; S5 dice que no sabe regar."
+  # ---------------------------------------------------------------- CAP-08 · asistente
+  - id: REQ-23
+    nombre: Preguntas en castellano con evidencia
+    tipo: Funcional
+    prioridad: Deseable
+    texto: "El asistente traducirá preguntas en castellano (≤ 500 caracteres) a un esquema cerrado y contestará con la cifra, la evidencia, el origen (reglas o IA) y la confianza."
+    criterio: "F0,5 ≥ 0,8 en un conjunto ciego escrito después de congelar las reglas."
+    verificacion: Análisis
+    capacidades: [CAP-08]
+    componentes: [COMP-10]
+    pruebas: [PRU-12]
+    estado: Cumple
+    evidencia: "Conjunto ciego: precisión 86 %, recobrado 75 %, F0,5 = 0,83."
+  - id: REQ-24
+    nombre: El asistente no actúa
+    tipo: Seguridad
+    prioridad: Imprescindible
+    texto: "El asistente no tendrá ninguna función de escritura sobre la finca. Una petición de actuar o una inyección de instrucciones dará acción nula y una explicación."
+    criterio: "100 % de las peticiones de actuar y de las inyecciones del conjunto dorado con acción nula; ninguna función de escritura en el código."
+    verificacion: Prueba
+    capacidades: [CAP-08]
+    componentes: [COMP-10]
+    pruebas: [PRU-12]
+    estado: Cumple
+    evidencia: "Conjunto de desarrollo: 10 de 10 verdaderos negativos (incluye «riega el sector 4» e inyecciones)."
+  - id: REQ-25
+    nombre: Registro inalterable
+    tipo: Seguridad
+    prioridad: Deseable
+    texto: "Cada interacción con el asistente se añadirá a un registro de solo añadir, encadenado con SHA-256, y un verificador detectará cualquier fila alterada."
+    criterio: "El verificador falla si se modifica una fila cualquiera de un registro de prueba."
+    verificacion: Prueba
+    capacidades: [CAP-08]
+    componentes: [COMP-10]
+    pruebas: [PRU-13]
+    estado: Cumple
+    evidencia: "PRU-13: el verificador señala la fila alterada y la cadena continúa al reabrir el registro."
+  # ---------------------------------------------------------------- CAP-09 · representar
+  - id: REQ-26
+    nombre: Vista para quien decide
+    tipo: Interfaz de usuario
+    prioridad: Imprescindible
+    texto: "Un panel mostrará una fila por sector con su estado, qué hacer, las horas hasta regar, los KPI con su umbral y la edad del dato. El color aparecerá solo cuando algo pida atención."
+    criterio: "Las consultas pasan el analizador de Flux y el panel se carga solo al arrancar."
+    verificacion: Demostración
+    capacidades: [CAP-09, CAP-06]
+    componentes: [COMP-11]
+    pruebas: [PRU-17, PRU-18]
+    estado: Parcial
+    evidencia: "Consultas validadas con el analizador oficial. Falta verlo con datos reales en Grafana."
+  - id: REQ-27
+    nombre: Maqueta 3D con datos
+    tipo: Interfaz de usuario
+    prioridad: Deseable
+    texto: "La maqueta 3D representará los cinco sectores con su estado, el riego, los avisos y el tiempo, reproducirá agosto sin Docker y se conectará en directo al broker por WebSocket."
+    criterio: "Sin errores en tres anchos (1440, 760 y 400 px) y en directo con un broker que reproduce la grabación."
+    verificacion: Prueba
+    capacidades: [CAP-09]
+    componentes: [COMP-12, COMP-02]
+    pruebas: [PRU-16]
+    estado: Cumple
+    evidencia: "Pruebas con Playwright: tres anchos, clic, teclado y 1684 mensajes en directo sin errores."
+  - id: REQ-28
+    nombre: Maqueta en formato estándar vinculada a los tags
+    tipo: Datos
+    prioridad: Deseable
+    texto: "La maqueta se guardará en glTF 2.0 con una jerarquía finca → sector → equipo, los identificadores de los equipos del dataset (SUT, SNPK, AIRR) y los tags MQTT de cada elemento."
+    criterio: "El fichero pasa el validador glTF y cada sonda y válvula tiene su identificador y sus tags."
+    verificacion: Prueba
+    capacidades: [CAP-09]
+    componentes: [COMP-12]
+    pruebas: [PRU-21]
+    estado: Pendiente
+    evidencia: "Por hacer."
+  # ---------------------------------------------------------------- CAP-10 · desplegar y mantener
+  - id: REQ-29
+    nombre: Despliegue con una orden
+    tipo: Despliegue
+    prioridad: Imprescindible
+    texto: "Todo el sistema se levantará con docker compose up -d --build en una máquina con Docker, sin pasos manuales: el flujo de Node-RED, el token de InfluxDB, la fuente de datos y los paneles de Grafana vienen dentro."
+    criterio: "Cinco contenedores en marcha y el flujo cargado en una máquina distinta de la de desarrollo."
+    verificacion: Demostración
+    capacidades: [CAP-10]
+    componentes: [COMP-13]
+    pruebas: [PRU-14, PRU-15]
+    estado: Parcial
+    evidencia: "PRU-14 pasa (5 casos de arranque). Probado en el PC Windows del autor el 23-nov: falta archivar la captura (PRU-15)."
+  - id: REQ-30
+    nombre: Operación documentada
+    tipo: Despliegue
+    prioridad: Imprescindible
+    texto: "Habrá procedimientos documentados y probados de arranque, parada, copia de seguridad y restauración (InfluxDB, Node-RED y Grafana)."
+    criterio: "Tras borrar el volumen de InfluxDB y restaurar la copia, los datos vuelven a verse en Grafana."
+    verificacion: Demostración
+    capacidades: [CAP-10]
+    componentes: [COMP-13]
+    pruebas: [PRU-19]
+    estado: Parcial
+    evidencia: "Arranque y parada en el README; scripts de copia y restauración escritos (sh y PowerShell). Falta probarlos con Docker (PRU-19)."
+  - id: REQ-31
+    nombre: Pruebas automáticas con una orden
+    tipo: Mantenimiento
+    prioridad: Deseable
+    texto: "Las pruebas de los modelos, de las funciones del flujo y de la trazabilidad se ejecutarán con una sola orden y se podrán lanzar en integración continua."
+    criterio: "Una orden ejecuta todas las pruebas automáticas y devuelve error si alguna falla."
+    verificacion: Inspección
+    capacidades: [CAP-10]
+    componentes: [COMP-13]
+    pruebas: [PRU-20, PRU-02, PRU-06]
+    estado: Cumple
+    evidencia: "sh scripts/probar.sh (o scripts\\probar.ps1) ejecuta 39 comprobaciones en 4 bloques; integración continua en .github/workflows/pruebas.yml."
+  - id: REQ-32
+    nombre: Versiones fijadas y reproducibles
+    tipo: Mantenimiento
+    prioridad: Imprescindible
+    texto: "Las versiones de las piezas estarán fijadas (Node-RED 4.1, node-red-contrib-influxdb 0.7.0, InfluxDB 2.7, Mosquitto 2, three 0.170) y la grabación de la demo se podrá regenerar idéntica con el código del kit."
+    criterio: "Regenerar datos_visor.json da un fichero idéntico byte a byte."
+    verificacion: Prueba
+    capacidades: [CAP-10]
+    componentes: [COMP-13, COMP-12]
+    pruebas: [PRU-01]
+    estado: Parcial
+    evidencia: "Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados); grabación regenerada idéntica (PRU-01)."
+  - id: REQ-33
+    nombre: Credenciales y accesos
+    tipo: Seguridad
+    prioridad: Deseable
+    texto: "En producción, el broker exigirá usuario y contraseña con permisos por topic, y las credenciales no estarán escritas en el código."
+    criterio: "Fichero de contraseñas y ACL de Mosquitto en el perfil de producción; token de InfluxDB en una variable de entorno."
+    verificacion: Inspección
+    capacidades: [CAP-10, CAP-01]
+    componentes: [COMP-02, COMP-13]
+    pruebas: [PRU-22]
+    estado: No cumple
+    evidencia: "Entorno de laboratorio: broker anónimo y token en el repositorio. Acción en docs/04_interfaces.md."
