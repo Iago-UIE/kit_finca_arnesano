@@ -1125,9 +1125,11 @@ pregunta ─► traductor ─► filtros JSON ─► saneado + validación ─�
 - **Registro**: cada interacción escribe una fila en `registro/asistente.jsonl`, encadenada con SHA-256.
   `python python/asistente.py --verificar-registro registro/asistente.jsonl` detecta cualquier fila tocada.
 - **LLM opcional**: cualquier servidor compatible con la API de OpenAI. Con Ollama en tu PC
-  (`ollama pull qwen2.5:7b`), descomenta en `docker-compose.yml` las variables `ASISTENTE_LLM_URL` y
-  `ASISTENTE_LLM_MODELO` y `docker compose up -d gemelo`. Sin ellas, funciona con reglas: gratis,
-  instantáneo y reproducible.
+  (`ollama pull qwen2.5:7b`, o `qwen2.5:3b` en un portátil sin tarjeta gráfica), descomenta en
+  `docker-compose.yml` las variables `ASISTENTE_LLM_URL` y `ASISTENTE_LLM_MODELO` y `docker compose up -d gemelo`.
+  Sin ellas, funciona con reglas: gratis, instantáneo y reproducible. Al modelo se le espera 8 s
+  (`ASISTENTE_LLM_ESPERA`), porque la página del asistente espera 10: si tarda más, contestan las reglas y la
+  respuesta lo dice (`origen`). La evaluación de abajo es con las reglas; con un modelo de lenguaje no se ha medido.
 
 Evaluación (`python evaluar_asistente.py` → `resultados/asistente.md`). Un falso positivo (una cifra falsa)
 cuesta 8 veces un falso negativo («no lo he entendido»), así que la métrica es F0,5:

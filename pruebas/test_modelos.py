@@ -319,3 +319,20 @@ def test_pru24_si_el_proveedor_no_contesta_responden_las_reglas(monkeypatch, tmp
                     llm=asistente.TraductorLLM("http://llm.local:11434/v1", "modelo-de-prueba"))
     r = nucleo.mensaje("finca/cmd/asistente", {"id": "p1", "pregunta": "Riega el sector 4"})[0][1]
     assert r["origen"] == "reglas" and r["actua_sobre_la_finca"] is False and r["filtros"]["accion"] is None
+
+
+def test_asistente_espera_al_modelo_menos_que_la_pagina():
+    """PRU-24 · con un modelo de lenguaje lento, contestan las reglas antes de que la página deje de esperar."""
+    import re
+    import asistente
+    flujo = json.loads((KIT / "node-red" / "flujo_finca_arnesano.json").read_text(encoding="utf-8"))
+    web = next(n for n in flujo if n.get("type") == "function" and n.get("name") == "Asistente (web ↔ MQTT)")
+    espera_pagina = int(re.search(r"ESPERA_MS\s*=\s*(\d+)", web["func"]).group(1)) / 1000
+    base = {"ASISTENTE_LLM_URL": "http://llm.local:11434/v1", "ASISTENTE_LLM_MODELO": "m"}
+    assert asistente.TraductorLLM.desde_entorno({}) is None
+    assert asistente.TraductorLLM.desde_entorno({"ASISTENTE_LLM_URL": "http://llm.local:11434/v1"}) is None
+    llm = asistente.TraductorLLM.desde_entorno(base)
+    assert llm.timeout == asistente.ESPERA_LLM and llm.timeout <= espera_pagina - 1
+    assert asistente.TraductorLLM.desde_entorno({**base, "ASISTENTE_LLM_ESPERA": "5"}).timeout == 5
+    for malo in ("x", "0", "-3"):
+        assert asistente.TraductorLLM.desde_entorno({**base, "ASISTENTE_LLM_ESPERA": malo}).timeout == asistente.ESPERA_LLM

@@ -57,7 +57,7 @@ además Python 3.11 o superior y Node 18 o superior. La maqueta 3D solo necesita
 | Para qué | Entrenar y evaluar modelos, cambiar el flujo o la maqueta, pasar las pruebas | Servir el gemelo: datos, modelos, avisos, paneles y asistente |
 | Modelos | `python entrenar_gemelo.py` reescribe `modelos/gemelo.json` y `resultados/` | El servicio lee `modelos/gemelo.json` al arrancar (solo lectura) |
 | Datos | El CSV y los resultados de evaluación | Volúmenes de InfluxDB, Node-RED y Grafana |
-| Comprobación | `sh scripts/probar.sh` (98 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
+| Comprobación | `sh scripts/probar.sh` (99 comprobaciones) | `docker compose ps`, `python verificar.py` (§7.9) y guion de la demo (§7.8) |
 
 **Paso de un modelo de desarrollo a producción.** Se reentrena en desarrollo. Antes de pasarlo hay que
 comprobar dos cosas: la habilidad a 24 h en el periodo de prueba no puede empeorar la del modelo desplegado
@@ -286,4 +286,4 @@ declara así.
 | 7 | 4-dic-2026 | Finca simulada con riego automático, siempre rotulada: simulador y controlador con enclavamientos, botón en Node-RED, tercer modo en la maqueta y origen de los datos en MQTT, InfluxDB, Grafana y `verificar.py` (`--simulacion`). Cada finca, su gemelo. El flujo de la 6 o la 6.1 se actualiza solo. Pruebas PRU-31 a PRU-34 |
 | 7 | 5-dic-2026 | Solo documentación; el código, el flujo y los modelos no cambian. Repaso contra la rúbrica [17]: cuatro datos atrasados corregidos (figura 3.1: 13 medidas, no 12; índice de `docs/`: 40 requisitos, no 43; una diapositiva de reserva: 22 decisiones, no 17; capítulo 10: siete capas, no cinco) y borrador de la declaración de IA al día |
 | 7.1 | 6-dic-2026 | Tras usar la 7 con Docker en el PC del autor (`verificar.py --simulacion`: 61 de 61): cada ▶ para la demo en marcha y las filas de la anterior se descartan, porque un ▶ pulsado con otra demo en marcha rotulaba con el nombre de una finca los datos de la otra (§8.4.4); la maqueta en directo empieza de cero al cambiar de finca; el flujo de la 7 se actualiza solo. Prueba PRU-35 |
-| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia |
+| 7.2 | 7-dic-2026 | Avisos por correo: un servicio aparte (`python/avisos_correo.py`, contenedor `finca-avisos`) manda por correo las averías que hay que ir a arreglar, una vez cada una y como mucho 2 por hora; página en `localhost:8090`; cuenta en `.env`; bloque 10 de `verificar.py`; PRU-36 a 38. El flujo de Node-RED no cambia. El 8-dic, el asistente pasa a esperar al modelo de lenguaje 8 s, y no 15, para contestar antes de que la página deje de esperar (10 s) |

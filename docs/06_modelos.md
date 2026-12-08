@@ -404,7 +404,7 @@ y `python/resultados/asistente.md`.*
 | Entradas | La pregunta (texto). Para calcular: el historial, las previsiones, los KPI y los escenarios del gemelo |
 | Salidas | Respuesta con su evidencia, su origen (`reglas` o modelo de lenguaje), su confianza y una fila del registro |
 | Interfaz (servicio con API) | Web: `GET /asistente/pregunta?q=…` en Node-RED (puerto 1880) devuelve la respuesta en JSON; si el gemelo no contesta en 10 s, un error 504 que lo dice. Por dentro, MQTT: `finca/cmd/asistente` → `finca/asistente/respuesta` |
-| Parámetros | Esquema: `accion` ∈ {consultar, simular, explicar, nula}; 11 métricas; sector S1 a S5 o todos; periodo (ahora, hoy, ayer, 24 h, 7 días, todo); horas de 1 a 168; litros de 1 a 200; factor de ET0 de 1 a 2. Espera al modelo de lenguaje: 15 s |
+| Parámetros | Esquema: `accion` ∈ {consultar, simular, explicar, nula}; 11 métricas; sector S1 a S5 o todos; periodo (ahora, hoy, ayer, 24 h, 7 días, todo); horas de 1 a 168; litros de 1 a 200; factor de ET0 de 1 a 2. Espera al modelo de lenguaje: 8 s (`ASISTENTE_LLM_ESPERA`), menos que los 10 s que espera la página |
 | Rango validado | 65 preguntas en castellano sobre los datos del kit: 43 de desarrollo y 22 ciegas, con las reglas v1.0 |
 | Rango nominal | Cualquier pregunta. Lo que no cabe en el esquema recibe «no lo sé» o la acción nula |
 | Calibración | Reglas escritas con el conjunto de desarrollo y congeladas (v1.0) antes de escribir el conjunto ciego |

@@ -20,6 +20,8 @@ LLM opcional (cualquier servidor compatible con la API de OpenAI: Ollama, LM Stu
     ASISTENTE_LLM_URL     p. ej. http://host.docker.internal:11434/v1   (Ollama en tu PC)
     ASISTENTE_LLM_MODELO  p. ej. qwen2.5:7b
     ASISTENTE_LLM_CLAVE   (si el servidor la pide)
+    ASISTENTE_LLM_ESPERA  segundos que se espera al modelo; 8 por defecto, porque la página del asistente
+                          (Node-RED) espera 10: si el modelo tarda más, contestan las reglas (origen = reglas)
 Sin esas variables el asistente funciona solo con reglas (origen = reglas): gratis, instantáneo y
 reproducible.
 
@@ -411,6 +413,9 @@ Pregunta: "riega el sector 4"
 Salida: {{"accion": null}}"""
 
 
+ESPERA_LLM = 8.0      # s: por debajo de los 10 s que la página del asistente espera al gemelo (ESPERA_MS en Node-RED)
+
+
 class TraductorLLM:
     def __init__(self, url, modelo, clave=None, timeout=15):
         self.url = url.rstrip("/") + "/chat/completions"
@@ -420,9 +425,15 @@ class TraductorLLM:
                                             escenarios=json.dumps(ESCENARIOS))
 
     @classmethod
-    def desde_entorno(cls):
-        url, modelo = os.environ.get("ASISTENTE_LLM_URL"), os.environ.get("ASISTENTE_LLM_MODELO")
-        return cls(url, modelo, os.environ.get("ASISTENTE_LLM_CLAVE")) if url and modelo else None
+    def desde_entorno(cls, entorno=os.environ):
+        url, modelo = entorno.get("ASISTENTE_LLM_URL"), entorno.get("ASISTENTE_LLM_MODELO")
+        if not (url and modelo):
+            return None
+        try:
+            espera = float(entorno.get("ASISTENTE_LLM_ESPERA") or ESPERA_LLM)
+        except ValueError:
+            espera = ESPERA_LLM
+        return cls(url, modelo, entorno.get("ASISTENTE_LLM_CLAVE"), timeout=espera if espera > 0 else ESPERA_LLM)
 
     def traducir(self, pregunta, hoy):
         """Devuelve el texto crudo del modelo (o None si el proveedor no responde)."""

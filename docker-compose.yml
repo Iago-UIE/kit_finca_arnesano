@@ -81,6 +81,8 @@ services:
       # Ejemplo con Ollama en tu PC:  ollama pull qwen2.5:7b   y descomenta:
       # - ASISTENTE_LLM_URL=http://host.docker.internal:11434/v1
       # - ASISTENTE_LLM_MODELO=qwen2.5:7b
+      # Se le espera 8 s (la página del asistente espera 10); si tarda más, contestan las reglas:
+      # - ASISTENTE_LLM_ESPERA=8
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on: [mosquitto]

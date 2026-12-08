@@ -39,7 +39,8 @@ propia.*
 no de una estación). No miden la finca: describen la celda de ERA5 que la contiene. Es suficiente para la ET0,
 que varía poco en pocos kilómetros, y no lo es para la lluvia de una tormenta local. **INT-04, modelo de
 lenguaje.** Solo se le envía un texto fijo (el esquema de salida), la fecha y la pregunta del usuario. No recibe
-ningún dato de la finca (PRU-24). Si no contesta en 15 s, responden las reglas y la respuesta lo indica.
+ningún dato de la finca (PRU-24). Si no contesta en 8 s (`ASISTENTE_LLM_ESPERA`), responden las reglas y la respuesta lo indica: la página del
+asistente espera 10 s, así que siempre llega una respuesta.
 **INT-05, correo (versión 7.2).** Tiene ficha propia en §4.9 (tabla 4.10). Comprobado con Gmail de verdad el
 8-dic-2026 (§8.4.5, figura 8.3).
 
@@ -261,7 +262,7 @@ necesitaría finalidad y base jurídica antes de añadirlo.
 | Una sonda se queda clavada | Regla: el mismo valor durante 48 h | 59 s de demo (288 lecturas) | Aviso `sonda_congelada`; etiqueta «Sonda congelada» | `sonda_recuperada` cuando el valor vuelve a cambiar (4,6 s en la prueba) |
 | El servicio del gemelo se cae | Testamento MQTT | Menos de 0,1 s | «Gemelo caído» en el panel y en la maqueta; el asistente contesta que el servicio no responde, y no inventa | Vuelve a anunciarse en 0,1 s y publica en 0,4 s. Los KPI tardan una hora de datos |
 | El broker se cae | Los clientes pierden la conexión | Inmediato | La maqueta dice «Sin conexión» y reintenta cada 3 s | Node-RED y el gemelo se reconectan solos en 5 s. **Las lecturas de ese rato se pierden** y el vigilante avisa del hueco |
-| El modelo de lenguaje no contesta | Tiempo de espera de 15 s | PRU-24 | La respuesta sale con `origen: reglas` | Automático |
+| El modelo de lenguaje no contesta | Tiempo de espera de 8 s, menos que los 10 s que espera la página | PRU-24 | La respuesta sale con `origen: reglas` | Automático |
 | InfluxDB o Grafana se caen | El nodo de Node-RED da error; el panel no carga | **Sin ejecutar aquí** | Los avisos siguen saliendo por MQTT; se pierde lo que no se escribió | Sin cola de reintento: límite declarado |
 
 ## 4.9 Ficha de la interfaz de correo (INT-05)
