@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Declaración responsable de uso de IA, versión larga | 0.8 | 9-dic-2026 | Iago Casalderrey Casalderrey |
+| Declaración responsable de uso de IA, versión larga | 0.9 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 > **Qué declaración cuenta.** El autor no ha encontrado en el campus una plantilla de declaración de uso de IA.
 > La que se entrega es la de una página (documento 14 del paquete de documentos de una página), que el autor firma y
@@ -34,6 +34,7 @@ después, hay que cambiar aquí y en la declaración de una página el último d
 | Comprobación con Docker de la versión 7 y fallo del cambio de demo (6-dic) | Explicar las órdenes para actualizar; leer mi salida de `verificar.py`; ver en mi captura que las lecturas eran del registro real con el rótulo de la simulación, reproducirlo sin Docker y corregirlo (versión 7.1, §8.4.4) | Actualicé a la 7 con Docker en mi PC y ejecuté `verificar.py --simulacion` (61 de 61). Al usar la demo vi que la simulación no se comportaba como esperaba y se lo enseñé con capturas. `--con-fallo` con agosto lo repetí con la 7.2 el 8-dic (fila siguiente). *Por hacer: archivar `--simulacion` con la 7.2 y entender el fallo del cambio de demo para contarlo* |
 | Despliegue en el portátil de la exposición (8-dic) | Darme las órdenes; leer mis tres salidas de `verificar.py` y encontrar la causa de los fallos (un flujo de noviembre en Docker y el `.env` en otra carpeta); buscar, sin encontrarla, la causa de la fila de la tabla que se contradijo, y ampliar `verificar.py` para que la diga si se repite (§8.4.6) | Levanté la 7.2 con Docker en mi portátil y pasé `verificar.py --con-fallo` tres veces: 59, 63 y 64 de 64. Entre la primera y la segunda empecé Node-RED de cero y copié el `.env`, siguiendo sus pasos |
 | Copia de seguridad en el portátil (8-dic) | Darme la orden; leer mis dos salidas y ver que la primera, con Docker Desktop cerrado, no había copiado nada aunque dijera «Hecho.»; corregir los cuatro guiones de copia y restauración y probarlos contra un `docker` de pega (§8.4.8) | Hice la copia en mi portátil: el primer intento, con Docker Desktop cerrado, y el segundo, completo, a las 13:07. *Por hacer: restaurarla (PRU-19)* |
+| Comprobaciones en el portátil (9-dic) | Darme las órdenes; leer mi salida de `verificar.py --simulacion` y mis dos capturas de Grafana; ver que la comprobación del reloj de la finca había pasado con una fila de agosto («06:00 → 00:00») y corregirla, y que en la vista para quien decide la fila del S3 enseñaba la previsión de la simulación debajo de la franja del registro real (§8.4.9); proponer dejar su corrección para después de la exposición, porque cambia el flujo y la consulta y no se puede probar antes con Docker | Pasé `verificar.py --simulacion` en mi portátil (65 de 65) y saqué las dos capturas con la demo de agosto |
 | Exposición de 15 minutos y preguntas del contraste (8-dic) | Rehacer el reparto del tiempo para 15 minutos con siete de programa en marcha (los seis pasos de la demo) y escribir cinco preguntas de una frase para el contraste del CONOPS, con la respuesta esperada. El 9-dic, pasar las respuestas a la tabla 1.7, compararlas con lo esperado y aplicar dos de sus propuestas al CONOPS (tabla 1.8) | Pedí las dos cosas. El contraste lo hice yo el 9-dic con Pol Crespo Castilla; sus respuestas son suyas. *Por hacer: ensayar la exposición con cronómetro* |
 | Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | El 8-dic configuré mi Gmail con una contraseña de aplicación en `.env` y, con Docker en mi portátil, me llegó el correo «Sonda caída en el sector 3» de la demo (figura 8.3). Decidí qué añadir |
 | Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) y el CONOPS los decidí yo; al final, la exposición es de 15 minutos (8-dic). *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS y levantar la versión 7 con Docker. El repositorio se decidió el 8-dic (fila siguiente)* |
@@ -44,8 +45,8 @@ después, hay que cambiar aquí y en la declaración de una página el último d
 
 - Ejecutar el sistema con Docker, InfluxDB y Grafana. Lo hice yo en mi PC, el 3-dic con la versión 6 (§8.4.1) y
   el 6-dic con la 7 (§8.4.4), y el 8-dic la 7.2 en mi portátil, con el correo real: `verificar.py --con-fallo`
-  pasó 64 de 64, después de cambiar un flujo de noviembre que quedaba en Docker (§8.4.6). `--simulacion` con la
-  7.2, sin archivar.
+  pasó 64 de 64, después de cambiar un flujo de noviembre que quedaba en Docker (§8.4.6). El 9-dic, en el mismo
+  portátil, `--simulacion` pasó 65 de 65 y saqué las capturas de los dos paneles (§8.4.9).
 - Evaluar el asistente con un modelo de lenguaje real. El 8-dic lo probé con Ollama en mi portátil, a mano, con
   cinco preguntas (§8.4.7); sin pasar el conjunto ciego.
 - Validar la finca simulada: no hay datos de la finca con los que hacerlo (§6.11).

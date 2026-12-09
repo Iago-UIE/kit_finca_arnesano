@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.8 | 9-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.9 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -55,7 +55,8 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
   franja del origen (§8.4.4). El 8-dic, en el portátil de la exposición y con la 7.2, 64 de 64 con agosto, después
   de arreglar lo que solo sale en otra máquina: un flujo de noviembre que seguía en Docker y el `.env` en otra
-  carpeta (§8.4.6). Ese día se probó también el asistente con un modelo de lenguaje real, Ollama: funciona, pero
+  carpeta (§8.4.6). El 9-dic, en el mismo portátil, `--simulacion` pasó 65 de 65 y los dos paneles se vieron en
+  pantalla, también con datos caducados en rojo (§8.4.9). El 8-dic se probó también el asistente con un modelo de lenguaje real, Ollama: funciona, pero
   tradujo mal una de tres preguntas y no está evaluado (§8.4.7). Los avisos por correo se ensayaron con un servidor de correo de prueba (dos correos en 92 s en la
   demo) y el 8-dic llegó uno real a Gmail (§8.4.5).
 - **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
@@ -76,13 +77,14 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 
 ## Lo que no funciona o no se ha comprobado
 
-- **La vista para quien decide estaba mal, y su corrección no se ha visto aún en Grafana.** Esa primera
-  comprobación con Docker enseñó que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en
-  el 71 % de la demo para S1) y «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y
-  comprobados con el analizador de Flux y con una emulación de agosto entero. El 6-dic se ejecutaron contra
-  InfluxDB con la finca simulada, y la tabla salió coherente. El 8-dic, con agosto en el portátil, se contradijo
-  una vez en una fila que no se ha podido reproducir, y en la pasada siguiente salió coherente (§8.4.6). La franja que
-  dice de dónde salen los datos da su fila, pero nadie la ha visto aún en pantalla.
+- **La vista para quien decide puede juntar datos de dos pruebas.** Esa primera comprobación con Docker enseñó
+  que la tabla decía «Sin datos» de sectores con datos (con la regla antigua, en el 71 % de la demo para S1) y
+  «regar ya» junto a «Óptimo». Son tres fallos, corregidos en la versión 6.1 y comprobados con el analizador de
+  Flux y con una emulación de agosto entero. Contra InfluxDB salió coherente el 6-dic y el 9-dic; el 8-dic, con
+  agosto en el portátil, se contradijo una vez en una fila que no se ha podido reproducir (§8.4.6). El 9-dic, en
+  pantalla, la fila del S3 enseñaba durante agosto la previsión del gemelo de la simulación, hecha un par de
+  minutos antes, debajo de la franja «Registro real de la finca» (§8.4.9). Corregirlo cambia el flujo y la
+  consulta, y no se ha hecho el día de la exposición.
 - **La finca simulada no está validada contra la finca.** Su agua útil y su superficie regada son supuestos, y el
   lazo se cierra dentro del simulador: la cadena reproduce un riego ya calculado y no manda ninguna orden (§6.11).
 - **El gemelo no prevé el arándano cuando se riega.** En agosto su habilidad es −6,4, peor que no prever: el
@@ -104,18 +106,18 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 ## Cómo está organizado el documento
 
-*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 8-dic-2026.*
+*Tabla 0.1. Capítulos y criterio de la rúbrica que cubre cada uno [17]. Estado a 9-dic-2026.*
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 31 cumplen, 8 en parte y 1 no |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 32 cumplen, 7 en parte y 1 no |
 | 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 8 fichas con los campos de la guía (su tabla 10.3; la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
 | 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2), con una copia de seguridad hecha allí y aún sin restaurar |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8-dic), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, la copia de seguridad (su primer intento falló sin avisar: corregido), límites y plan |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8 y 9-dic, con captura de los dos paneles), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, la copia de seguridad (su primer intento falló sin avisar: corregido), límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho. El PDF, con el formato de la plantilla de documentos de la UIE |
 | 10. Uso de inteligencia artificial | — | Versión larga de la declaración. La que se entrega es la de una página, que firma el autor (no se ha encontrado plantilla en el campus) |
 
@@ -126,5 +128,5 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
-| Despliegue reproducible en otra máquina | §7.7, §7.9 y §8.4.6 | ✔ Con Docker en el PC Windows del autor (3-dic, versión 6: `verificar.py`, 53 de 53; 6-dic, versión 7: `--simulacion`, 61 de 61) y en el portátil de la exposición (8-dic, versión 7.2: `--con-fallo`, 64 de 64) (`docs/evidencias/`) |
+| Despliegue reproducible en otra máquina | §7.7, §7.9 y §8.4.6 | ✔ Con Docker en el PC Windows del autor (3-dic, versión 6: `verificar.py`, 53 de 53; 6-dic, versión 7: `--simulacion`, 61 de 61) y en el portátil de la exposición (8-dic, versión 7.2: `--con-fallo`, 64 de 64; 9-dic: `--simulacion`, 65 de 65) (`docs/evidencias/`) |
 | Decisiones documentadas y trazadas | §3.3.2 y capítulo 2 | ✔ |

@@ -48,7 +48,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Test 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-08 | Cumple 31, Parcial 8, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-09 | Cumple 32, Parcial 7, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -78,7 +78,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0017** | Carga de avisos acotada | Rendimiento | Deseable | Análisis | CAP-04, CAP-05 | Cumple |
 | **REQ-0018** | Detección del agua no registrada | Funcional | Deseable | Análisis | CAP-05 | Cumple |
 | **REQ-0019** | Tres KPI cada hora | Funcional | Imprescindible | Test | CAP-06 | Cumple |
-| **REQ-0020** | Frescura del dato (R1-R4) | Datos | Imprescindible | Demostración | CAP-06 | Parcial |
+| **REQ-0020** | Frescura del dato (R1-R4) | Datos | Imprescindible | Demostración | CAP-06 | Cumple |
 | **REQ-0021** | Estado del servicio y testamento | Interfaz | Imprescindible | Demostración | CAP-06 | Parcial |
 | **REQ-0022** | Escenarios «¿y si…?» | Funcional | Deseable | Test | CAP-07 | Cumple |
 | **REQ-0023** | Preguntas en castellano con evidencia | Funcional | Deseable | Análisis | CAP-08 | Cumple |
@@ -144,7 +144,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0017** | CAP-04, CAP-05 | COMP-07, COMP-08, COMP-15 | PRU-09, PRU-36, PRU-38 | Cumple |
 | **REQ-0018** | CAP-05 | COMP-08, COMP-04 | PRU-09, PRU-01, PRU-27 | Cumple |
 | **REQ-0019** | CAP-06 | COMP-09, COMP-06 | PRU-10, PRU-01 | Cumple |
-| **REQ-0020** | CAP-06 | COMP-09, COMP-11, COMP-12 | PRU-16, PRU-18 | Parcial |
+| **REQ-0020** | CAP-06 | COMP-09, COMP-11, COMP-12 | PRU-16, PRU-18 | Cumple |
 | **REQ-0021** | CAP-06 | COMP-06, COMP-02, COMP-11 | PRU-18, PRU-16 | Parcial |
 | **REQ-0022** | CAP-07 | COMP-06 | PRU-11 | Cumple |
 | **REQ-0023** | CAP-08 | COMP-10 | PRU-12 | Cumple |
@@ -572,11 +572,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Demostración (D) |
 | Lugar de verificación | Entorno de desarrollo (PRU-16) · Laboratorio con el activo simulado (PRU-18) |
 | Componente asignado | COMP-09 KPI y frescura del dato; COMP-11 Paneles de Grafana; COMP-12 Maqueta 3D |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Datos |
 | Criterio de aceptación | R1 30 min · R2 hora del último dato · R3 caducado en rojo · R4 servicio y llegada visibles en Grafana y en la maqueta. |
 | Pruebas | PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo |
-| Resultado de la verificación | **Parcial**. Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). En Grafana, las consultas de los paneles de frescura devolvieron datos el 3-dic en el PC del autor (PRU-26). Falta la captura del panel con un dato caducado. |
+| Resultado de la verificación | **Cumple**. Demostrado en la maqueta con la red caída provocada (capturas/vivo/fallo_red.png: «último dato bueno a las 02:00 · hace 3 h 40 min · caducado»). En Grafana, con Docker y la 7.2 en el portátil del autor (9-dic, figura 8.5): durante un corte real del registro (sin lecturas desde las 11:40 del 26-jul), el panel técnico pinta «CADUCADO» en rojo en los cinco sectores, con la hora de la finca de su último dato y 200 min de edad (R1-R3), y arriba el servicio «EN MARCHA» y la última humedad recibida hace 4 s (R4). Los 4 s y los 200 min cuadran: la demo va 3000 veces más deprisa que la finca (§8.4.9). |
 
 #### REQ-0021 · Estado del servicio y testamento
 
@@ -678,7 +678,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Interfaz de usuario |
 | Criterio de aceptación | Las consultas pasan el analizador de Flux, el panel se carga solo al arrancar y ninguna fila de la tabla se contradice (estado, acción y edad del dato). La última condición se añadió el 4-dic, después del fallo. |
 | Pruebas | PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-26 Comprobación de la cadena desplegada, punto por punto; PRU-30 Regla de la tabla «Qué hacer» emulada sobre agosto entero |
-| Resultado de la verificación | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). Contra InfluxDB: coherente el 6-dic (PC del autor, finca simulada). El 8-dic (portátil del autor, agosto, 7.2), verificar.py la encontró una vez con el S5 en «Óptimo» y «regar ya», sin poder reproducirlo, y coherente en la pasada siguiente (§8.4.6). La versión 7 añade arriba la franja del origen de los datos, que devuelve su fila. No se ha visto en pantalla. |
+| Resultado de la verificación | **Parcial**. El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). Contra InfluxDB: coherente el 6-dic (PC del autor, finca simulada). El 8-dic (portátil del autor, agosto, 7.2), verificar.py la encontró una vez con el S5 en «Óptimo» y «regar ya», sin poder reproducirlo, y coherente en la pasada siguiente (§8.4.6). La versión 7 añade arriba la franja del origen de los datos, que devuelve su fila. El 9-dic (portátil del autor, 7.2): coherente con la simulación (verificar.py --simulacion) y vista en pantalla con agosto (figura 8.6): ninguna fila se contradice según la regla (el S5, «Estrés» y «nada que hacer», es el límite del arándano de la tabla 8.12), pero la fila del S3 enseñaba la previsión y la habilidad del gemelo de la simulación de un par de minutos antes, porque en el registro el S3 no tiene gemelo (§8.4.9). Falta que la tabla use solo los datos de la reproducción que está en marcha. |
 
 #### REQ-0027 · Maqueta 3D con datos
 
@@ -899,7 +899,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Interfaz |
 | Criterio de aceptación | Con la simulación en marcha: finca/origen dice «simulacion», la maqueta enseña el rótulo en la grabación y en directo, la medida origen vale 1, verificar.py lo dice y finca/gemelo/estado da origen «simulacion» y sectores 1 a 5; al volver, «registro» y sectores 1, 2, 4 y 5. Un botón que declare «registro» no puede leer el fichero simulado. Al pasar de una demo a la otra sin «⏹ Parar», en los dos sentidos, 0 lecturas de la anterior después del aviso de origen de la nueva. |
 | Pruebas | PRU-32 Origen de los datos: el botón, el aviso retenido, el fichero y el gemelo de cada finca; PRU-35 Cambiar de demo sin «⏹ Parar»: el rótulo y las filas son de la misma reproducción; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local; PRU-17 Consultas Flux de Grafana con el analizador oficial de Flux; PRU-34 Finca simulada por la cadena real, sin Docker: flujo que se actualiza, botón, origen, cambio de gemelo, rótulo y vuelta al registro; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Resultado de la verificación | **Parcial**. PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Con Docker y la 7.2, el 8-dic en el portátil del autor (verificar.py --con-fallo): el reproductor dice el origen, el gemelo usa los modelos del registro e InfluxDB lo tiene apuntado. Falta: archivar --simulacion con la 7.2 y ver la franja en pantalla. Límite: la franja dice el origen de lo que se escribe ahora; las gráficas pueden enseñar a la vez puntos de la reproducción anterior. |
+| Resultado de la verificación | **Parcial**. PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Con Docker y la 7.2, el 8-dic en el portátil del autor (verificar.py --con-fallo): el reproductor dice el origen, el gemelo usa los modelos del registro e InfluxDB lo tiene apuntado. El 9-dic, en el mismo portátil: verificar.py --simulacion, 65 de 65 (al pasar de agosto a la simulación sin «⏹ Parar», ninguna fila de agosto; el gemelo con los modelos de la simulada; «simulación» apuntado en InfluxDB), y la franja vista en pantalla: «Registro real de la finca» (figura 8.5). Falta: con esa franja, la tabla «Qué hacer» enseñaba en la fila del S3 la previsión del gemelo de la simulación de un par de minutos antes (§8.4.9). Lo simulado no siempre va rotulado en Grafana: la franja dice el origen de lo que se escribe ahora, y las gráficas y la tabla pueden enseñar a la vez puntos de la reproducción anterior. |
 
 #### REQ-0040 · Actualización del flujo sin pasos manuales
 

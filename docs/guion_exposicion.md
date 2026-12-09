@@ -248,3 +248,11 @@ que inventar.
     en Grafana.
 19. **¿Y si no hay internet o no llega el correo?** El aviso sale igual en la maqueta y en Grafana. El correo no
     sale, y la página del kit (localhost:8090) dice por qué. En clase, con los datos del móvil.
+20. **¿Por qué el arándano sale en «Estrés» y «Nada que hacer»?** El dataset pone su umbral de riego en el 50 %,
+    por debajo del de estrés (70 %): la tabla sigue la regla de riego de la finca y el gemelo prevé cuándo bajará
+    del 50 %. Es un límite, no un fallo de la consulta: hay que contrastar esos umbrales con quien cultiva
+    (docs/08, tabla 8.12). En agosto pasa en más de la mitad de las filas del arándano.
+21. **¿Por qué la fila del S3 dice «regar en 5 h» si no tiene gemelo?** Solo pasa si en la última hora se pasó la
+    simulación: la tabla mira la última hora y junta los números del gemelo de la simulación con la finca real.
+    Es un fallo visto el 9-dic y sin corregir (docs/08, 8.4.9). Para la demo: antes de empezar, Grafana en
+    «Last 5 minutes», y no vuelvas a agosto después de la simulación.

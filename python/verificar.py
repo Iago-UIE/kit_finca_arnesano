@@ -195,6 +195,17 @@ def por_que_se_contradice(influx, token, org, sector):
     return texto, vieja
 
 
+def siguiente_hora(E, m, segundos=6):
+    """La siguiente fila de meteorología con otra hora de la finca, de las que llegan DESPUÉS de m.
+
+    Antes se buscaba entre todo lo recibido. Con --simulacion eso incluye las filas de agosto de antes del cambio,
+    y el 9-dic-2026 «el reloj de la finca avanza» salió bien con «06:00 → 00:00»: una fila de agosto, hacia atrás.
+    """
+    with E.cv:
+        i = next((k + 1 for k in range(len(E.msgs) - 1, -1, -1) if E.msgs[k] is m), len(E.msgs))
+    return E.esperar(lambda t, p: t == "finca/meteo" and isinstance(p, dict) and p.get("ts") != m[2].get("ts"), i, segundos)
+
+
 def esperar_lecturas(E, segundos=25):
     """Espera a que estén llegando lecturas de suelo de 3 sectores o más (en el último segundo: 5 filas de demo).
 
@@ -324,7 +335,7 @@ def main():
         m = E.esperar(es_meteo, 0, 15)
     if I.punto(bool(m), "llega la meteorología por finca/meteo", f"hora de la finca {m[2].get('ts')}" if m else "la reproducción no arranca"):
         i0 = E.marca()
-        m2 = E.esperar(lambda t, p: es_meteo(t, p) and p.get("ts") != m[2].get("ts"), 0, 6)
+        m2 = siguiente_hora(E, m, 6)
         I.punto(bool(m2), "el reloj de la finca avanza", f"{m[2].get('ts')} → {m2[2].get('ts')}" if m2 else "siempre la misma hora")
         time.sleep(4)                                   # 4 s de reproducción: unas 20 filas (más de 3 h de datos)
         suelo = {t.split("/")[1] for _t, t, p, r, q in E.todos(lambda t, p: t.endswith("/suelo"), desde)}

@@ -172,9 +172,12 @@ def test_pru29_justo_en_el_umbral_todavia_no_toca_regar():
 
 
 # ------------------------------------------------------------------------------------------------ PRU-26
-def test_pru26_verificar_reconoce_una_fila_de_decision_que_se_contradice():
-    """Las dos filas incoherentes que salieron en la primera comprobación con Docker (3-dic-2026), y las que valen."""
-    from verificar import incoherencias
+def test_pru26_lo_que_verificar_decide_por_su_cuenta():
+    """Lo que verificar.py juzga sin preguntar a nadie: las filas incoherentes de la tabla «Qué hacer» que salieron en
+    la primera comprobación con Docker (3-dic-2026), y las que valen; y, desde el 9-dic, que el reloj de la finca se
+    mira en la reproducción que toca y no en una fila de la anterior."""
+    import threading
+    from verificar import Escucha, incoherencias, siguiente_hora
     assert incoherencias({"sector": "sector5", "estado": "2", "accion": "4", "edad": "10", "caducado": "0"})   # Óptimo y «regar ya»
     assert incoherencias({"sector": "sector1", "estado": "6", "accion": "3", "edad": "10", "caducado": "0"})   # «Sin datos» con dato de hace 10 min
     assert incoherencias({"sector": "sector3", "estado": "5", "accion": "4", "edad": "10", "caducado": "0"})   # sonda caída y «regar ya»
@@ -183,6 +186,20 @@ def test_pru26_verificar_reconoce_una_fila_de_decision_que_se_contradice():
     assert incoherencias({"sector": "sector2", "estado": "6", "accion": "3", "edad": "140", "caducado": "1"}) == []
     assert incoherencias({"sector": "sector3", "estado": "5", "accion": "3", "edad": "10", "caducado": "0"}) == []
     assert incoherencias({"sector": "sector1", "estado": "6", "accion": "3", "edad": "", "caducado": ""}) == []   # sin KPI todavía
+
+    # El reloj: con --simulacion llegan primero filas de agosto. «06:00 → 00:00» (9-dic) era una de ellas
+    E = Escucha.__new__(Escucha)                         # sin broker: solo la lista de lo recibido
+    E.msgs, E.cv = [], threading.Condition()
+    meteo = lambda ts: (0.0, "finca/meteo", {"ts": ts}, False, 0)
+    E.msgs += [meteo("2025-07-25 00:00:00"), meteo("2025-07-25 00:10:00")]       # agosto, antes del cambio
+    m = meteo("2025-07-25 06:00:00")                                              # primera fila de la simulación
+    E.msgs.append(m)
+    assert siguiente_hora(E, m, 0) is None               # las de agosto no cuentan
+    E.msgs.append(meteo("2025-07-25 06:00:00"))
+    assert siguiente_hora(E, m, 0) is None               # la misma hora tampoco
+    m2 = meteo("2025-07-25 06:10:00")
+    E.msgs.append(m2)
+    assert siguiente_hora(E, m, 0) is m2
 
 
 # ------------------------------------------------------------------------------------------------ PRU-13

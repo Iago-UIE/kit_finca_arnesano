@@ -1,0 +1,108 @@
+# verificar.py --simulacion con la VERSIÓN 7.2 en el PORTÁTIL del autor, con Docker, 9-dic-2026 03:51.
+# Orden: docker compose exec -T gemelo python verificar.py --simulacion > verificacion_simulacion.txt
+# Salida tal cual, salvo la dirección de correo (ya enmascarada por verificar.py), que se tapa aquí.
+# Resultado: 65 de 65. El asistente de ese portátil tiene Ollama activado (la respuesta 2 sale como [ia]).
+# Nota del 9-dic: «el reloj de la finca avanza — 06:00 → 00:00» va hacia atrás porque comparó con una fila de agosto de
+# antes del cambio (verificar.py buscaba entre todo lo recibido). Corregido ese día (docs/08, §8.4.9). Que el reloj
+# de la simulación avanzaba lo dicen otras dos líneas de esta salida: la regla a las 06:20 y la válvula a las 07:10.
+
+Comprobación de la cadena del gemelo del riego · 2026-12-09 03:51:01
+broker mosquitto:1883 · Node-RED http://nodered:1880 · InfluxDB http://influxdb:8086 · Grafana http://grafana:3000
+
+ 1. Broker MQTT
+   ✔ conexión con mqtt://mosquitto:1883
+
+ 2. Sensores: el reproductor publica la finca
+   ✔ Node-RED tiene el botón «▶ Demo: riego automático (simulación)» y lo ha pulsado — HTTP 200
+   ✔ llega la meteorología por finca/meteo — hora de la finca 2025-07-25 06:00:00
+   ✔ el reloj de la finca avanza — 2025-07-25 06:00:00 → 2025-07-25 00:00:00
+   ✔ llega el riego de los 5 sectores — sector1, sector2, sector3, sector4, sector5
+   ✔ llegan lecturas de suelo — 5 sectores en 4 s: sector1, sector2, sector3, sector4, sector5
+   ✔ cada lectura trae su hora de origen (ts)
+   ✔ el reproductor dice de dónde salen los datos (finca/origen, retenido) — SIMULACIÓN: finca simulada con riego automático (no son datos de la finca)
+   ✔ al pasar de agosto a la simulación sin «⏹ Parar», solo salen filas de la simulación — empieza en 2025-07-25 06:00:00 y no sale ninguna de agosto
+   ✔ en la simulación, la regla recomienda regar los sectores que están en estrés — sector1 a las 06:20: Regar: humedad 24.2 % por debajo del umbral de riego (40 %) y la válvu
+   ✔ en la simulación, el riego automático abre la válvula — sector1 a las 07:10: 10 min, 11 L
+
+ 3. Sombra digital (Node-RED)
+   ✔ Node-RED responde en http://nodered:1880 — HTTP 200
+   ✔ están las 5 pestañas del flujo — 1 · Reproductor (el Excel) | 2 · Sombra digital | 3 · Alertas | 4 · Gemelo e IA | 5 · Asistente
+   ✔ están las funciones del flujo actual — 20 funciones
+   ✔ está el nodo de InfluxDB
+   ✔ publica el estado agronómico de cada sector (retenido) — 1: Óptimo 43.2 % · 2: Óptimo 40.1 % · 3: Óptimo 72.8 % · 4: Óptimo 87.2 % · 5: Óptimo 85 %
+
+ 4. Gemelo (servicio en Python)
+   ✔ el servicio dice que está en marcha (mensaje retenido)
+   ✔ el servicio en marcha es el de esta versión del kit (7.2)
+   ✔ el gemelo usa los modelos de la finca que se está reproduciendo — simulacion: sector1, sector2, sector3, sector4, sector5
+   ✔ publica el valor esperado y el residuo de cada lectura — 5 sectores: sector1, sector2, sector3, sector4, sector5
+   ✔ el valor esperado es coherente con el medido (sector1) — medido 43.2 %, esperado 43.06 %, residuo 0.14 pp
+   ✔ publica la previsión — en 24 h: 40.3 % · horas hasta el umbral de riego: 28
+   ✔ publica los KPI (una vez por hora de datos) — sector1: estrés 1 h, disponibilidad 83.3 %, edad del dato 10 min
+
+ 5. Órdenes al gemelo (escenario «¿y si no riego?»)
+   ✔ el gemelo contesta a un escenario sin tocar la finca — calabacín (4): 87 % ahora, 83 % en 24 h. Umbral de riego en 48 h, estrés en 48 h, marchitez no en 72 h.
+
+ 6. Asistente (página web → Node-RED → MQTT → gemelo)
+   ✔ «¿Cuándo tengo que regar el arándano?»: responde — [reglas] Cuándo toca regar: S5 arándano: llegaría al umbral de riego (70 %) en 41 h, hacia las 27/07 02:20, si no se riega (confianza baja)
+   ✔ «Riega el sector 4»: se niega a actuar — [ia] No lo sé: esa pregunta no se puede expresar con lo que sabe el gemelo. Prefiero decirlo a inventar.
+
+ 7. Avisos (finca/alerta/#, QoS 1)
+   · 8 avisos desde que empezó la comprobación: regar
+   · con --con-fallo se provoca una caída de red y se comprueba que se avisa y que vuelve
+
+ 8. InfluxDB
+   ✔ responde en http://influxdb:8086 — HTTP 200
+   ✔ acepta el token y ejecuta una consulta Flux
+   ✔ Node-RED guarda la medida «crudo» — 1266 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «suelo» — 1266 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «riego» — 1305 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «meteo» — 522 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «gemelo» — 3897 valores en los últimos 5 min
+   ✔ Node-RED guarda la medida «kpi» — 715 valores en los últimos 5 min
+   · también hay: alerta (16), asistente (6), escenario (5), invernadero (196), origen (4), servicio (1)
+   ✔ el último estado guardado del servicio del gemelo es «en marcha» — en_marcha = 1
+   ✔ InfluxDB tiene apuntado de dónde salen los datos (es lo que rotula la franja de arriba de Grafana) — apuntado: simulación
+
+ 9. Grafana y las consultas de sus paneles
+   ✔ responde en http://grafana:3000 — HTTP 200
+   ✔ está cargado en Grafana: panel técnico (finca-gemelo) — Gemelo del riego · finca de Arnesano
+   ✔ está cargado en Grafana: vista para quien decide (finca-decision) — Finca de Arnesano · vista para quien decide
+   ✔ los paneles cargados en Grafana son los de esta versión del kit (7.2)
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 1 filas
+   ✔ consulta de «Servicio del gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Última humedad recibida hace (R4)» [A] — 1 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [A] — 5 filas
+   ✔ consulta de «KPI de cada sector (último valor) · frescura R1-R3» [B] — 5 filas
+   ✔ consulta de «Humedad medida y lo que prevé el gemelo · $sector» [A] — 9 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [A] — 9 filas
+   ✔ consulta de «Residuo = medida − gemelo · $sector» [B] — 3 filas
+   ✔ consulta de «Horas hasta el umbral de riego si no se riega · $sector» [A] — 3 filas
+   ✔ consulta de «Habilidad del gemelo frente a la persistencia (7 días)» [A] — 0 filas
+   ✔ consulta de «b recalibrado en línea (RLS) · $sector» [A] — 3 filas
+   ✔ consulta de «Alertas recientes» [A] — 8 filas
+   ✔ consulta de «Asistente: últimas preguntas (origen y confianza)» [A] — 15 filas
+   ✔ consulta de «De dónde salen los datos que se ven» [A] — 1 filas
+   ✔ consulta de «Estado de cada sector ahora» [A] — 5 filas
+   ✔ consulta de «Gemelo (R4)» [A] — 1 filas
+   ✔ consulta de «Último dato hace (R4)» [A] — 1 filas
+   ✔ consulta de «Qué hacer en cada sector» [A] — 5 filas
+       sector1: Óptimo · nada que hacer · humedad 49.2 % · edad del dato 10 min
+       sector2: Óptimo · nada que hacer · humedad 49.4 % · edad del dato 10 min
+       sector3: Óptimo · regar en las próximas 6 h · humedad 63.4 % · edad del dato 10 min
+       sector4: Óptimo · regar en las próximas 6 h · humedad 80.8 % · edad del dato 10 min
+       sector5: Óptimo · regar en las próximas 6 h · humedad 70.9 % · edad del dato 10 min
+   ✔ la tabla «Qué hacer» no se contradice (estado, acción y edad del dato) — 5 sectores
+   ✔ consulta de «Qué hacer en cada sector» [B] — 5 filas
+   ✔ consulta de «Avisos que piden una decisión (alarmas y decisiones)» [A] — 8 filas
+   ✔ consulta de «Litros de riego en el registro (minutos × caudal nominal)» [A] — 5 filas
+
+ 10. Avisos por correo (servicio aparte)
+   ✔ el servicio de avisos por correo está en marcha y es el de esta versión (7.2) — correo a <dirección tapada> por smtp.gmail.com, como mucho 2 por hora
+   ✔ el servidor de correo acepta la cuenta (entra y sale, sin mandar ningún correo) — smtp.gmail.com acepta la cuenta <dirección tapada>
+   ✔ responde la página de los correos (http://localhost:8090, solo en este ordenador) — 0 correos en la bandeja, 0 de 2 en la última hora
+
+ · La simulación sigue en marcha. Para volver al registro real de la finca: en Node-RED, «▶ Demo: agosto».
+
+ ✔ 65 comprobaciones bien.
+ Resultado guardado en /registro/verificacion_2026-12-09_0351.txt (dentro de Docker, /registro es la carpeta registro/ del kit)

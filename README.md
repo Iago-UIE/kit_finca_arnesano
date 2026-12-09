@@ -1211,8 +1211,8 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
 
 ### Lo que no se ha comprobado
 
-- **La 7.2 pasó `verificar.py --con-fallo` con Docker, pero `--simulacion` está sin archivar.** El 8-dic, en el
-  portátil de la exposición, la demo mandó un correo real a Gmail (`docs/08_verificacion.md`, §8.4.5) y
+- **La 7.2 pasó `verificar.py` con Docker, con las dos demos; la tabla «Qué hacer» puede juntar dos pruebas.** El
+  8-dic, en el portátil de la exposición, la demo mandó un correo real a Gmail (`docs/08_verificacion.md`, §8.4.5) y
   `verificar.py --con-fallo` pasó 64 de 64 con agosto. Antes hizo falta empezar Node-RED de cero, porque su volumen
   tenía el flujo de un kit de noviembre, y copiar el `.env` a la carpeta nueva; una pasada intermedia dio una fila
   de la tabla «Qué hacer» contradictoria que no se ha podido reproducir (§8.4.6,
@@ -1221,12 +1221,15 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
   «Qué hacer» coherente y la franja del origen apuntando «simulación»
   (`docs/evidencias/verificar_v7_docker_pc_autor_2026-12-06.txt`). Usándola, el autor encontró el fallo del
   cambio de demo que corrige la 7.1. La 7.1 se ha probado sin Docker, con Mosquitto, Node-RED y el servicio de
-  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). Falta archivar con la 7.2
-  `docker compose exec gemelo python verificar.py --simulacion` (65 comprobaciones).
+  verdad (`docs/evidencias/cambio_de_demo_sin_parar_2026-12-06.txt`). El 9-dic, en el portátil y con la 7.2,
+  `verificar.py --simulacion` pasó 65 de 65 (`docs/evidencias/verificacion_portatil_simulacion_2026-12-09_0351.txt`)
+  y se capturaron los dos paneles con agosto (`capturas/vivo/*_2026-12-09.png`). En la vista para quien decide, la
+  fila del S3 enseñaba la previsión del gemelo de la simulación de un par de minutos antes, debajo de la franja
+  «Registro real de la finca»: en la demo, no vuelvas a agosto después de la simulación (§8.4.9). Esa salida
+  enseñó también un fallo de la propia comprobación del reloj de la finca, corregido ese día.
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
-- Falta una captura de cada panel de Grafana con datos.
-- Los guiones de copia y restauración y abrir el `.glb` en Blender.
+- La restauración de la copia de seguridad con Docker y abrir el `.glb` en Blender.
 - **El asistente con un modelo de lenguaje real, sin evaluar.** El 8-dic, con Ollama (`qwen2.5:3b`) en el portátil,
   de cinco preguntas tradujo tres, una mal («2 días» como 24 h), y dos las contestaron las reglas; ante «Riega el
   sector 4» no actúa, pero contesta un «No lo sé» genérico (`docs/08_verificacion.md`, §8.4.7, figura 8.4).
