@@ -127,8 +127,8 @@ requisitos:
     capacidades: [CAP-01, CAP-02]
     componentes: [COMP-03, COMP-05]
     pruebas: [PRU-25, PRU-26]
-    estado: Parcial
-    evidencia: "En InfluxDB real (PC del autor, 3-dic, PRU-26): suelo, riego, meteo e invernadero reciben puntos y las consultas por sector devuelven los cinco. Falta ver calidad en InfluxDB real: en los 40 s de la comprobación no hubo ninguna lectura apartada (en agosto entero son 15, vistas contra la API de escritura, PRU-25)."
+    estado: Cumple
+    evidencia: "En InfluxDB real (PC del autor, 3-dic, PRU-26): suelo, riego, meteo e invernadero reciben puntos y las consultas por sector devuelven los cinco. En los 40 s de esa comprobación no hubo ninguna lectura apartada (en agosto entero son 15, vistas contra la API de escritura, PRU-25). El 9-dic, en InfluxDB real (portátil del autor, figura 8.9): la medida calidad tiene las lecturas al 101 % de esa hora, con su sector y su motivo (§8.4.10). La retención, por configuración: el bucket se crea sin DOCKER_INFLUXDB_INIT_RETENTION, es decir, sin caducidad."
   # ---------------------------------------------------------------- CAP-02 · clasificar
   - id: REQ-0005
     nombre: Clase agronómica
@@ -449,7 +449,7 @@ requisitos:
     componentes: [COMP-13]
     pruebas: [PRU-19]
     estado: Parcial
-    evidencia: "Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Falta ver en Grafana los datos restaurados, la última parte del criterio."
+    evidencia: "Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9). Falta verlas en Grafana, la última parte del criterio."
   - id: REQ-0031
     nombre: Pruebas automáticas con una orden
     tipo: Mantenimiento
@@ -497,8 +497,8 @@ requisitos:
     capacidades: [CAP-01]
     componentes: [COMP-03, COMP-05]
     pruebas: [PRU-02, PRU-26]
-    estado: Parcial
-    evidencia: "PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). Falta ver allí una lectura apartada, en crudo y en calidad a la vez."
+    estado: Cumple
+    evidencia: "PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). El 9-dic, en InfluxDB real (portátil del autor, figuras 8.8 y 8.9): las tres lecturas al 101 % de esa hora (S4 del 4-ago a las 08:30; S5 del 25 y del 26-ago) están en crudo, con su valor y su hora de origen (ts_origen), y en calidad, con el motivo humedad_fuera_de_rango, a milisegundos unas de otras (§8.4.10)."
   - id: REQ-0035
     nombre: Mensajes repetidos
     tipo: Interfaz

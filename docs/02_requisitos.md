@@ -48,7 +48,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Test 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-09 | Cumple 33, Parcial 6, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-09 | Cumple 35, Parcial 4, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -62,7 +62,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0001** | Publicación de cada fila como sensores | Interfaz | Imprescindible | Test | CAP-01 | Cumple |
 | **REQ-0002** | Reproducción configurable | Funcional | Imprescindible | Demostración | CAP-01 | Cumple |
 | **REQ-0003** | Validación y cuarentena | Datos | Imprescindible | Test | CAP-01 | Cumple |
-| **REQ-0004** | Almacenamiento con sector y hora | Datos | Imprescindible | Inspección | CAP-01, CAP-02 | Parcial |
+| **REQ-0004** | Almacenamiento con sector y hora | Datos | Imprescindible | Inspección | CAP-01, CAP-02 | Cumple |
 | **REQ-0005** | Clase agronómica | Funcional | Imprescindible | Test | CAP-02 | Cumple |
 | **REQ-0006** | Salida del gemelo con cada lectura | Funcional | Imprescindible | Test | CAP-03 | Cumple |
 | **REQ-0007** | Previsión mejor que la persistencia | Modelo | Imprescindible | Análisis | CAP-03 | Cumple |
@@ -92,7 +92,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0031** | Pruebas automáticas con una orden | Mantenimiento | Deseable | Inspección | CAP-10 | Cumple |
 | **REQ-0032** | Versiones fijadas y reproducibles | Mantenimiento | Imprescindible | Test | CAP-10 | Parcial |
 | **REQ-0033** | Credenciales y accesos | Seguridad | Deseable | Inspección | CAP-10, CAP-01 | No cumple |
-| **REQ-0034** | Lago de datos | Datos | Deseable | Test | CAP-01 | Parcial |
+| **REQ-0034** | Lago de datos | Datos | Deseable | Test | CAP-01 | Cumple |
 | **REQ-0035** | Mensajes repetidos | Interfaz | Deseable | Test | CAP-04, CAP-08 | Cumple |
 | **REQ-0036** | Datos que salen hacia el modelo de lenguaje | Seguridad | Imprescindible | Test | CAP-08 | Cumple |
 | **REQ-0037** | Reconexión tras caer el broker | Funcional | Deseable | Demostración | CAP-10, CAP-06 | Cumple |
@@ -128,7 +128,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0001** | CAP-01 | COMP-01, COMP-02 | PRU-01, PRU-25 | Cumple |
 | **REQ-0002** | CAP-01 | COMP-01 | PRU-01, PRU-18 | Cumple |
 | **REQ-0003** | CAP-01 | COMP-03 | PRU-02, PRU-01 | Cumple |
-| **REQ-0004** | CAP-01, CAP-02 | COMP-03, COMP-05 | PRU-25, PRU-26 | Parcial |
+| **REQ-0004** | CAP-01, CAP-02 | COMP-03, COMP-05 | PRU-25, PRU-26 | Cumple |
 | **REQ-0005** | CAP-02 | COMP-03 | PRU-03 | Cumple |
 | **REQ-0006** | CAP-03 | COMP-06 | PRU-01, PRU-25, PRU-29 | Cumple |
 | **REQ-0007** | CAP-03 | COMP-07 | PRU-07 | Cumple |
@@ -158,7 +158,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0031** | CAP-10 | COMP-13 | PRU-20, PRU-02, PRU-06 | Cumple |
 | **REQ-0032** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Parcial |
 | **REQ-0033** | CAP-10, CAP-01 | COMP-02, COMP-13, COMP-15 | PRU-22, PRU-37 | No cumple |
-| **REQ-0034** | CAP-01 | COMP-03, COMP-05 | PRU-02, PRU-26 | Parcial |
+| **REQ-0034** | CAP-01 | COMP-03, COMP-05 | PRU-02, PRU-26 | Cumple |
 | **REQ-0035** | CAP-04, CAP-08 | COMP-06, COMP-10, COMP-12 | PRU-23 | Cumple |
 | **REQ-0036** | CAP-08 | COMP-10 | PRU-24 | Cumple |
 | **REQ-0037** | CAP-10, CAP-06 | COMP-02, COMP-04, COMP-06, COMP-12 | PRU-28, PRU-16 | Cumple |
@@ -300,11 +300,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Inspección (I) |
 | Lugar de verificación | Laboratorio con el activo simulado (PRU-25, PRU-26) |
 | Componente asignado | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Datos |
 | Criterio de aceptación | Los cinco measurements existen con la etiqueta sector; la retención del bucket no borra la temporada. |
 | Pruebas | PRU-25 Agosto entero por la cadena real, comparado mensaje a mensaje con la grabación; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Resultado de la verificación | **Parcial**. En InfluxDB real (PC del autor, 3-dic, PRU-26): suelo, riego, meteo e invernadero reciben puntos y las consultas por sector devuelven los cinco. Falta ver calidad en InfluxDB real: en los 40 s de la comprobación no hubo ninguna lectura apartada (en agosto entero son 15, vistas contra la API de escritura, PRU-25). |
+| Resultado de la verificación | **Cumple**. En InfluxDB real (PC del autor, 3-dic, PRU-26): suelo, riego, meteo e invernadero reciben puntos y las consultas por sector devuelven los cinco. En los 40 s de esa comprobación no hubo ninguna lectura apartada (en agosto entero son 15, vistas contra la API de escritura, PRU-25). El 9-dic, en InfluxDB real (portátil del autor, figura 8.9): la medida calidad tiene las lecturas al 101 % de esa hora, con su sector y su motivo (§8.4.10). La retención, por configuración: el bucket se crea sin DOCKER_INFLUXDB_INIT_RETENTION, es decir, sin caducidad. |
 
 #### REQ-0005 · Clase agronómica
 
@@ -746,7 +746,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Despliegue |
 | Criterio de aceptación | Tras borrar el volumen de InfluxDB y restaurar la copia, los datos vuelven a verse en Grafana. |
 | Pruebas | PRU-19 Copia de seguridad y restauración |
-| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Falta ver en Grafana los datos restaurados, la última parte del criterio. |
+| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9). Falta verlas en Grafana, la última parte del criterio. |
 
 #### REQ-0031 · Pruebas automáticas con una orden
 
@@ -810,11 +810,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Test (T) |
 | Lugar de verificación | Entorno de desarrollo (PRU-02) · Laboratorio con el activo simulado (PRU-26) |
 | Componente asignado | COMP-03 Sombra digital: validar, clasificar y guardar; COMP-05 Base de series temporales |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Datos |
 | Criterio de aceptación | Una lectura fuera de rango aparece en la medida crudo con su valor y su hora de origen, y en la medida calidad con su motivo. |
 | Pruebas | PRU-02 Validación, cuarentena y lago de datos con valores límite; PRU-26 Comprobación de la cadena desplegada, punto por punto |
-| Resultado de la verificación | **Parcial**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). Falta ver allí una lectura apartada, en crudo y en calidad a la vez. |
+| Resultado de la verificación | **Cumple**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). El 9-dic, en InfluxDB real (portátil del autor, figuras 8.8 y 8.9): las tres lecturas al 101 % de esa hora (S4 del 4-ago a las 08:30; S5 del 25 y del 26-ago) están en crudo, con su valor y su hora de origen (ts_origen), y en calidad, con el motivo humedad_fuera_de_rango, a milisegundos unas de otras (§8.4.10). |
 
 #### REQ-0035 · Mensajes repetidos
 

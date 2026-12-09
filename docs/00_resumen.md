@@ -112,7 +112,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 33 cumplen, 6 en parte y 1 no |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 35 cumplen, 4 en parte y 1 no |
 | 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
@@ -126,7 +126,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 | Condición mínima | Dónde | Estado |
 |---|---|---|
-| Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). Falta ver allí una lectura apartada |
+| Flujo de datos real y automático, con calidad y marca de tiempo | §4.5 y §8.4 | ✔ Comprobado el 3-dic: agosto entero sin Docker y, con Docker, las medidas llegan a InfluxDB (§8.4.1). El 9-dic, en el portátil, una lectura apartada en crudo y en calidad (§8.4.10) |
 | Un modelo validado contra datos reales con una métrica declarada | §6.5 | ✔ Arándano: habilidad 0,58 a 24 h |
 | Un servicio que entrega valor a un usuario identificado | Tabla 1.1 y tabla 8.4 | ✔ Avisos y recomendación al responsable de riego |
 | Despliegue reproducible en otra máquina | §7.7, §7.9 y §8.4.6 | ✔ Con Docker en el PC Windows del autor (3-dic, versión 6: `verificar.py`, 53 de 53; 6-dic, versión 7: `--simulacion`, 61 de 61) y en el portátil de la exposición (8-dic, versión 7.2: `--con-fallo`, 64 de 64; 9-dic: `--simulacion`, 65 de 65) (`docs/evidencias/`) |
