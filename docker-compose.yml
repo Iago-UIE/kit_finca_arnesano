@@ -10,7 +10,7 @@
 name: kit-finca
 services:
   mosquitto:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.2-alpine   # la versión en marcha en el portátil el 9-dic-2026 (antes «2»)
     container_name: finca-mosquitto
     ports:
       - "1883:1883"   # MQTT
@@ -51,7 +51,9 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
+    # La versión en marcha en el portátil el 9-dic-2026 (antes «latest»). Grafana no vuelve a una versión anterior:
+    # si tu volumen lo creó una más nueva, pon aquí la tuya (curl -s http://localhost:3000/api/health dice cuál).
+    image: grafana/grafana:13.2.1
     container_name: finca-grafana
     ports:
       - "3000:3000"

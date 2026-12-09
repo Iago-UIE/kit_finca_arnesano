@@ -27,14 +27,14 @@ El repositorio está en <https://github.com/Iago-UIE/kit_finca_arnesano> (rama `
 | `.github/workflows/` | Integración continua: las pruebas en cada push | — |
 
 *Tabla 7.2. Versiones de cada pieza. Fuente: `docker-compose.yml`, `Dockerfile` y `package.json`; la última
-columna, el ensayo del 3-dic-2026 (§8.4).*
+columna, el ensayo del 3-dic-2026 (§8.4) y lo que estaba en marcha en el portátil el 9-dic-2026 (§8.4.10).*
 
-| Pieza | Versión del kit | Fijada | Versión con la que se ensayó el 3-dic |
+| Pieza | Versión del kit | Fijada | Versión con la que se ensayó |
 |---|---|---|---|
-| Mosquitto | `eclipse-mosquitto:2` | Solo la mayor | 2.0.18 |
+| Mosquitto | `eclipse-mosquitto:2.1.2-alpine` | Sí, desde el 9-dic (antes, solo la mayor: `2`) | 2.0.18 el 3-dic, sin Docker; 2.1.2 en el portátil el 9-dic |
 | Node-RED | `nodered/node-red:4.1` + `node-red-contrib-influxdb@0.7.0` | Sí | 4.1.18 y 0.7.0 |
-| InfluxDB | `influxdb:2.7` | Sí | Sin Docker no se pudo. Con Docker, el 3-dic en el PC del autor: la de esa imagen (la versión menor no se anotó) |
-| Grafana | `grafana/grafana:latest` | **No** (§8.6) | Igual: la que `latest` trajo ese día, sin anotar |
+| InfluxDB | `influxdb:2.7` | Sí | Sin Docker no se pudo. Con Docker: 2.7.12 en el portátil el 9-dic |
+| Grafana | `grafana/grafana:13.2.1` | Sí, desde el 9-dic (antes `latest`). No vuelve a una versión anterior: con un volumen creado por una más nueva, pon la suya | 13.2.1 en el portátil el 9-dic |
 | Servicio del gemelo | `python:3.12-slim`, NumPy, paho-mqtt ≥ 2.0, tzdata | La de Python | Python 3.13, paho-mqtt 2.2.0 |
 | Servicio de avisos por correo (7.2) | La misma imagen que el gemelo; el correo, con `smtplib` | La de Python | Python 3.13, el 7-dic, sin Docker |
 | Maqueta 3D | three 0.170.0, empaquetada en el HTML | Sí | 0.170.0 |
@@ -107,12 +107,16 @@ con `sh pruebas/guiones_copia/probar.sh` (§8.4.8). Una copia buena termina
 así: «Hecho: copia completa en copias\AAAA-MM-DD_HHMM (InfluxDB … MB · Node-RED … MB · Grafana … MB)», y la
 línea siguiente da la orden exacta para restaurarla: se copia tal cual, sin escribir la fecha a mano. La
 restauración (`influx restore --full`) pide confirmación, porque sobrescribe los datos actuales. Si la carpeta no
-existe, lo dice y enseña las copias completas que hay. Primero la copia y después el borrado: al revés, lo que no
+existe, lo dice y enseña las copias completas que hay. Después de copiar, la restauración devuelve los ficheros a su
+usuario en Node-RED y en Grafana (`docker cp` los deja a nombre de root) y no escribe «Hecho» hasta que Grafana sigue
+en marcha 15 s después (§8.4.10). Primero la copia y después el borrado: al revés, lo que no
 estaba copiado se pierde.
 
 Prueba de aceptación (PRU-19): hacer una copia, borrar el volumen de InfluxDB, levantar de nuevo, restaurar y
 comprobar que Grafana vuelve a enseñar los datos. **Hecha el 9-dic en el portátil de la exposición (§8.4.10):
-copia completa, borrado del volumen de InfluxDB y restauración de las cuatro partes.** La primera copia, del 8-dic,
+copia completa, borrado del volumen de InfluxDB y restauración de las cuatro partes; los datos restaurados se ven en
+Grafana (figura 8.10).** Grafana no arrancó hasta devolverle su base de datos a mano, y eso es lo que corrige el guion
+desde ese día. La primera copia, del 8-dic,
 con Docker Desktop cerrado, no copió nada y el guion de entonces terminó con «Hecho.»; las comprobaciones de arriba
 se añadieron por eso (§8.4.8).
 

@@ -7,6 +7,7 @@
 #   falla_grafana        falla la copia de grafana.db (a mitad de la copia de seguridad)
 #   falla_restore        falla «influx restore» (primer paso de la restauración)
 #   falla_grafana_dentro falla la copia de grafana.db dentro del contenedor, con Grafana ya parada
+#   grafana_en_bucle     al restaurar, Grafana arranca y se reinicia en bucle (grafana.db a nombre de root, 9-dic-2026)
 modo="${FALSO_DOCKER:-ok}"
 echo "docker $*" >> "${FALSO_LOG:-/dev/null}"
 if [ "$modo" = apagado ]; then
@@ -18,7 +19,11 @@ case "$1" in
   version) echo "27.3.1"; exit 0 ;;
   inspect)
     for ultimo in "$@"; do :; done
-    if [ "$modo" = parado ] && [ "$ultimo" = finca-grafana ]; then echo false; else echo true; fi
+    case "$3" in
+      *State*RestartCount*) if [ "$modo" = grafana_en_bucle ]; then echo "false true 2"; else echo "true false 0"; fi ;;
+      *RestartCount*) echo 0 ;;
+      *) if [ "$modo" = parado ] && [ "$ultimo" = finca-grafana ]; then echo false; else echo true; fi ;;
+    esac
     exit 0 ;;
   exec)
     case "$*" in

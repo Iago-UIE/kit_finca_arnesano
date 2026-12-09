@@ -48,7 +48,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Test 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-09 | Cumple 35, Parcial 4, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-09 | Cumple 37, Parcial 2, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -88,9 +88,9 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0027** | Maqueta 3D con datos | Interfaz de usuario | Deseable | Test | CAP-09 | Cumple |
 | **REQ-0028** | Maqueta en formato estándar vinculada a los tags | Datos | Deseable | Test | CAP-09 | Cumple |
 | **REQ-0029** | Despliegue con una orden | Despliegue | Imprescindible | Demostración | CAP-10 | Cumple |
-| **REQ-0030** | Operación documentada | Despliegue | Imprescindible | Demostración | CAP-10 | Parcial |
+| **REQ-0030** | Operación documentada | Despliegue | Imprescindible | Demostración | CAP-10 | Cumple |
 | **REQ-0031** | Pruebas automáticas con una orden | Mantenimiento | Deseable | Inspección | CAP-10 | Cumple |
-| **REQ-0032** | Versiones fijadas y reproducibles | Mantenimiento | Imprescindible | Test | CAP-10 | Parcial |
+| **REQ-0032** | Versiones fijadas y reproducibles | Mantenimiento | Imprescindible | Test | CAP-10 | Cumple |
 | **REQ-0033** | Credenciales y accesos | Seguridad | Deseable | Inspección | CAP-10, CAP-01 | No cumple |
 | **REQ-0034** | Lago de datos | Datos | Deseable | Test | CAP-01 | Cumple |
 | **REQ-0035** | Mensajes repetidos | Interfaz | Deseable | Test | CAP-04, CAP-08 | Cumple |
@@ -154,9 +154,9 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0027** | CAP-09 | COMP-12, COMP-02 | PRU-16 | Cumple |
 | **REQ-0028** | CAP-09 | COMP-12 | PRU-21 | Cumple |
 | **REQ-0029** | CAP-10 | COMP-13 | PRU-14, PRU-15, PRU-26 | Cumple |
-| **REQ-0030** | CAP-10 | COMP-13 | PRU-19 | Parcial |
+| **REQ-0030** | CAP-10 | COMP-13 | PRU-19 | Cumple |
 | **REQ-0031** | CAP-10 | COMP-13 | PRU-20, PRU-02, PRU-06 | Cumple |
-| **REQ-0032** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Parcial |
+| **REQ-0032** | CAP-10 | COMP-13, COMP-12 | PRU-01 | Cumple |
 | **REQ-0033** | CAP-10, CAP-01 | COMP-02, COMP-13, COMP-15 | PRU-22, PRU-37 | No cumple |
 | **REQ-0034** | CAP-01 | COMP-03, COMP-05 | PRU-02, PRU-26 | Cumple |
 | **REQ-0035** | CAP-04, CAP-08 | COMP-06, COMP-10, COMP-12 | PRU-23 | Cumple |
@@ -742,11 +742,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Demostración (D) |
 | Lugar de verificación | Laboratorio con el activo simulado (PRU-19) |
 | Componente asignado | COMP-13 Despliegue y operación |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Despliegue |
 | Criterio de aceptación | Tras borrar el volumen de InfluxDB y restaurar la copia, los datos vuelven a verse en Grafana. |
 | Pruebas | PRU-19 Copia de seguridad y restauración |
-| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9). Falta verlas en Grafana, la última parte del criterio. |
+| Resultado de la verificación | **Cumple**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copias completas a las 04:06 (36 shards) y a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes de la de las 04:08, a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9) y se ven en Grafana (figura 8.10). Grafana no arrancó hasta devolverle a mano su base de datos (docker cp la deja a nombre de root): el guion lo hace desde ese día y no dice «Hecho» si Grafana no sigue en marcha (24 casos contra un docker de pega). Límite: el guion corregido no se ha repetido con Docker de verdad. |
 
 #### REQ-0031 · Pruebas automáticas con una orden
 
@@ -776,11 +776,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Test (T) |
 | Lugar de verificación | Entorno de desarrollo (PRU-01) |
 | Componente asignado | COMP-13 Despliegue y operación; COMP-12 Maqueta 3D |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Mantenimiento |
 | Criterio de aceptación | Regenerar datos_visor.json da un fichero idéntico byte a byte. |
 | Pruebas | PRU-01 Reproducción de agosto con el código del kit (recuentos por tema y avisos) |
-| Resultado de la verificación | **Parcial**. Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados) y Mosquitto (2, sin la versión menor). Grabación regenerada idéntica (PRU-01). |
+| Resultado de la verificación | **Cumple**. Grabación regenerada idéntica (PRU-01), que es el criterio. Versiones: Node-RED 4.1 con node-red-contrib-influxdb 0.7.0, InfluxDB 2.7, three 0.170 y, desde el 9-dic, Grafana 13.2.1 y Mosquitto 2.1.2-alpine (antes latest y 2): las que estaban en marcha en el portátil del autor ese día (docs/evidencias/versiones_portatil_2026-12-09.txt, §8.4.10). Límite: el docker-compose.yml con esas dos etiquetas no se ha levantado de cero; el portátil sigue con las de antes, que eran esas mismas versiones. |
 
 #### REQ-0033 · Credenciales y accesos
 

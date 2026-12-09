@@ -1,12 +1,17 @@
 # Prueba de los guiones de copia y restauración, sin Docker (9-dic-2026, docs/08_verificacion.md §8.4.10).
 # Orden: sh pruebas/guiones_copia/probar.sh --detalle   (con PowerShell 7.4.6 para Linux en el PATH, como pwsh)
 # Dónde: entorno de desarrollo (Linux), con un «docker» de pega (pruebas/guiones_copia/docker_de_pega.sh) que responde
-# como Docker en cada caso y crea ficheros pequeños donde Docker copiaría los de verdad.
-# Lo nuevo frente al 8-dic: el caso «copia que no existe». En el portátil, la restauración se lanzó con
-# «copias\2026-12-09_XXXX» (el marcador sin cambiar) y el guion dijo «incompleta: falta influxdb». Ahora dice que no
-# existe y enseña las copias completas que hay. Con los guiones de antes, este caso falla.
-# Lo que NO prueba: Windows PowerShell 5.1 ni Docker de verdad. Eso se hizo en el portátil el mismo día
-# (docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt).
+# como Docker en cada caso, crea ficheros pequeños donde Docker copiaría los de verdad y apunta cada orden.
+# Lo nuevo frente al 8-dic, por lo que pasó en el portátil ese día:
+#  · «copia que no existe»: la restauración se lanzó con «copias\2026-12-09_XXXX» (el marcador sin cambiar) y el guion
+#    dijo «incompleta: falta influxdb». Ahora dice que no existe y enseña las copias completas que hay.
+#  · «Grafana no arranca tras restaurar»: con grafana.db a nombre de root, Grafana se reiniciaba en bucle y el guion
+#    dijo «Hecho». Ahora, antes de «Hecho», comprueba que Grafana sigue en marcha sin reiniciarse (aquí sin esperar:
+#    RESTAURAR_ESPERA=0).
+#  · «ok»: además comprueba en las órdenes apuntadas que devuelve a Grafana su grafana.db y a Node-RED /data y lo que
+#    trae la copia, sin tocar /data/datos, que está montada de solo lectura (un chown -R de todo /data falla allí).
+# Contra los guiones de antes, estos casos fallan.
+# Lo que NO prueba: Windows PowerShell 5.1 ni Docker de verdad.
 
 copia_seguridad (sh)
   ✔ apagado: para, lo dice y no deja copia
@@ -16,34 +21,34 @@ copia_seguridad (sh)
       | ERROR: el contenedor finca-grafana no está en marcha. Ejecuta «docker compose up -d» y vuelve a lanzar este guion.
       | No se ha hecho ninguna copia.
   ✔ falla_grafana: para, lo dice y no deja copia
-      | Copia en copias/2026-12-09_0432
+      | Copia en copias/2026-12-09_0505
       | · InfluxDB (influx backup)
       | INFO: Downloading metadata snapshot
       | INFO: Backing up TSM for shard 1
-      | Successfully copied 1kB to copias/2026-12-09_0432/influxdb
+      | Successfully copied 1kB to copias/2026-12-09_0505/influxdb
       | · Node-RED (flujo, credenciales y contexto)
-      | Successfully copied 1kB to copias/2026-12-09_0432/nodered
+      | Successfully copied 1kB to copias/2026-12-09_0505/nodered
       | · Grafana (grafana.db)
       | Error response from daemon: Could not find the file /var/lib/grafana/grafana.db in container finca-grafana
-      | ERROR: ha fallado una orden. La copia se había quedado a medias y se ha borrado (copias/2026-12-09_0432): no hay copia nueva.
+      | ERROR: ha fallado una orden. La copia se había quedado a medias y se ha borrado (copias/2026-12-09_0505): no hay copia nueva.
   ✔ ok: copia completa, sin node_modules ni datos
-      | Copia en copias/2026-12-09_0432
+      | Copia en copias/2026-12-09_0505
       | · InfluxDB (influx backup)
       | INFO: Downloading metadata snapshot
       | INFO: Backing up TSM for shard 1
-      | Successfully copied 1kB to copias/2026-12-09_0432/influxdb
+      | Successfully copied 1kB to copias/2026-12-09_0505/influxdb
       | · Node-RED (flujo, credenciales y contexto)
-      | Successfully copied 1kB to copias/2026-12-09_0432/nodered
+      | Successfully copied 1kB to copias/2026-12-09_0505/nodered
       | · Grafana (grafana.db)
-      | Successfully copied 1kB to copias/2026-12-09_0432/grafana.db
+      | Successfully copied 1kB to copias/2026-12-09_0505/grafana.db
       | · Registro del asistente
       |   copiado
-      | Hecho: copia completa en copias/2026-12-09_0432 (44K)
-      | Para restaurarla: sh scripts/restaurar.sh copias/2026-12-09_0432
+      | Hecho: copia completa en copias/2026-12-09_0505 (44K)
+      | Para restaurarla: sh scripts/restaurar.sh copias/2026-12-09_0505
 restaurar (sh)
   ✔ copia que no existe: dice cuáles hay y no toca Docker
       | ERROR: no existe la copia copias/2026-12-09_XXXX. Escribe la carpeta que dijo la copia al terminar («Para restaurarla: ...»).
-      | Copias completas que hay, la más reciente primero: copias/2026-12-09_0432.
+      | Copias completas que hay, la más reciente primero: copias/2026-12-09_0505.
       | No se ha restaurado nada.
   ✔ copia incompleta: no toca Docker
       | ERROR: la copia copias/incompleta está incompleta: falta nodered. No se ha restaurado nada.
@@ -51,14 +56,14 @@ restaurar (sh)
       | ERROR: Docker no responde. Arráncalo (en Windows o macOS, abre Docker Desktop y espera a «Engine running»),
       | ejecuta «docker compose up -d» y vuelve a lanzar este guion. No se ha restaurado nada.
   ✔ cancelar: no toca nada
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N) Cancelado: no se ha tocado nada.
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N) Cancelado: no se ha tocado nada.
   ✔ falla InfluxDB: para y no restaura lo demás
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | Error: failed to restore KV snapshot: 401 Unauthorized
       | ERROR: ha fallado una orden. No se ha restaurado nada.
   ✔ falla con Grafana parada: dice qué falta y la vuelve a arrancar
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | INFO: Restoring KV snapshot
       | · Node-RED
@@ -70,8 +75,8 @@ restaurar (sh)
       | ERROR: ha fallado una orden. Ya restaurado: InfluxDB, Node-RED. El resto, no: vuelve a lanzar la restauración cuando esté arreglado.
       | Vuelvo a arrancar Grafana.
       |  Container finca-grafana  Started
-  ✔ ok: restaura las cuatro partes
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
+  ✔ Grafana no arranca tras restaurar: lo dice y no escribe «Hecho»
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | INFO: Restoring KV snapshot
       | · Node-RED
@@ -81,7 +86,23 @@ restaurar (sh)
       |  Container finca-grafana  Stopped
       | Successfully copied 1kB to finca-grafana:/var/lib/grafana/grafana.db
       |  Container finca-grafana  Started
-      | Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias/2026-12-09_0432. Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880).
+      |   esperando 0 s a que Grafana se quede en marcha...
+      | ERROR: Grafana no se queda en marcha después de restaurar (en marcha, reiniciándose, reinicios: false true 2).
+      | Mira por qué: docker compose logs --tail 20 grafana
+      | ERROR: ha fallado una orden. Ya restaurado: InfluxDB, Node-RED. El resto, no: vuelve a lanzar la restauración cuando esté arreglado.
+  ✔ ok: restaura las cuatro partes y devuelve los ficheros a Node-RED y a Grafana
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N) · InfluxDB (influx restore --full)
+      | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
+      | INFO: Restoring KV snapshot
+      | · Node-RED
+      | Successfully copied 1kB to finca-nodered:/data
+      |  Container finca-nodered  Restarted
+      | · Grafana
+      |  Container finca-grafana  Stopped
+      | Successfully copied 1kB to finca-grafana:/var/lib/grafana/grafana.db
+      |  Container finca-grafana  Started
+      |   esperando 0 s a que Grafana se quede en marcha...
+      | Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias/2026-12-09_0505. Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880).
 copia_seguridad (pwsh)
   ✔ apagado: para, lo dice y no deja copia
       | 
@@ -92,37 +113,37 @@ copia_seguridad (pwsh)
       | ERROR: el contenedor finca-grafana no está en marcha. Ejecuta «docker compose up -d», comprueba con «docker compose ps» que están los seis y vuelve a lanzar este guion.
       | No se ha hecho ninguna copia.
   ✔ falla_grafana: para, lo dice y no deja copia
-      | Copia en copias\2026-12-09_0432
+      | Copia en copias\2026-12-09_0505
       | · InfluxDB (influx backup)
       | INFO: Downloading metadata snapshot
       | INFO: Backing up TSM for shard 1
-      | Successfully copied 1kB to copias\2026-12-09_0432\influxdb
+      | Successfully copied 1kB to copias\2026-12-09_0505\influxdb
       | · Node-RED (flujo, credenciales y contexto)
-      | Successfully copied 1kB to copias\2026-12-09_0432\nodered
+      | Successfully copied 1kB to copias\2026-12-09_0505\nodered
       | · Grafana (grafana.db)
       | Error response from daemon: Could not find the file /var/lib/grafana/grafana.db in container finca-grafana
       | 
-      | ERROR: ha fallado «docker cp finca-grafana:/var/lib/grafana/grafana.db copias\2026-12-09_0432\grafana.db» (código 1).
-      | La copia se había quedado a medias y se ha borrado (copias\2026-12-09_0432). No hay copia nueva.
+      | ERROR: ha fallado «docker cp finca-grafana:/var/lib/grafana/grafana.db copias\2026-12-09_0505\grafana.db» (código 1).
+      | La copia se había quedado a medias y se ha borrado (copias\2026-12-09_0505). No hay copia nueva.
   ✔ ok: copia completa, sin node_modules ni datos
-      | Copia en copias\2026-12-09_0432
+      | Copia en copias\2026-12-09_0505
       | · InfluxDB (influx backup)
       | INFO: Downloading metadata snapshot
       | INFO: Backing up TSM for shard 1
-      | Successfully copied 1kB to copias\2026-12-09_0432\influxdb
+      | Successfully copied 1kB to copias\2026-12-09_0505\influxdb
       | · Node-RED (flujo, credenciales y contexto)
-      | Successfully copied 1kB to copias\2026-12-09_0432\nodered
+      | Successfully copied 1kB to copias\2026-12-09_0505\nodered
       | · Grafana (grafana.db)
-      | Successfully copied 1kB to copias\2026-12-09_0432\grafana.db
+      | Successfully copied 1kB to copias\2026-12-09_0505\grafana.db
       | · Registro del asistente
       |   copiado
       | 
-      | Hecho: copia completa en copias\2026-12-09_0432 (InfluxDB 0.0 MB · Node-RED 0.0 MB · Grafana 0.0 MB)
-      | Para restaurarla: powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0432
+      | Hecho: copia completa en copias\2026-12-09_0505 (InfluxDB 0.0 MB · Node-RED 0.0 MB · Grafana 0.0 MB)
+      | Para restaurarla: powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0505
 restaurar (pwsh)
   ✔ copia que no existe: dice cuáles hay y no toca Docker
       | 
-      | ERROR: no existe la copia copias/2026-12-09_XXXX. Escribe la carpeta que dijo la copia al terminar («Para restaurarla: ...»). Copias completas que hay, la más reciente primero: copias/2026-12-09_0432.
+      | ERROR: no existe la copia copias/2026-12-09_XXXX. Escribe la carpeta que dijo la copia al terminar («Para restaurarla: ...»). Copias completas que hay, la más reciente primero: copias/2026-12-09_0505.
       | No se ha restaurado nada.
   ✔ copia incompleta: no toca Docker
       | 
@@ -133,10 +154,10 @@ restaurar (pwsh)
       | ERROR: Docker no responde. Abre Docker Desktop, espera a que diga «Engine running», ejecuta «docker compose up -d» y vuelve a lanzar este guion.
       | No se ha restaurado nada.
   ✔ cancelar: no toca nada
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N): n
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N): n
       | Cancelado: no se ha tocado nada.
   ✔ falla InfluxDB: para y no restaura lo demás
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N): s
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N): s
       | · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | Error: failed to restore KV snapshot: 401 Unauthorized
@@ -144,7 +165,7 @@ restaurar (pwsh)
       | ERROR: ha fallado «docker exec finca-influxdb influx restore /tmp/restaurar --full -t lab-finca-token-0001» (código 1).
       | No se ha restaurado nada.
   ✔ falla con Grafana parada: dice qué falta y la vuelve a arrancar
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N): s
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N): s
       | · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | INFO: Restoring KV snapshot
@@ -155,12 +176,12 @@ restaurar (pwsh)
       |  Container finca-grafana  Stopped
       | Error response from daemon: no space left on device
       | 
-      | ERROR: ha fallado «docker cp copias/2026-12-09_0432\grafana.db finca-grafana:/var/lib/grafana/grafana.db» (código 1).
+      | ERROR: ha fallado «docker cp copias/2026-12-09_0505\grafana.db finca-grafana:/var/lib/grafana/grafana.db» (código 1).
       | Ya restaurado: InfluxDB, Node-RED. El resto, no: vuelve a lanzar la restauración cuando esté arreglado.
       | Vuelvo a arrancar Grafana.
       |  Container finca-grafana  Started
-  ✔ ok: restaura las cuatro partes
-      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0432. ¿Seguir? (s/N): s
+  ✔ Grafana no arranca tras restaurar: lo dice y no escribe «Hecho»
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N): s
       | · InfluxDB (influx restore --full)
       | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
       | INFO: Restoring KV snapshot
@@ -171,7 +192,24 @@ restaurar (pwsh)
       |  Container finca-grafana  Stopped
       | Successfully copied 1kB to finca-grafana:/var/lib/grafana/grafana.db
       |  Container finca-grafana  Started
+      |   esperando 0 s a que Grafana se quede en marcha...
       | 
-      | Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias/2026-12-09_0432.
+      | ERROR: Grafana no se queda en marcha después de restaurar (en marcha, reiniciándose, reinicios: false true 2). Mira por qué: docker compose logs --tail 20 grafana
+      | Ya restaurado: InfluxDB, Node-RED. El resto, no: vuelve a lanzar la restauración cuando esté arreglado.
+  ✔ ok: restaura las cuatro partes y devuelve los ficheros a Node-RED y a Grafana
+      | Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias/2026-12-09_0505. ¿Seguir? (s/N): s
+      | · InfluxDB (influx restore --full)
+      | Successfully copied 1kB to finca-influxdb:/tmp/restaurar
+      | INFO: Restoring KV snapshot
+      | · Node-RED
+      | Successfully copied 1kB to finca-nodered:/data
+      |  Container finca-nodered  Restarted
+      | · Grafana
+      |  Container finca-grafana  Stopped
+      | Successfully copied 1kB to finca-grafana:/var/lib/grafana/grafana.db
+      |  Container finca-grafana  Started
+      |   esperando 0 s a que Grafana se quede en marcha...
+      | 
+      | Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias/2026-12-09_0505.
       | Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880).
-22 casos, 0 fallan.
+24 casos, 0 fallan.

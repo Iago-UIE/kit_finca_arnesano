@@ -86,6 +86,9 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   pantalla, la fila del S3 enseñaba durante agosto la previsión del gemelo de la simulación, hecha un par de
   minutos antes, debajo de la franja «Registro real de la finca» (§8.4.9). Corregirlo cambia el flujo y la
   consulta, y no se ha hecho el día de la exposición.
+- **La restauración se ha probado una vez y necesitó un arreglo a mano.** Los datos volvieron a InfluxDB y a
+  Grafana, pero Grafana no arrancó hasta devolverle su base de datos. El guion ya lo hace, pero solo se ha probado
+  contra un `docker` de pega (§8.4.10).
 - **La finca simulada no está validada contra la finca.** Su agua útil y su superficie regada son supuestos, y el
   lazo se cierra dentro del simulador: la cadena reproduce un riego ya calculado y no manda ninguna orden (§6.11).
 - **El gemelo no prevé el arándano cuando se riega.** En agosto su habilidad es −6,4, peor que no prever: el
@@ -112,7 +115,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 35 cumplen, 4 en parte y 1 no |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 37 cumplen, 2 en parte y 1 no |
 | 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |

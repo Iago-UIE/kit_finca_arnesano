@@ -48,9 +48,9 @@ verificado en operación.
 | **REQ-0027** | Test | Entorno de desarrollo (PRU-16) | PRU-16 · visor/pruebas/probar_visor.js | **Cumple**. 41 comprobaciones con Playwright: tres anchos, clic, teclado, directo, estado del gemelo, reconexión, el modo de simulación rotulado y, en directo, empezar de cero al cambiar de finca. En vivo, conectada al Mosquitto real durante la demo de fallos (capturas/vivo/). |
 | **REQ-0028** | Test | Entorno de desarrollo (PRU-21) | PRU-21 · visor/pruebas/exportar_maqueta.js | **Cumple**. visor/maqueta/finca_arnesano.glb: 0 errores y 0 avisos en el validador de Khronos; cada sector contiene su sonda y su válvula con identificador y tags (tabla 5.1). |
 | **REQ-0029** | Demostración | Entorno de desarrollo (PRU-14) · Laboratorio con el activo simulado (PRU-15, PRU-26) | PRU-14 · pruebas/arranque_nodered.sh; PRU-15 · docs/07_despliegue.md · capturas/; PRU-26 · python/verificar.py | **Cumple**. PRU-14 pasa (10 casos de arranque). El 3-dic a las 22:11, en el PC Windows del autor y con la v6: los cinco servicios responden, el flujo está cargado (5 pestañas, 19 funciones), el token y los dos paneles vienen puestos y verificar.py pasa 53 de 53 (docs/evidencias/). La v6.1 solo cambia ficheros que el contenedor lee de la carpeta del kit. La versión 7 cambia además la imagen de Node-RED (flujo nuevo y arranque que actualiza): levantada con Docker el 6-dic en el PC del autor, sin pasos a mano (REQ-0040). La 7.2 (seis contenedores), el 8-dic en el portátil del autor: la demo mandó un correo real (PRU-38) y verificar.py --con-fallo pasó 64 de 64, después de empezar Node-RED de cero porque su volumen tenía el flujo de un kit de noviembre (§8.4.6). |
-| **REQ-0030** | Demostración | Laboratorio con el activo simulado (PRU-19) | PRU-19 · scripts/copia_seguridad.* · scripts/restaurar.* · pruebas/guiones_copia/probar.sh · docs/evidencias/copia_seguridad_portatil_2026-12-08_1307.txt · docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9). Falta verlas en Grafana, la última parte del criterio. |
+| **REQ-0030** | Demostración | Laboratorio con el activo simulado (PRU-19) | PRU-19 · scripts/copia_seguridad.* · scripts/restaurar.* · pruebas/guiones_copia/probar.sh · docs/evidencias/copia_seguridad_portatil_2026-12-08_1307.txt · docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt | **Cumple**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copias completas a las 04:06 (36 shards) y a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes de la de las 04:08, a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9) y se ven en Grafana (figura 8.10). Grafana no arrancó hasta devolverle a mano su base de datos (docker cp la deja a nombre de root): el guion lo hace desde ese día y no dice «Hecho» si Grafana no sigue en marcha (24 casos contra un docker de pega). Límite: el guion corregido no se ha repetido con Docker de verdad. |
 | **REQ-0031** | Inspección | Entorno de desarrollo (PRU-20, PRU-02, PRU-06) | PRU-20 · docs/herramientas/trazabilidad.py --comprobar; PRU-02 · pruebas/flujo.test.js; PRU-06 · pruebas/test_modelos.py | **Cumple**. sh scripts/probar.sh (o scripts\probar.ps1) ejecuta 100 comprobaciones en 4 bloques (56 de Python, 33 del flujo, 10 de arranque y la trazabilidad; 8-dic-2026); con --todo, además 21 consultas, la tabla de decisión emulada sobre agosto, 41 de la maqueta, 11 del glTF, la grabación de agosto y la de la finca simulada. Integración continua en .github/workflows/pruebas.yml. |
-| **REQ-0032** | Test | Entorno de desarrollo (PRU-01) | PRU-01 · visor/herramientas/grabar.js | **Parcial**. Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados) y Mosquitto (2, sin la versión menor). Grabación regenerada idéntica (PRU-01). |
+| **REQ-0032** | Test | Entorno de desarrollo (PRU-01) | PRU-01 · visor/herramientas/grabar.js | **Cumple**. Grabación regenerada idéntica (PRU-01), que es el criterio. Versiones: Node-RED 4.1 con node-red-contrib-influxdb 0.7.0, InfluxDB 2.7, three 0.170 y, desde el 9-dic, Grafana 13.2.1 y Mosquitto 2.1.2-alpine (antes latest y 2): las que estaban en marcha en el portátil del autor ese día (docs/evidencias/versiones_portatil_2026-12-09.txt, §8.4.10). Límite: el docker-compose.yml con esas dos etiquetas no se ha levantado de cero; el portátil sigue con las de antes, que eran esas mismas versiones. |
 | **REQ-0033** | Inspección | Entorno de desarrollo (PRU-22, PRU-37) | PRU-22 · docs/04_interfaces.md §4.7; PRU-37 · pruebas/test_avisos_correo.py | **No cumple**. Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. La contraseña del correo (7.2) sí va fuera del código y del repositorio: en el fichero .env, que .gitignore deja fuera; la página y MQTT solo enseñan la dirección tapada (PRU-37). |
 | **REQ-0034** | Test | Entorno de desarrollo (PRU-02) · Laboratorio con el activo simulado (PRU-26) | PRU-02 · pruebas/flujo.test.js; PRU-26 · python/verificar.py | **Cumple**. PRU-02 pasa. En vivo, Node-RED escribió 8431 puntos en crudo (con ts_origen) frente a 8425 en suelo. En InfluxDB real la medida crudo recibe puntos (448 valores en 5 min, PC del autor, PRU-26). El 9-dic, en InfluxDB real (portátil del autor, figuras 8.8 y 8.9): las tres lecturas al 101 % de esa hora (S4 del 4-ago a las 08:30; S5 del 25 y del 26-ago) están en crudo, con su valor y su hora de origen (ts_origen), y en calidad, con el motivo humedad_fuera_de_rango, a milisegundos unas de otras (§8.4.10). |
 | **REQ-0035** | Test | Entorno de desarrollo (PRU-23) | PRU-23 · pruebas/test_modelos.py · visor/pruebas/probar_visor.js | **Cumple**. PRU-23: 3 pruebas y 1 en la maqueta. En vivo: la misma pregunta publicada dos veces da dos respuestas iguales y una fila en el registro. |
@@ -86,7 +86,7 @@ verificado en operación.
 | **PRU-16** | Maqueta 3D: tres anchos, interacción y directo con un broker local | automática | Entorno de desarrollo | visor/pruebas/probar_visor.js | Pasa (6-dic): 41 comprobaciones; 84 de 84 pasos en directo, estado del gemelo, aviso repetido y reconexión tras caer el broker. Las 13 nuevas: el modo «Simulación con riego» rotulado en los tres anchos, riego automático a la vista, el S3 con sonda y gemelo en la simulada y sin gemelo en la real, vuelta a la grabación real sin mezclar, y el rótulo en directo al llegar finca/origen. La de la 7.1: al cambiar de finca en directo empieza de cero y no mezcla las dos | REQ-0020, REQ-0021, REQ-0027, REQ-0037, REQ-0039 |
 | **PRU-17** | Consultas Flux de Grafana con el analizador oficial de Flux | automática | Entorno de desarrollo | grafana/pruebas/validar_flux.js | Pasa (4-dic): 21 de 21 consultas válidas, con la tabla «Qué hacer» corregida y la franja del origen de los datos en los dos paneles; todos sus campos existen en lo que Node-RED escribe. El analizador mira la sintaxis y los tipos, no el resultado | REQ-0026, REQ-0039 |
 | **PRU-18** | Fallos provocados en directo: sonda, red, pulso y servicio del gemelo | demostración | Laboratorio con el activo simulado | docs/08_verificacion.md §8.4 · pruebas/flujo.test.js | Hecha (3-dic) sobre Mosquitto, Node-RED y el servicio en marcha, sin Docker: tabla 8.4. Con Docker, en el PC del autor, solo se ha repetido la caída de red (aviso en 2,5 s y vuelta en 0,2 s). El 9-dic, en el portátil con Docker, el gemelo parado: Grafana dice «PARADO» y la humedad sigue llegando (figura 8.7) | REQ-0002, REQ-0015, REQ-0020, REQ-0021, REQ-0026 |
-| **PRU-19** | Copia de seguridad y restauración | demostración | Laboratorio con el activo simulado | scripts/copia_seguridad.* · scripts/restaurar.* · pruebas/guiones_copia/probar.sh · docs/evidencias/copia_seguridad_portatil_2026-12-08_1307.txt · docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt | En parte. El 8-dic, la copia de las 13:07 (InfluxDB 5,24 MB, Node-RED 11 MB, Grafana 1,79 MB y el registro del asistente); a las 13:05, con Docker Desktop cerrado, el guion de entonces no copió nada y dijo «Hecho.»: corregido el mismo día (§8.4.8). El 9-dic, en el portátil con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Antes, la orden se lanzó tres veces con el marcador «XXXX» sin cambiar: no tocó nada, pero el mensaje despistaba; ahora dice que la copia no existe y cuáles hay. Los guiones pasan los 22 casos de su prueba contra un docker de pega | REQ-0030 |
+| **PRU-19** | Copia de seguridad y restauración | demostración | Laboratorio con el activo simulado | scripts/copia_seguridad.* · scripts/restaurar.* · pruebas/guiones_copia/probar.sh · docs/evidencias/copia_seguridad_portatil_2026-12-08_1307.txt · docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt | Hecha (9-dic, portátil del autor). El 8-dic, la copia de las 13:07 (InfluxDB 5,24 MB, Node-RED 11 MB, Grafana 1,79 MB y el registro del asistente); a las 13:05, con Docker Desktop cerrado, el guion de entonces no copió nada y dijo «Hecho.»: corregido el mismo día (§8.4.8). El 9-dic, en el portátil con Docker y Windows PowerShell 5.1: copias completas a las 04:06 (36 shards) y a las 04:08, borrado del volumen de InfluxDB y restauración de la de las 04:08 a las 04:27 (§8.4.10). Antes, la orden se lanzó tres veces con el marcador «XXXX» sin cambiar: no tocó nada, pero el mensaje despistaba; ahora dice que la copia no existe y cuáles hay. Los datos restaurados se ven en InfluxDB y en Grafana (figuras 8.8 a 8.10), pero Grafana no arrancó hasta devolverle a mano su base de datos: el guion lo hace ahora y comprueba que Grafana sigue en marcha antes de decir «Hecho». Los guiones pasan los 24 casos de su prueba contra un docker de pega; el corregido, sin repetir con Docker | REQ-0030 |
 | **PRU-20** | Trazabilidad completa en los dos sentidos | automática | Entorno de desarrollo | docs/herramientas/trazabilidad.py --comprobar | Pasa (3-dic): sin huecos; la comprobación detecta un hueco provocado | REQ-0031 |
 | **PRU-21** | Maqueta glTF válida y con los tags de cada elemento | automática | Entorno de desarrollo | visor/pruebas/exportar_maqueta.js | Pasa (3-dic): validador de Khronos, 0 errores y 0 avisos; 11 comprobaciones de jerarquía y tags | REQ-0028 |
 | **PRU-22** | Revisión de credenciales y accesos | inspección | Entorno de desarrollo | docs/04_interfaces.md §4.7 | Hecha (3-dic): broker sin usuario y token en el repositorio (ver REQ-0033) | REQ-0033 |
@@ -116,18 +116,15 @@ verificado en operación.
 | Requisito | Nombre | Prioridad | Estado | Qué falta |
 |---|---|---|---|---|
 | **REQ-0026** | Vista para quien decide | Imprescindible | Parcial | El panel se carga solo y sus consultas devolvieron datos el 3-dic en el PC del autor (v6), pero la tabla se contradecía: «Sin datos» de un sector con dato de hace 10 min y «Óptimo» con «regar ya» (§8.4). Corregido en la v6.1: pasa el analizador (PRU-17) y la regla no se contradice en ninguna fila de agosto (PRU-30). Contra InfluxDB: coherente el 6-dic (PC del autor, finca simulada). El 8-dic (portátil del autor, agosto, 7.2), verificar.py la encontró una vez con el S5 en «Óptimo» y «regar ya», sin poder reproducirlo, y coherente en la pasada siguiente (§8.4.6). La versión 7 añade arriba la franja del origen de los datos, que devuelve su fila. El 9-dic (portátil del autor, 7.2): coherente con la simulación (verificar.py --simulacion) y vista en pantalla con agosto (figura 8.6): ninguna fila se contradice según la regla (el S5, «Estrés» y «nada que hacer», es el límite del arándano de la tabla 8.12), pero la fila del S3 enseñaba la previsión y la habilidad del gemelo de la simulación de un par de minutos antes, porque en el registro el S3 no tiene gemelo (§8.4.9). Falta que la tabla use solo los datos de la reproducción que está en marcha. |
-| **REQ-0030** | Operación documentada | Imprescindible | Parcial | Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Las lecturas escritas a las 04:07, antes del borrado, vuelven a estar en InfluxDB (figuras 8.8 y 8.9). Falta verlas en Grafana, la última parte del criterio. |
-| **REQ-0032** | Versiones fijadas y reproducibles | Imprescindible | Parcial | Versiones fijadas salvo Grafana (latest, para no romper volúmenes ya creados) y Mosquitto (2, sin la versión menor). Grabación regenerada idéntica (PRU-01). |
 | **REQ-0033** | Credenciales y accesos | Deseable | No cumple | Entorno de laboratorio: broker sin usuario, token en el repositorio y sin cifrado. Usuarios, permisos y pasos previstos en §4.7, sin implementar. La contraseña del correo (7.2) sí va fuera del código y del repositorio: en el fichero .env, que .gitignore deja fuera; la página y MQTT solo enseñan la dirección tapada (PRU-37). |
 | **REQ-0039** | Lo simulado va siempre rotulado y cada finca tiene su gemelo | Imprescindible | Parcial | PRU-32, PRU-35 y PRU-16 pasan. En la cadena real sin Docker (PRU-34): el aviso queda retenido, Node-RED escribe la medida, la maqueta en directo pone y quita el rótulo, y el servicio escribe «Cambia el origen de los datos → simulacion: gemelos de [1, 2, 3, 4, 5] cargados y memoria vacía» y, al volver, «→ registro: gemelos de [1, 2, 4, 5]». Con Docker, el 6-dic en el PC del autor y con la versión 7 (PRU-26): verificar.py --simulacion, 61 de 61; el gemelo usa los modelos de la simulada, InfluxDB tiene apuntado «simulación» y la consulta de la franja de Grafana devuelve su fila. Ese mismo día, usándola, el autor vio la maqueta rotular «Simulación» lecturas del registro real: había pulsado la simulación con agosto en marcha. Reproducido sin Docker en los dos sentidos (266 lecturas reales rotuladas «simulación» y 285 simuladas rotuladas «registro»); la 7.1 lo corrige (PRU-35, §8.4.4). Con Docker y la 7.2, el 8-dic en el portátil del autor (verificar.py --con-fallo): el reproductor dice el origen, el gemelo usa los modelos del registro e InfluxDB lo tiene apuntado. El 9-dic, en el mismo portátil: verificar.py --simulacion, 65 de 65 (al pasar de agosto a la simulación sin «⏹ Parar», ninguna fila de agosto; el gemelo con los modelos de la simulada; «simulación» apuntado en InfluxDB), y la franja vista en pantalla: «Registro real de la finca» (figura 8.5). Falta: con esa franja, la tabla «Qué hacer» enseñaba en la fila del S3 la previsión del gemelo de la simulación de un par de minutos antes (§8.4.9). Lo simulado no siempre va rotulado en Grafana: la franja dice el origen de lo que se escribe ahora, y las gráficas y la tabla pueden enseñar a la vez puntos de la reproducción anterior. |
 <!-- fin:no-cumplidos -->
 
-Cuatro requisitos están en «parcial» y uno no se cumple. REQ-0030 espera solo ver en Grafana los datos
-restaurados: la restauración está hecha y los datos han vuelto a InfluxDB (§8.4.10). REQ-0032 lo está por decisión: Grafana y
-Mosquitto van sin versión exacta. Los otros dos siguen en parcial por lo contrario: se han visto en pantalla y
-enseñan un fallo. La vista para quien decide (REQ-0026) y el rótulo de lo simulado (REQ-0039) juntaron el 9-dic
-números de la simulación bajo la franja del registro real (§8.4.9). El análisis de cada límite y su acción están
-en §8.5.
+Dos requisitos están en «parcial» y uno no se cumple. Los dos parciales funcionan y se han visto en pantalla,
+pero enseñan un fallo: la vista para quien decide (REQ-0026) y el rótulo de lo simulado (REQ-0039) juntaron el 9-dic
+números de la simulación bajo la franja del registro real (§8.4.9). Corregirlo cambia el flujo y la consulta, y no se
+ha hecho antes de la exposición. El que no se cumple es la seguridad del laboratorio (REQ-0033). El análisis de cada
+límite y su acción están en §8.5.
 
 ## 8.4 Ensayo de la cadena real (3-dic-2026)
 
@@ -349,7 +346,7 @@ demo real, pero la comparación mensaje a mensaje de §8.4.2 es de la 6.1.
 | Cambiar de demo sin «⏹ Parar» (versión 7.1) | ✔ Comprobado sin Docker el 6-dic | En los dos sentidos, antes y después de corregirlo (§8.4.4, PRU-35) |
 | La versión 7.2 con Docker | ✔ Comprobado el 8-dic en el portátil de la exposición | `verificar.py --con-fallo` con agosto: 64 de 64, después de cambiar un flujo de noviembre que quedaba en el volumen de Node-RED (§8.4.6). El 9-dic, `--simulacion`: 65 de 65, archivado (§8.4.9) |
 | Copia de seguridad | ✔ Hecha el 8-dic en el portátil, con el guion de PowerShell | A las 13:07: InfluxDB, Node-RED, Grafana y el registro del asistente. El intento anterior, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: corregido (§8.4.8) |
-| Restauración | ✔ Hecha el 9-dic en el portátil | Copia, borrado del volumen de InfluxDB y restauración de las cuatro partes, con Windows PowerShell 5.1 (§8.4.10). Los datos restaurados, vistos en InfluxDB (figuras 8.8 y 8.9); falta verlos en Grafana |
+| Restauración | ✔ Hecha el 9-dic en el portátil | Copia, borrado del volumen de InfluxDB y restauración de las cuatro partes, con Windows PowerShell 5.1 (§8.4.10). Los datos restaurados, vistos en InfluxDB y en Grafana (figuras 8.8 a 8.10), después de devolver a mano a Grafana su base de datos. El guion corregido, sin repetir con Docker |
 | Asistente con un modelo de lenguaje real | ✔ Probado a mano el 8-dic, **sin evaluar** | Ollama con qwen2.5:3b en el portátil: 5 preguntas, 3 traducidas por el modelo (una mal) y 2 por las reglas (§8.4.7). El conjunto ciego, sin pasar con el modelo |
 | Abrir el `.glb` en Blender | **Sin ejecutar** | Pasa el validador de Khronos |
 
@@ -614,12 +611,18 @@ miren: `verificar.py` mira que una fila no se contradiga, no de qué finca es ca
 
 En el portátil, con Docker y la 7.2, se hizo lo que pide el criterio de REQ-0030: copiar, borrar el volumen de
 InfluxDB, restaurar y volver a ver los datos en Grafana. Era la primera vez que los guiones corregidos el 8-dic
-(§8.4.8) se usaban con Docker de verdad y con Windows PowerShell 5.1. Las salidas, en el orden en que se
+(§8.4.8) se usaban con Docker de verdad y con Windows PowerShell 5.1. Todas las salidas, en el orden en que se
 ejecutaron, están en `docs/evidencias/copia_y_restauracion_portatil_2026-12-09.txt`.
 
-**Lo que salió bien.** La copia de las 04:08 se hizo entera (InfluxDB, Node-RED, Grafana y el registro del
-asistente), con los acentos bien y la orden para restaurarla al final. Con el volumen de InfluxDB borrado y vuelto a
-crear vacío, la restauración de las 04:27 devolvió las cuatro partes y escribió «Hecho» solo al terminar.
+**Cómo fue.** A las 04:06, una copia completa: InfluxDB (5,8 MB, 36 shards), Node-RED, Grafana y el registro del
+asistente, con los acentos bien y la orden para restaurarla al final. Después se borró el volumen de InfluxDB. La
+orden de restaurar se lanzó con `copias\2026-12-09_XXXX`, el marcador de las instrucciones que se seguían (las dio la
+IA, docs/10) sin cambiarlo por la hora de la copia: el guion no tocó nada, como debe, pero dijo «la copia está
+incompleta: falta influxdb», y eso despista, porque la carpeta no existía. A las 04:08 se hizo otra copia, ya del
+InfluxDB recién creado (68 kB), y otro borrado. A las 04:27 se restauró la copia de las 04:08: es la que indicó la IA,
+que solo había visto la parte de la salida posterior a la de las 04:06. Devolvió las cuatro partes y escribió
+«Hecho». No se perdió nada: la copia de las 04:06, con el histórico entero, sigue en `copias\2026-12-09_0406`.
+
 ![Figura 8.8. Las lecturas al 101 % en la medida crudo, después de restaurar.](../capturas/vivo/influx_crudo_101_2026-12-09.png)
 
 *Figura 8.8. Explorador de InfluxDB en el portátil, 9-dic-2026 a las 04:41: las lecturas de humedad por encima del
@@ -639,24 +642,47 @@ tercera, del S4 (4-ago, a las 08:30), llegó a las 04:39 con la demo que se lanz
 tocaba. Cada una está en la medida crudo, con su valor (101) y su hora de origen, y en calidad, con el motivo
 `humedad_fuera_de_rango`, a milisegundos una de otra. Era lo que faltaba de REQ-0004 y REQ-0034, que se cumplen.
 
-**Falta verlo en Grafana.** Los datos restaurados están en InfluxDB, pero el criterio de REQ-0030 pide verlos en
-Grafana, y esa captura no está: sigue en «parcial».
+**Pero Grafana no volvió.** A las 04:49 no contestaba: se reiniciaba en bucle con «attempt to write a readonly
+database». `docker cp` deja lo que copia dentro de un contenedor a nombre de root, y Grafana funciona con su propio
+usuario, así que no podía escribir en la base de datos recién restaurada. A Node-RED le pasaba lo mismo con sus
+ficheros: seguía en marcha porque solo los lee, pero no habría podido guardar nada. Y el guion había escrito
+«Hecho»: el mismo error del 8-dic (§8.4.8), un guion que da por bueno lo que no ha comprobado. La prueba contra el
+`docker` de pega no lo podía ver, porque los dueños de los ficheros solo existen con Docker de verdad. Se arregló a
+mano, orden por orden: parar Grafana, devolverle `grafana.db` (`chown`) y arrancarla, y devolver a Node-RED su
+carpeta `/data`. Ese último `chown` falló en `/data/datos`, que está montada de solo lectura, sin consecuencias.
 
-**Dos tropiezos.** El volumen de InfluxDB se borró una primera vez antes de hacer la copia, y se perdió lo que tenía:
-eran reproducciones, y lo de esa mañana ya estaba archivado, pero en una finca de verdad sería histórico perdido.
-Ese orden (primero la copia) es cosa de quien opera; el guion de restaurar no lo puede saber. Además, la orden de
-restaurar se lanzó tres veces con `copias\2026-12-09_XXXX`, el marcador de las instrucciones que se seguían, sin
-cambiarlo por la hora de la copia. El guion no tocó nada, como debe, pero dijo «la copia está incompleta: falta
-influxdb», y eso despista, porque la carpeta no existía.
+![Figura 8.10. Los datos restaurados, en Grafana.](../capturas/vivo/grafana_despues_de_restaurar_2026-12-09.png)
 
-**Corrección, el mismo día.** Si la carpeta no existe, los dos guiones de restaurar lo dicen así y enseñan las
-copias completas que hay, la más reciente primero. La copia para Linux dice al terminar cómo restaurarla, como ya
-hacía la de Windows. La prueba de los guiones tiene un caso más en cada intérprete: pasan los 22
-(`docs/evidencias/guiones_copia_docker_de_pega_2026-12-09.txt`).
+*Figura 8.10. El panel técnico a las 05:01 del 9-dic-2026, con «Last 1 hour», después de arreglar Grafana. En la
+humedad del S4, el trozo de hacia las 04:07 es lo que devolvió la restauración; la línea recta, el hueco, y desde las
+04:31, la demo que se lanzó después. Fuente: captura del autor.*
+
+**Los datos, en Grafana (figura 8.10).** Con Grafana en marcha, el panel técnico enseña el trozo de datos de hacia
+las 04:07, que se escribió antes del borrado y volvió con la copia, luego el hueco y después la demo nueva. Es lo que
+pide el criterio: REQ-0030 se cumple, con el arreglo a mano de arriba.
+
+**Corrección, el mismo día.** Los guiones de restaurar devuelven ahora lo copiado a su usuario: en Grafana,
+`grafana.db`; en Node-RED, `/data` y lo que trae la copia, sin entrar en `/data/datos`. Antes de escribir «Hecho»
+esperan 15 s y comprueban que Grafana sigue en marcha sin haberse reiniciado; si no, lo dicen y dan la orden para ver
+por qué. Si la carpeta de la copia no existe, lo dicen así y enseñan las copias completas que hay, la más reciente
+primero. La copia para Linux dice al terminar cómo restaurarla, como ya hacía la de Windows. La prueba de los
+guiones tiene dos casos más en cada intérprete y comprueba las órdenes de los dos `chown`: pasan los 24
+(`docs/evidencias/guiones_copia_docker_de_pega_2026-12-09.txt`), y contra los guiones de antes los nuevos fallan.
+**Falta repetir la restauración con el guion corregido y Docker de verdad** (tabla 8.12).
+
+**Las versiones que estaban en marcha.** En el mismo portátil se leyeron las versiones de lo que funcionaba: Grafana
+13.2.1 (con la etiqueta `latest`), Mosquitto 2.1.2 (con la etiqueta `2`) e InfluxDB 2.7.12
+(`docs/evidencias/versiones_portatil_2026-12-09.txt`). `docker-compose.yml` fija desde ese día Grafana en
+`grafana/grafana:13.2.1` y Mosquitto en `eclipse-mosquitto:2.1.2-alpine`, que es como Docker Hub publica esa
+versión. Con eso, REQ-0032 se cumple. Grafana no vuelve a una versión anterior: con un volumen creado por una más
+nueva, hay que poner la suya (§7.1). El portátil sigue con las etiquetas de antes, que eran esas mismas versiones; el
+fichero nuevo no se ha levantado de cero.
 
 **Lo que enseña.** Lo que alguien va a ejecutar copiando órdenes tiene que poder copiarse tal cual: un marcador
-que hay que cambiar a mano acaba ejecutado sin cambiar. Y un mensaje de error tiene que decir lo que pasa, no lo
-primero que el guion comprueba.
+que hay que cambiar a mano acaba ejecutado sin cambiar, y quien da las órdenes tiene que ver la salida entera. Un
+mensaje de error tiene que decir lo que pasa, no lo primero que el guion comprueba. Y la prueba de aceptación se hace
+con Docker de verdad: los dos fallos de la restauración, el dueño de los ficheros y el «Hecho» sin mirar, no salen
+contra un `docker` de pega.
 
 ## 8.5 Resolución y límites
 
@@ -682,7 +708,7 @@ Lo que no funciona, lo que no se ha comprobado y lo que se rompería, con su sig
 | Broker sin usuario, token en el repositorio, sin cifrado (REQ-0033) | Cualquiera en la red puede publicar una lectura falsa | Pasos de §4.7 |
 | Node-RED se suscribe con QoS 0 a respuestas y estados | Una respuesta perdida obliga a repetir la pregunta (la página lo dice a los 10 s) | Suscripción con QoS 1 y escritura en InfluxDB con hora de origen |
 | Sin cola si InfluxDB se cae | Se pierde lo que no se escribió. Los avisos siguen saliendo por MQTT | Activar el reintento del nodo de InfluxDB o escribir desde una cola |
-| **La restauración se ha probado una sola vez, con una copia de dos minutos** (§8.4.10) | Funciona con Docker y Windows PowerShell 5.1, pero con una copia grande (la del 8-dic: 5 MB y 36 shards) no se ha probado | Restaurar la copia del 8-dic en un ensayo y repetirlo cada trimestre (tabla 8.14) |
+| **La restauración se ha probado una sola vez, con una copia de dos minutos y un arreglo a mano** (§8.4.10) | Los datos volvieron a InfluxDB y a Grafana, pero Grafana no arrancó hasta devolverle su base de datos. El guion corregido solo se ha probado contra un `docker` de pega, y una copia grande (la de las 04:06: 5,8 MB y 36 shards) no se ha restaurado | Restaurar la copia de las 04:06 con el guion corregido y Docker de verdad, y repetir el ensayo cada trimestre (tabla 8.14) |
 | **El asistente con un modelo de lenguaje real no está evaluado** (§8.4.7) | Con Ollama y un modelo pequeño tradujo mal una de tres preguntas («2 días» como 24 h), y su negativa a regar es un «No lo sé» genérico | Pasar el conjunto ciego con el modelo y, cuando devuelva la acción nula, dar el motivo de las reglas. Hasta entonces, lo validado es el asistente con reglas |
 | Umbrales de aceptación fijados con los resultados a la vista (§6.2) | REQ-0017 y REQ-0018 describen lo conseguido; no son una prueba ciega | Fijar los criterios de la siguiente versión antes de reentrenar |
 | CONOPS contrastado con una sola persona, que no cultiva (§1.10) | Lo entendió, pero quien riega podría echar en falta otra cosa | Enseñárselo a quien programe riegos y anotar lo que diga |
@@ -728,8 +754,9 @@ versión anterior es recuperar el fichero y reiniciar el contenedor (§7.4).
 
 **Riesgos de obsolescencia.** (1) Flux está en mantenimiento y no existe en InfluxDB 3 [20]: las 21 consultas
 habría que reescribirlas en SQL el día que se migre; mientras, InfluxDB 2.7 queda fijado. (2) Node-RED está
-fijado en la versión 4.1 porque la 5 no se ha probado. (3) Grafana usa `latest`: es la única versión sin fijar,
-y hay que fijarla antes de un uso real.
+fijado en la versión 4.1 porque la 5 no se ha probado. (3) Grafana se fijó el 9-dic en la 13.2.1, la que estaba en
+marcha en el portátil; hasta entonces usaba `latest`. No vuelve a una versión anterior: con un volumen creado por
+una más nueva, hay que poner la suya.
 
 **Qué necesita un tercero para mantenerlo.** Este documento, el README, `sh scripts/probar.sh` y
 `python verificar.py`. La maqueta 3D funciona sin Docker, como referencia de lo que el sistema debe enseñar.

@@ -68,6 +68,12 @@ $hecho += "InfluxDB"
 
 Write-Host "· Node-RED"
 EjecutarDocker cp "$Origen\nodered\." finca-nodered:/data
+# docker cp deja lo copiado a nombre de root, y Node-RED funciona con su propio usuario: sin esto no podría guardar nada.
+# Solo /data y lo que trae la copia: /data/datos es la carpeta del CSV, montada de solo lectura, y un chown -R de todo
+# /data falla en ella (9-dic-2026).
+$partes = @(Get-ChildItem -Force "$Origen\nodered" | ForEach-Object { "/data/" + $_.Name })
+EjecutarDocker exec -u 0 finca-nodered chown node-red:node-red /data
+if ($partes.Count -gt 0) { EjecutarDocker exec -u 0 finca-nodered chown -R node-red:node-red @partes }
 EjecutarDocker compose restart nodered
 $hecho += "Node-RED"
 
@@ -75,8 +81,19 @@ Write-Host "· Grafana"
 EjecutarDocker compose stop grafana
 $grafanaParada = $true
 EjecutarDocker cp "$Origen\grafana.db" finca-grafana:/var/lib/grafana/grafana.db
+# Lo mismo con Grafana: con grafana.db a nombre de root no arranca («attempt to write a readonly database», 9-dic-2026)
+EjecutarDocker compose run --rm --no-deps -T --user 0 --entrypoint chown grafana grafana:root /var/lib/grafana/grafana.db
 EjecutarDocker compose start grafana
 $grafanaParada = $false
+# «Hecho» solo si Grafana se queda en marcha: el 9-dic se reiniciaba en bucle y el guion de entonces dijo «Hecho»
+$espera = if ($env:RESTAURAR_ESPERA) { [int]$env:RESTAURAR_ESPERA } else { 15 }
+$antes = PreguntarDocker inspect -f "{{.RestartCount}}" finca-grafana
+Write-Host "  esperando $espera s a que Grafana se quede en marcha..."
+Start-Sleep -Seconds $espera
+$estado = PreguntarDocker inspect -f "{{.State.Running}} {{.State.Restarting}} {{.RestartCount}}" finca-grafana
+if ("$estado" -ne "true false $antes") {
+    Parar "Grafana no se queda en marcha después de restaurar (en marcha, reiniciándose, reinicios: $estado). Mira por qué: docker compose logs --tail 20 grafana"
+}
 $hecho += "Grafana"
 
 if (Test-Path "$Origen\asistente.jsonl") {

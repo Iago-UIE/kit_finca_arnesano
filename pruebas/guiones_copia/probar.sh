@@ -2,7 +2,7 @@
 # Prueba los guiones de copia y restauración (scripts/copia_seguridad.* y scripts/restaurar.*) sin Docker, contra un
 # «docker» de pega que simula cada caso: Docker apagado, un contenedor parado, un fallo a mitad, una copia
 # incompleta, una copia que no existe (9-dic), un fallo al restaurar InfluxDB, un fallo con Grafana parada,
-# cancelar y los casos buenos.
+# Grafana que no arranca después de restaurar (9-dic), cancelar y los casos buenos.
 # Se añadió el 8-dic-2026, después de que la copia dijera «Hecho.» sin haber copiado nada (docs/08_verificacion.md,
 # §8.4.8). Las versiones .ps1 se prueban si hay PowerShell 7 (pwsh); Windows PowerShell 5.1 no se prueba aquí.
 #   sh pruebas/guiones_copia/probar.sh              un ✔ o ✘ por caso; termina con error si alguno falla
@@ -17,6 +17,7 @@ cp "$AQUI/docker_de_pega.sh" "$TMP/bin/docker"; chmod +x "$TMP/bin/docker"
 cp -R "$KIT/scripts" "$TMP/kit/scripts"
 echo '{"pregunta":"prueba"}' > "$TMP/kit/registro/asistente.jsonl"
 PATH="$TMP/bin:$PATH"; export PATH
+RESTAURAR_ESPERA=0; export RESTAURAR_ESPERA      # sin esperar a Grafana: el docker de pega contesta enseguida
 casos=0; fallos=0
 
 bien() { casos=$((casos + 1)); echo "  ✔ $1"; }
@@ -66,9 +67,17 @@ probar() {  # probar <sh|pwsh>
   if [ "$cod" = 1 ] && dice "No se ha restaurado nada" && ! dice "Hecho"; then bien "falla InfluxDB: para y no restaura lo demás"; detalle; else mal "falla InfluxDB (código $cod)"; fi
   lanzar "$int" restaurar falla_grafana_dentro s "$buena"
   if [ "$cod" = 1 ] && dice "Ya restaurado: InfluxDB, Node-RED" && [ "$(tail -1 "$TMP/log")" = "docker compose start grafana" ]; then bien "falla con Grafana parada: dice qué falta y la vuelve a arrancar"; detalle; else mal "falla con Grafana parada (código $cod)"; fi
+  lanzar "$int" restaurar grafana_en_bucle s "$buena"
+  if [ "$cod" = 1 ] && dice "Grafana no se queda en marcha" && dice "docker compose logs" && ! dice "Hecho"; then bien "Grafana no arranca tras restaurar: lo dice y no escribe «Hecho»"; detalle; else mal "Grafana en bucle (código $cod)"; fi
   echo '{"pregunta":"otra"}' >> "$TMP/kit/registro/asistente.jsonl"
   lanzar "$int" restaurar ok s "$buena"
-  if [ "$cod" = 0 ] && dice "Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente" && cmp -s "$TMP/kit/registro/asistente.jsonl" "$TMP/kit/$buena/asistente.jsonl"; then bien "ok: restaura las cuatro partes"; detalle; else mal "ok (código $cod)"; fi
+  if [ "$cod" = 0 ] && dice "Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente" && cmp -s "$TMP/kit/registro/asistente.jsonl" "$TMP/kit/$buena/asistente.jsonl" \
+     && grep -q "docker exec -u 0 finca-nodered chown node-red:node-red /data$" "$TMP/log" \
+     && grep -q "docker exec -u 0 finca-nodered chown -R node-red:node-red .*/data/flows.json" "$TMP/log" \
+     && ! grep -q "chown -R node-red:node-red /data$" "$TMP/log" && ! grep -q "/data/datos" "$TMP/log" \
+     && grep -q "docker compose run --rm --no-deps -T --user 0 --entrypoint chown grafana grafana:root /var/lib/grafana/grafana.db" "$TMP/log" \
+     && [ "$(grep -n "entrypoint chown grafana" "$TMP/log" | cut -d: -f1)" -lt "$(grep -n "compose start grafana" "$TMP/log" | cut -d: -f1)" ]; then
+    bien "ok: restaura las cuatro partes y devuelve los ficheros a Node-RED y a Grafana"; detalle; else mal "ok (código $cod)"; fi
   rm -rf "$TMP/kit/copias"
 }
 

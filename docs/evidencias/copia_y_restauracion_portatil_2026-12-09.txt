@@ -1,16 +1,72 @@
 # Copia, borrado del volumen de InfluxDB y restauración en el PORTÁTIL del autor, con Docker y la versión 7.2, 9-dic-2026.
-# Salidas tal cual, en el orden en que se ejecutaron, salvo la carpeta del kit, que se tapa (<carpeta del kit>).
-# Las horas de los mensajes de influx van en UTC (03:08 = 04:08 en España).
+# Salidas tal cual, en el orden en que se ejecutaron (un solo registro de la ventana de órdenes), salvo la carpeta del
+# kit, que se tapa (<carpeta del kit>). Las horas de los mensajes de influx y de Grafana van en UTC (03:08 = 04:08).
 # Qué pasó (docs/08, §8.4.10):
-#  1. El volumen de InfluxDB se borró ANTES de hacer la copia: se perdió lo que había (reproducciones; lo de esa mañana
-#     ya estaba archivado). La copia del 8-dic sigue en copias\2026-12-08_1307.
-#  2. La orden de restaurar se lanzó tres veces con «copias\2026-12-09_XXXX»: el marcador de las instrucciones, sin
-#     cambiar por la hora de la copia. El guion no tocó nada, como debe, pero dijo «incompleta: falta influxdb», que
-#     despista: la carpeta no existía. Desde ese día dice que no existe y enseña las copias que hay.
-#  3. Copia completa a las 04:08; borrado del volumen; restauración completa a las 04:27.
-# La comprobación en Grafana de los datos restaurados va aparte (capturas/vivo/).
+#  1. 04:06: copia completa (copias\2026-12-09_0406: InfluxDB 5,8 MB con 36 shards, Node-RED, Grafana y el registro).
+#  2. Borrado del volumen de InfluxDB. La orden de restaurar se lanzó con «copias\2026-12-09_XXXX», el marcador de las
+#     instrucciones sin cambiar: el guion no tocó nada, pero dijo «incompleta: falta influxdb» (la carpeta no existía).
+#  3. 04:08: otra copia, del InfluxDB recién creado (68 kB); otro borrado y dos intentos más con el marcador.
+#  4. 04:27: restauración de la copia de las 04:08, la que dio la IA al ver solo la parte del registro posterior a la
+#     de las 04:06. Escribió «Hecho», pero Grafana se quedó reiniciándose en bucle: «attempt to write a readonly
+#     database». docker cp deja grafana.db a nombre de root y Grafana funciona con su usuario.
+#  5. Arreglo a mano, orden por orden: parar Grafana, devolverle grafana.db (chown) y arrancarla: «Up». Las tres
+#     órdenes pegadas juntas no sirvieron: docker compose run se quedó con las otras dos como entrada.
+#  6. En Node-RED, «chown -R node-red:node-red /data» arregla todo menos /data/datos, que está montada de solo
+#     lectura: por eso los guiones corregidos solo tocan /data y lo que trae la copia.
+# Nada se perdió: la copia de las 04:06, con el histórico entero, sigue en copias\2026-12-09_0406 sin restaurar.
+# Los datos restaurados en Grafana: capturas/vivo/grafana_despues_de_restaurar_2026-12-09.png.
 
----- 1. Borrado, intento de restaurar con el marcador, copia, borrado e intentos con el marcador ----
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1
+Copia en copias\2026-12-09_0406
+· InfluxDB (influx backup)
+2026/12/09 03:06:49 INFO: Downloading metadata snapshot
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 2
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 3
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 4
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 5
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 6
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 7
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 8
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 9
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 10
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 11
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 12
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 13
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 14
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 15
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 16
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 17
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 18
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 19
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 20
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 21
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 22
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 23
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 24
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 25
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 26
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 27
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 28
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 29
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 30
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 31
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 32
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 33
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 34
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 1
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 35
+2026/12/09 03:06:49 INFO: Backing up TSM for shard 36
+Successfully copied 6.16MB to <carpeta del kit>\copias\2026-12-09_0406\influxdb
+· Node-RED (flujo, credenciales y contexto)
+Successfully copied 11MB to <carpeta del kit>\copias\2026-12-09_0406\nodered
+· Grafana (grafana.db)
+Successfully copied 1.79MB to <carpeta del kit>\copias\2026-12-09_0406\grafana.db
+· Registro del asistente
+  copiado
+
+Hecho: copia completa en copias\2026-12-09_0406 (InfluxDB 5,8 MB · Node-RED 5,3 MB · Grafana 1,7 MB)
+Para restaurarla: powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0406
+
 <carpeta del kit>>
 <carpeta del kit>>docker compose rm -sf influxdb
 [+] Stopping 1/1
@@ -89,9 +145,13 @@ No se ha restaurado nada.
 ERROR: la copia copias\2026-12-09_XXXX está incompleta: falta influxdb.
 No se ha restaurado nada.
 
-<carpeta del kit>>
+<carpeta del kit>>docker compose stop gemelo
+[+] Stopping 1/1
+ ✔ Container finca-gemelo  Stopped                                                                                 0.2s
 
----- 2. Restauración de la copia de las 04:08 ----
+<carpeta del kit>>docker compose start gemelo
+[+] Running 1/1
+ ✔ Container finca-gemelo  Started                                                                                 0.2s
 
 <carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0408
 Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias\2026-12-09_0408. ¿Seguir? (s/N): s
@@ -113,3 +173,80 @@ Successfully copied 1.79MB to finca-grafana:/var/lib/grafana/grafana.db
 
 Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias\2026-12-09_0408.
 Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880).
+
+<carpeta del kit>>docker compose start gemelo
+
+<carpeta del kit>>docker compose ps grafana
+NAME            IMAGE                    COMMAND     SERVICE   CREATED        STATUS                          PORTS
+finca-grafana   grafana/grafana:latest   "/run.sh"   grafana   21 hours ago   Restarting (1) 11 seconds ago
+
+<carpeta del kit>>docker compose logs --tail 20 grafana
+finca-grafana  | logger=plugins.dedupe t=2026-12-09T03:51:34.210664423Z level=warn msg="Skipping loading of plugin as it's a duplicate" pluginId=prometheus
+finca-grafana  | logger=plugins.dedupe t=2026-12-09T03:51:34.210948725Z level=warn msg="Skipping loading of plugin as it's a duplicate" pluginId=stackdriver
+finca-grafana  | logger=plugins.dedupe t=2026-12-09T03:51:34.212734927Z level=warn msg="Skipping loading of plugin as it's a duplicate" pluginId=tempo
+finca-grafana  | logger=plugins.dedupe t=2026-12-09T03:51:34.2128869Z level=warn msg="Skipping loading of plugin as it's a duplicate" pluginId=zipkin
+finca-grafana  | logger=plugin.store t=2026-12-09T03:51:34.212908567Z level=info msg="Plugins loaded" count=56 duration=567.560361ms
+finca-grafana  | logger=secret-migrator t=2026-12-09T03:51:34.213204114Z level=info msg="Starting DB migrations"
+finca-grafana  | logger=secret-migrator t=2026-12-09T03:51:34.213682483Z level=info msg="migrations completed" performed=0 skipped=35 duration=32.318µs
+finca-grafana  | logger=resource-db t=2026-12-09T03:51:34.214534976Z level=info msg="Initializing Resource DB" db_type=sqlite3 open_conn=0 in_use_conn=0 idle_conn=0 max_open_conn=0
+finca-grafana  | logger=resource-migrator t=2026-12-09T03:51:34.214619434Z level=info msg="Starting DB migrations"
+finca-grafana  | logger=resource-migrator t=2026-12-09T03:51:34.216441654Z level=info msg="migrations completed" performed=0 skipped=55 duration=35.797µs
+finca-grafana  | t=2026-12-09T03:51:34.216714528Z level=info caller=logger.go:214 time=2026-12-09T03:51:34.216694702Z msg="Using channel notifier" logger=sql-resource-server
+finca-grafana  | logger=resource-search t=2026-12-09T03:51:34.21706317Z level=info msg="using open index stats" indexes=2
+finca-grafana  | logger=bleve-backend namespace=default group=folder.grafana.app resource=folders reason=init t=2026-12-09T03:51:34.217384126Z level=info msg="Building index using memory"
+finca-grafana  | logger=bleve-backend namespace=default group=dashboard.grafana.app resource=dashboards reason=init t=2026-12-09T03:51:34.217491725Z level=info msg="Building index using memory"
+finca-grafana  | logger=bleve-backend namespace=default group=folder.grafana.app resource=folders reason=init t=2026-12-09T03:51:34.218833901Z level=info msg="Finished building index" elapsed=1.422251ms listRV=1795460133977008
+finca-grafana  | logger=bleve-backend namespace=default group=folder.grafana.app resource=folders reason=init t=2026-12-09T03:51:34.21884865Z level=info msg="Storing index in cache" key="{Namespace:default Group:folder.grafana.app Resource:folders}" expiration=2026-12-09T04:01:34.218848142Z
+finca-grafana  | logger=bleve-backend namespace=default group=dashboard.grafana.app resource=dashboards reason=init t=2026-12-09T03:51:34.221074703Z level=info msg="Finished building index" elapsed=3.519244ms listRV=1796708380361997
+finca-grafana  | logger=bleve-backend namespace=default group=dashboard.grafana.app resource=dashboards reason=init t=2026-12-09T03:51:34.221105401Z level=info msg="Storing index in cache" key="{Namespace:default Group:dashboard.grafana.app Resource:dashboards}" expiration=2026-12-09T04:01:34.221104689Z
+finca-grafana  | logger=resource-search t=2026-12-09T03:51:34.221169452Z level=info msg="search index initialized" duration_secs=0 total_docs=3
+finca-grafana  | Error: ✗ attempt to write a readonly database (8)
+
+<carpeta del kit>>docker compose run --rm --no-deps --user 0 --entrypoint chown grafana grafana:root /var/lib/grafana/grafana.db
+docker compose restart grafana
+docker exec -u 0 finca-nodered chown -R node-red:node-red /data
+<carpeta del kit>>docker compose stop grafana
+[+] Stopping 1/1
+ ✔ Container finca-grafana  Stopped                                                                                0.4s
+
+<carpeta del kit>>docker compose run --rm --no-deps -T --user 0 --entrypoint chown grafana grafana:root /var/lib/grafana/grafana.db
+
+<carpeta del kit>>docker compose run --rm --no-deps -T --user 0 --entrypoint ls grafana -l /var/lib/grafana
+total 1768
+drwx------    2 grafana  root          4096 Nov 23 18:55 csv
+-rwxr-xr-x    1 grafana  root       1789952 Dec  9 04:00 grafana.db
+drwx------    2 grafana  root          4096 Nov 23 18:55 pdf
+drwxrwxrwx   20 grafana  root          4096 Dec  9 03:59 plugins
+drwx------    2 grafana  root          4096 Nov 23 18:55 png
+drwxr-x---    3 grafana  root          4096 Nov 23 18:55 unified-search
+
+<carpeta del kit>>docker compose start grafana
+[+] Running 1/1
+ ✔ Container finca-grafana  Started                                                                                0.2s
+
+<carpeta del kit>>docker compose ps grafana
+NAME            IMAGE                    COMMAND     SERVICE   CREATED        STATUS         PORTS
+finca-grafana   grafana/grafana:latest   "/run.sh"   grafana   22 hours ago   Up 2 seconds   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+
+<carpeta del kit>>docker exec -u 0 finca-nodered chown -R node-red:node-red /data
+chown: /data/datos/finca_arnesano_10min.csv: Read-only file system
+chown: /data/datos/finca_simulada_riego_auto.csv: Read-only file system
+chown: /data/datos: Read-only file system
+chown: /data/datos: Read-only file system
+
+<carpeta del kit>>docker exec -u 0 finca-nodered chown -R node-red:node-red /data
+chown: /data/datos/finca_arnesano_10min.csv: Read-only file system
+chown: /data/datos/finca_simulada_riego_auto.csv: Read-only file system
+chown: /data/datos: Read-only file system
+chown: /data/datos: Read-only file system
+
+<carpeta del kit>>docker compose run --rm --no-deps -T --user 0 --entrypoint ls grafana -l /var/lib/grafana
+total 1768
+drwx------    2 grafana  root          4096 Nov 23 18:55 csv
+-rwxr-xr-x    1 grafana  root       1789952 Dec  9 04:02 grafana.db
+drwx------    2 grafana  root          4096 Nov 23 18:55 pdf
+drwxrwxrwx   20 grafana  root          4096 Dec  9 03:59 plugins
+drwx------    2 grafana  root          4096 Nov 23 18:55 png
+drwxr-x---    3 grafana  root          4096 Nov 23 18:55 unified-search
+
+<carpeta del kit>>

@@ -1,0 +1,26 @@
+# Versiones en marcha en el PORTÁTIL del autor, 9-dic-2026 (docker compose ps, la API de salud de Grafana y de InfluxDB
+# y el propio mosquitto). Salida tal cual, salvo la carpeta del kit, que se tapa. Con esto se fijan en
+# docker-compose.yml Grafana (13.2.1, antes «latest») y Mosquitto (2.1.2-alpine, antes «2»): REQ-0032 (docs/08, §8.4.10).
+# Nota: en Docker Hub, eclipse-mosquitto publica 2.1.2 como «2.1.2-alpine» (sin etiqueta «2.1.2» sola).
+
+<carpeta del kit>>docker compose ps
+NAME              IMAGE                    COMMAND                  SERVICE     CREATED        STATUS                  PORTS
+finca-avisos      kit-finca-avisos         "python avisos_corre…"   avisos      20 hours ago   Up 15 hours             127.0.0.1:8090->8090/tcp
+finca-gemelo      kit-finca-gemelo         "python gemelo_servi…"   gemelo      20 hours ago   Up 15 hours
+finca-grafana     grafana/grafana:latest   "/run.sh"                grafana     20 hours ago   Up 15 hours             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+finca-influxdb    influxdb:2.7             "/entrypoint.sh infl…"   influxdb    21 hours ago   Up 15 hours             0.0.0.0:8086->8086/tcp, [::]:8086->8086/tcp
+finca-mosquitto   eclipse-mosquitto:2      "/docker-entrypoint.…"   mosquitto   20 hours ago   Up 15 hours             0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp, 0.0.0.0:9001->9001/tcp, [::]:9001->9001/tcp
+finca-nodered     kit-finca-nodered        "/opt/finca/arrancar…"   nodered     20 hours ago   Up 15 hours (healthy)   0.0.0.0:1880->1880/tcp, [::]:1880->1880/tcp
+
+<carpeta del kit>>curl -s http://localhost:3000/api/health
+{
+  "database": "ok",
+  "version": "13.2.1",
+  "commit": "56cd3e9288d8255fecebe5d05b48d191f50674b5"
+}
+<carpeta del kit>>docker exec finca-mosquitto sh -c "mosquitto -h | head -n 1"
+1796784654: mosquitto version 2.1.2 terminating
+mosquitto version 2.1.2
+
+<carpeta del kit>>curl -s http://localhost:8086/health
+{"name":"influxdb", "message":"ready for queries and writes", "status":"pass", "checks":[], "version": "v2.7.12", "commit": "ec9dcde5d6"}
