@@ -8,7 +8,7 @@ página y remite al capítulo completo.
 
 | Criterio de la rúbrica | Documento de una página | Capítulo completo |
 |---|---|---|
-| A1 · Propósito y CONOPS | [01 · CONOPS](documentos_rubrica/01_A1_CONOPS.pdf) · [02 · Preguntas del contraste](documentos_rubrica/02_A1_Preguntas_del_contraste.pdf) | [01_conops.md](docs/01_conops.md) |
+| A1 · Propósito y CONOPS | [01 · CONOPS](documentos_rubrica/01_A1_CONOPS.pdf) · [02 · Contraste del CONOPS](documentos_rubrica/02_A1_Preguntas_del_contraste.pdf) | [01_conops.md](docs/01_conops.md) |
 | A2 · Requisitos y trazabilidad | [03 · Requisitos](documentos_rubrica/03_A2_Requisitos.pdf) | [02_requisitos.md](docs/02_requisitos.md) |
 | A3 · Arquitectura y diseño | [04 · Arquitectura](documentos_rubrica/04_A3_Arquitectura.pdf) | [03_diseno.md](docs/03_diseno.md) |
 | A4 · Interfaces y calidad del dato | [05 · Interfaces](documentos_rubrica/05_A4_Interfaces.pdf) | [04_interfaces.md](docs/04_interfaces.md) |
