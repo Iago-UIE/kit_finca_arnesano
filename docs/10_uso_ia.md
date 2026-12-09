@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Declaración responsable de uso de IA, versión larga | 0.7 | 8-dic-2026 | Iago Casalderrey Casalderrey |
+| Declaración responsable de uso de IA, versión larga | 0.8 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 > **Qué declaración cuenta.** El autor no ha encontrado en el campus una plantilla de declaración de uso de IA.
 > La que se entrega es la de una página (documento 14 del paquete de documentos de una página), que el autor firma y
@@ -13,7 +13,7 @@
 ## 10.1 Herramienta
 
 Claude, de Anthropic, en claude.ai, usado como asistente conversacional y de programación entre el 22 de noviembre
-y el 8 de diciembre de 2026. Modelo que figura en la aplicación el 8-dic-2026: Claude Opus 5.5. Si se sigue usando
+y el 9 de diciembre de 2026. Modelo que figura en la aplicación el 9-dic-2026: Claude Opus 5.5. Si se sigue usando
 después, hay que cambiar aquí y en la declaración de una página el último día.
 
 ## 10.2 Para qué se ha usado y qué se ha comprobado
@@ -34,7 +34,7 @@ después, hay que cambiar aquí y en la declaración de una página el último d
 | Comprobación con Docker de la versión 7 y fallo del cambio de demo (6-dic) | Explicar las órdenes para actualizar; leer mi salida de `verificar.py`; ver en mi captura que las lecturas eran del registro real con el rótulo de la simulación, reproducirlo sin Docker y corregirlo (versión 7.1, §8.4.4) | Actualicé a la 7 con Docker en mi PC y ejecuté `verificar.py --simulacion` (61 de 61). Al usar la demo vi que la simulación no se comportaba como esperaba y se lo enseñé con capturas. `--con-fallo` con agosto lo repetí con la 7.2 el 8-dic (fila siguiente). *Por hacer: archivar `--simulacion` con la 7.2 y entender el fallo del cambio de demo para contarlo* |
 | Despliegue en el portátil de la exposición (8-dic) | Darme las órdenes; leer mis tres salidas de `verificar.py` y encontrar la causa de los fallos (un flujo de noviembre en Docker y el `.env` en otra carpeta); buscar, sin encontrarla, la causa de la fila de la tabla que se contradijo, y ampliar `verificar.py` para que la diga si se repite (§8.4.6) | Levanté la 7.2 con Docker en mi portátil y pasé `verificar.py --con-fallo` tres veces: 59, 63 y 64 de 64. Entre la primera y la segunda empecé Node-RED de cero y copié el `.env`, siguiendo sus pasos |
 | Copia de seguridad en el portátil (8-dic) | Darme la orden; leer mis dos salidas y ver que la primera, con Docker Desktop cerrado, no había copiado nada aunque dijera «Hecho.»; corregir los cuatro guiones de copia y restauración y probarlos contra un `docker` de pega (§8.4.8) | Hice la copia en mi portátil: el primer intento, con Docker Desktop cerrado, y el segundo, completo, a las 13:07. *Por hacer: restaurarla (PRU-19)* |
-| Exposición de 15 minutos y preguntas del contraste (8-dic) | Rehacer el reparto del tiempo para 15 minutos con siete de programa en marcha (los seis pasos de la demo) y escribir cinco preguntas de una frase para el contraste del CONOPS, con la respuesta esperada | Pedí las dos cosas. *Por hacer: ensayar la exposición con cronómetro y hacer el contraste* |
+| Exposición de 15 minutos y preguntas del contraste (8-dic) | Rehacer el reparto del tiempo para 15 minutos con siete de programa en marcha (los seis pasos de la demo) y escribir cinco preguntas de una frase para el contraste del CONOPS, con la respuesta esperada. El 9-dic, pasar las respuestas a la tabla 1.7, compararlas con lo esperado y aplicar dos de sus propuestas al CONOPS (tabla 1.8) | Pedí las dos cosas. El contraste lo hice yo el 9-dic con Pol Crespo Castilla; sus respuestas son suyas. *Por hacer: ensayar la exposición con cronómetro* |
 | Avisos por correo (versión 7.2, 7-dic) | A petición mía (una opción gratuita y con uno o dos mensajes como mucho): diseñar y escribir el servicio que manda por correo las averías, sus 15 pruebas, el bloque 10 de `verificar.py` y el ensayo de la demo con un servidor de correo de mentira; meterlo en la presentación | El 8-dic configuré mi Gmail con una contraseña de aplicación en `.env` y, con Docker en mi portátil, me llegó el correo «Sonda caída en el sector 3» de la demo (figura 8.3). Decidí qué añadir |
 | Repaso contra la rúbrica (5-dic) | Releer la rúbrica contra la versión 7, criterio a criterio, y corregir cuatro datos atrasados (tabla 7.10) | El 5-dic volví a pasarle la rúbrica para que la repasase. La duración de la exposición (8 minutos) y el CONOPS los decidí yo; al final, la exposición es de 15 minutos (8-dic). *Por hacer: leer el repaso y hacer lo que depende de mí: contrastar el CONOPS y levantar la versión 7 con Docker. El repositorio se decidió el 8-dic (fila siguiente)* |
 | Repositorio git (8-dic) | Importar en orden las doce entregas, una por commit y tal como se entregaron, con una etiqueta por versión y sin inventar pasos intermedios | Lo pedí yo y lo subí a GitHub con mi cuenta (8-dic): <https://github.com/Iago-UIE/kit_finca_arnesano> |
@@ -51,7 +51,6 @@ después, hay que cambiar aquí y en la declaración de una página el último d
 - Validar la finca simulada: no hay datos de la finca con los que hacerlo (§6.11).
 - Restaurar una copia de seguridad (PRU-19). La copia la hice yo en mi portátil el 8-dic (§8.4.8); los guiones
   corregidos ese día solo se han probado contra un `docker` de pega.
-- Contrastar el CONOPS con una persona ajena al proyecto (§1.10).
 - Comprobar los umbrales agronómicos con quien cultiva.
 
 ## 10.4 Regla que me aplico

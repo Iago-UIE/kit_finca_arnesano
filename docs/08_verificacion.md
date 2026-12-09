@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A8 · Matriz de verificación, informe de pruebas y plan de sostenimiento | 1.5 | 8-dic-2026 | Iago Casalderrey Casalderrey |
+| A8 · Matriz de verificación, informe de pruebas y plan de sostenimiento | 1.6 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 **Convención.** En este capítulo, **✔ comprobado** significa que se ejecutó y se vio el resultado, con su fecha.
 **Sin ejecutar** significa que está escrito pero no se ha probado en esa pieza. Lo que solo está diseñado no
@@ -571,7 +571,7 @@ Lo que no funciona, lo que no se ha comprobado y lo que se rompería, con su sig
 | **La copia de seguridad no se ha restaurado nunca** (§8.4.8) | Una copia sin restaurar puede no servir, y no se sabría hasta necesitarla. Los guiones corregidos solo se han probado contra un `docker` de pega | Restaurar en el portátil la copia del 8-dic: borrar el volumen de InfluxDB, restaurar y volver a ver los datos en Grafana (PRU-19) |
 | **El asistente con un modelo de lenguaje real no está evaluado** (§8.4.7) | Con Ollama y un modelo pequeño tradujo mal una de tres preguntas («2 días» como 24 h), y su negativa a regar es un «No lo sé» genérico | Pasar el conjunto ciego con el modelo y, cuando devuelva la acción nula, dar el motivo de las reglas. Hasta entonces, lo validado es el asistente con reglas |
 | Umbrales de aceptación fijados con los resultados a la vista (§6.2) | REQ-0017 y REQ-0018 describen lo conseguido; no son una prueba ciega | Fijar los criterios de la siguiente versión antes de reentrenar |
-| CONOPS sin contrastar con alguien ajeno (§1.10) | Puede que resuelva un problema que quien riega no tiene | Enseñárselo a una persona que cultive y anotar lo que diga |
+| CONOPS contrastado con una sola persona, que no cultiva (§1.10) | Lo entendió, pero quien riega podría echar en falta otra cosa | Enseñárselo a quien programe riegos y anotar lo que diga |
 
 **Nivel de madurez que queda demostrado.** Informativo (nivel 2) en los cuatro sectores con dato. Predictivo
 (nivel 3) solo en el arándano y solo cuando no se riega. No llega a prescriptivo porque ningún modelo sabe cuánto

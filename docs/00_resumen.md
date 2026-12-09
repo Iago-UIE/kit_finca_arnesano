@@ -2,7 +2,7 @@
 
 | Documento | Versión | Fecha | Autor |
 |---|---|---|---|
-| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.7 | 8-dic-2026 | Iago Casalderrey Casalderrey |
+| Gemelo digital del riego de la finca de Arnesano · documentación técnica | 1.8 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## El problema y la decisión
 
@@ -90,7 +90,7 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
 - **En el calabacín la previsión no mejora a la persistencia** (habilidad 0,06). No se decide con ella.
 - **El arándano genera 3 avisos de residuo al día**, demasiados para atenderlos.
 - **Seguridad de laboratorio**: broker sin usuario y sin cifrado (REQ-0033, no cumplido).
-- **El CONOPS no se ha contrastado** con nadie ajeno al proyecto.
+- **El CONOPS se ha contrastado con una sola persona, que no cultiva** (§1.10).
 
 Cada límite tiene su siguiente paso en la tabla 8.12. El primero de todos: reconstruir el riego desde la
 telemetría en bruto y volver a calibrar.
@@ -108,7 +108,7 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 
 | Capítulo | Criterio | Estado |
 |---|---|---|
-| 1. Propósito y CONOPS | A1 | Hecho. Sin contrastar con alguien ajeno (§1.10) |
+| 1. Propósito y CONOPS | A1 | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
 | 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 31 cumplen, 8 en parte y 1 no |
 | 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |

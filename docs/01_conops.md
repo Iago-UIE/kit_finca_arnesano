@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor | Estado |
 |---|---|---|---|---|
-| A1 · CONOPS, OV-1 y tabla de capacidades | 1.3 | 8-dic-2026 | Iago Casalderrey Casalderrey | Pendiente de contrastar (§1.10) |
+| A1 · CONOPS, OV-1 y tabla de capacidades | 1.5 | 9-dic-2026 | Iago Casalderrey Casalderrey | Contrastado con una persona ajena al proyecto (§1.10) |
 
 ## 1.1 El problema
 
@@ -40,7 +40,9 @@ modelo para decidirlo**.
 | ¿Qué se puede medir hoy, con un registro histórico? | No la mejora, porque no se puede regar el pasado. Sí lo que la hace posible: que el fallo se avisa a tiempo (tabla 1.4), que la previsión mejora a «mañana igual que hoy» donde se usa, y que cada valor lleva la edad de su dato |
 | ¿Qué queda fuera? | Cuánto regar, regar automáticamente y la fertirrigación (§1.8) |
 
-El gemelo **recomienda y avisa; no riega**. La persona sigue programando el riego (ver §1.7). El activo es la
+El gemelo **recomienda y avisa; no riega**. La persona sigue programando el riego (ver §1.7). **En la finca real, el
+agua la abre siempre una persona; el riego automático solo existe en la finca simulada**, rotulada como tal, y allí
+la válvula la abre el simulador, no el gemelo (frase añadida tras el contraste, §1.10). El activo es la
 finca de Arnesano. Como no hay acceso a su plataforma IoT, se usa un simulador: el registro real de la
 temporada (un CSV de 33 259 filas, una cada 10 min) se reproduce por MQTT como si los sensores estuvieran
 midiendo en directo. La guía lo admite: «el activo (o su simulador)».
@@ -75,6 +77,13 @@ por el reproductor del CSV (§1.9).
 | E7 | Pregunta en lenguaje natural | «¿Cuándo tengo que regar el arándano?» | Respuesta con evidencia, origen y confianza; nunca actúa | U1 o U4 |
 | E8 | «¿Y si…?» | El responsable pide un escenario | Simula 72 h sin riego, un riego ahora o una ola de calor, y da las horas hasta el umbral, el estrés y la marchitez | U1 planifica |
 | E9 | Ensayo del lazo completo, **solo en simulación** | Se pulsa «▶ Demo: riego automático (simulación)» | Reproduce una finca simulada en la que cada sector se riega al entrar en estrés y vuelve a la franja óptima. Todas las pantallas dicen que es una simulación (§6.11) | Nadie actúa sobre la finca. U1 y U4 ven qué cambiaría con un riego automático y qué haría falta para tenerlo (§1.7) |
+
+**Lo que ve el responsable de riego** (ejemplo añadido tras el contraste, §1.10). En la vista para quien decide hay
+una fila por sector. Con números de ejemplo: «S5 · Arándano · Óptimo · **Regar en las próximas 6 h** · regar en 4 h ·
+edad del dato 10 min». Quiere decir: ahora el arándano está bien, pero si no se riega bajará del umbral de riego
+en unas 4 horas, y el dato es reciente, así que se puede decidir con él. Al lado, la habilidad del gemelo en ese
+sector dice cuánto fiarse de la previsión. Si la sonda falla, la misma fila dice «Revisar la sonda: no decidir con
+este dato».
 
 ## 1.5 Capacidades y servicios
 
@@ -173,26 +182,34 @@ sus servicios, los cuatro usuarios y el lazo de retorno con una persona en medio
 
 ## 1.10 Contraste del CONOPS con alguien ajeno al proyecto
 
-> **Sin hacer.** Este apartado se rellena después de enseñar el CONOPS a alguien que no haya participado en el
-> proyecto (un compañero de otro grupo o una persona que cultive). Hay que anotar lo que diga, no lo que se
-> esperaba oír. Mientras la tabla 1.7 esté vacía, el contraste cuenta como no hecho.
+> **Hecho el 9-dic-2026** con Pol Crespo Castilla, que estudió Ciencia y Tecnología de los Alimentos y no ha
+> participado en el proyecto. Leyó el CONOPS y vio también la presentación (cita la diapositiva 21), y contestó por
+> escrito. Sus respuestas completas, tal cual, están en `docs/evidencias/contraste_conops_2026-12-09.md`. No cultiva:
+> falta contrastarlo con quien programe riegos (tabla 8.12).
 
 Preguntas para el contraste (8-dic). Cada una se contesta con una frase y sin saber nada del proyecto; sustituyen
 a las cinco primeras, que pedían respuestas largas. La persona lee primero el CONOPS resumido en una página
 (documento 01), sin más explicación, y contesta en la hoja de las preguntas (documento 02). La columna «Lo esperado»
 se escribió antes de preguntar, para poder comparar sin arreglar la respuesta a posteriori.
 
-*Tabla 1.7. Resultado del contraste (a rellenar). La respuesta se anota tal cual.*
+*Tabla 1.7. Resultado del contraste. La respuesta es un extracto literal; la completa está en la evidencia.*
 
-| Pregunta | Lo esperado | Lo que respondió |
-|---|---|---|
-| 1. En una frase, ¿para qué sirve este sistema? | Ayuda a decidir cuándo regar cada sector y avisa a tiempo de los fallos | *Por anotar* |
-| 2. ¿Quién lo usaría, y para qué? | Quien lleva el riego, para decidir cuándo regar; el técnico, para las averías de las sondas | *Por anotar* |
-| 3. Si el sistema dice que hay que regar un sector, ¿quién abre el agua? | Una persona: el sistema solo recomienda | *Por anotar* |
-| 4. ¿Qué hace el sistema cuando una sonda se estropea o se corta la conexión? | Lo detecta, avisa a quien corresponde y no da por bueno ese dato | *Por anotar* |
-| 5. ¿Qué es lo que menos se entiende, o qué cambiarías? | Abierta | *Por anotar* |
+| Pregunta | Lo esperado | Lo que respondió | ¿Coincide? |
+|---|---|---|---|
+| 1. En una frase, ¿para qué sirve este sistema? | Ayuda a decidir cuándo regar cada sector y avisa a tiempo de los fallos | «Este sistema aconseja el momento de riego de cada sección de una finca y encuentra problemas en los sensores o en los datos para disminuir el estrés de los cultivos sin utilizar agua extra.» | Sí |
+| 2. ¿Quién lo usaría, y para qué? | Quien lleva el riego, para decidir cuándo regar; el técnico, para las averías de las sondas | «Este sistema será utilizado por los agricultores o la persona responsable del programa de riego. […] da información para tomar las mejores decisiones pero no reemplaza al gerente de riego.» | En parte: no nombra al técnico de las sondas ni a los otros dos usuarios (tabla 1.1) |
+| 3. Si el sistema dice que hay que regar un sector, ¿quién abre el agua? | Una persona: el sistema solo recomienda | «En condiciones reales el agricultor o el gerente de riego abrirían el agua. El sistema solo aconseja el momento de riego […]. En una simulación se abrirían automáticamente pero en realidad es el simulador el que realiza esta acción.» | Sí, y separa la finca simulada |
+| 4. ¿Qué hace el sistema cuando una sonda se estropea o se corta la conexión? | Lo detecta, avisa a quien corresponde y no da por bueno ese dato | «El sistema detecta que un sensor específico dejó de enviar los datos y crea una alerta. […] no utiliza ningún dato que sepa que están incorrectos para dar la recomendación sobre el riego.» | Sí |
+| 5. ¿Qué es lo que menos se entiende, o qué cambiarías? | Abierta | Tres cambios: «distinguir mejor la granja real de la simulación», «explicar mejor lo que obtiene el agricultor» con un ejemplo del mensaje, y «simplificar la explicación de los modelos matemáticos» | — |
 
-Persona y perfil: — · Fecha: — · Qué se ha cambiado en el CONOPS por sus respuestas: —
+*Tabla 1.8. Qué ha cambiado en el CONOPS por las respuestas del contraste.*
+
+| Propuesta | Qué se ha hecho |
+|---|---|
+| Distinguir mejor la finca real de la simulada | Frase nueva en el propósito (§1.2): en la finca real el agua la abre siempre una persona; el riego automático solo existe en la finca simulada, y allí lo hace el simulador |
+| Explicar mejor lo que recibe quien riega, con un ejemplo de mensaje | Ejemplo nuevo de una fila de la vista para quien decide, con lo que quiere decir (al final de §1.4). Es lo que proponía: «regar en 4 h» porque la humedad prevista baja del umbral |
+| Explicar los modelos por el problema que resuelve cada uno y dejar las fórmulas para la reserva | No cambia el CONOPS, que no tiene fórmulas. La diapositiva del modelo ya empieza por lo que calcula y para qué sirve, y las ecuaciones solo están en las de reserva, que también vio |
+| (Respuesta 2) No ve al técnico de las sondas | Nada: la tabla 1.1 ya lo tiene como U2 y los avisos de avería van a él. Puede que el CONOPS resumido en una página no lo destaque bastante |
 
 ## 1.11 Evolución desde la propuesta de la S01
 
@@ -200,7 +217,7 @@ La propuesta de la S01 [21] planteaba un gemelo del sistema de riego de un inver
 cada 6 h si regar y cuánto, con actuación automática dentro de un rango de seguridad. El objetivo era reducir
 el consumo un 20 % frente al riego por horario.
 
-*Tabla 1.8. Qué ha cambiado desde la S01 y por qué.*
+*Tabla 1.9. Qué ha cambiado desde la S01 y por qué.*
 
 | En la S01 | Ahora | Motivo |
 |---|---|---|

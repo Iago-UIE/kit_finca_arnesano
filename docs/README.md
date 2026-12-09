@@ -12,7 +12,7 @@ elementos» con su página; para los números de página hace falta `pip install
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | [Resumen](00_resumen.md) | — | El problema, las decisiones, la evidencia y los límites en tres páginas |
-| [1. Propósito y CONOPS](01_conops.md) | A1 · 7 % | Hecho. Sin contrastar con alguien ajeno al proyecto (§1.10) |
+| [1. Propósito y CONOPS](01_conops.md) | A1 · 7 % | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
 | [2. Requisitos y trazabilidad](02_requisitos.md) | A2 · 7 % | 40 requisitos con la ficha de la guía (su tabla 10.1) y trazabilidad en los dos sentidos (generado) |
 | [3. Arquitectura y diseño](03_diseno.md) | A3 · 10 % | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): capas, flujos con tiempos medidos, 24 decisiones con su alternativa y asignación de requisitos |
 | [4. Interfaces y calidad del dato](04_interfaces.md) | A4 · 8 % | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Seguridad de la interfaz diseñada y sin implementar |
