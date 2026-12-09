@@ -55,8 +55,9 @@ Va siempre rotulada como simulación y no cambia nada de lo que se afirma sobre 
   la versión 7 y la finca simulada, 61 de 61, ya con las 21 consultas, la tabla «Qué hacer» corregida y la
   franja del origen (§8.4.4). El 8-dic, en el portátil de la exposición y con la 7.2, 64 de 64 con agosto, después
   de arreglar lo que solo sale en otra máquina: un flujo de noviembre que seguía en Docker y el `.env` en otra
-  carpeta (§8.4.6). El 9-dic, en el mismo portátil, `--simulacion` pasó 65 de 65 y los dos paneles se vieron en
-  pantalla, también con datos caducados en rojo (§8.4.9). El 8-dic se probó también el asistente con un modelo de lenguaje real, Ollama: funciona, pero
+  carpeta (§8.4.6). El 9-dic, en el mismo portátil, `--simulacion` pasó 65 de 65; los paneles se vieron en
+  pantalla, también con datos caducados y con el gemelo parado (§8.4.9), y se restauró una copia después de borrar
+  el volumen de InfluxDB (§8.4.10). El 8-dic se probó también el asistente con un modelo de lenguaje real, Ollama: funciona, pero
   tradujo mal una de tres preguntas y no está evaluado (§8.4.7). Los avisos por correo se ensayaron con un servidor de correo de prueba (dos correos en 92 s en la
   demo) y el 8-dic llegó uno real a Gmail (§8.4.5).
 - **Usándolo apareció un fallo que las pruebas no veían, y está corregido.** El 6-dic, al pulsar la simulación con
@@ -111,13 +112,13 @@ no cambia este nivel: enseña el lazo cerrado sobre un modelo, no sobre la finca
 | Capítulo | Criterio | Estado |
 |---|---|---|
 | 1. Propósito y CONOPS | A1 | Hecho. Contrastado el 9-dic con una persona ajena al proyecto (§1.10) |
-| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 32 cumplen, 7 en parte y 1 no |
+| 2. Requisitos y trazabilidad | A2 | 40 requisitos con la ficha de la guía (su tabla 10.1): 33 cumplen, 6 en parte y 1 no |
 | 3. Arquitectura y diseño | A3 | Hecho, con la estructura del documento de diseño de la guía (apartado 10.4): 24 decisiones con su alternativa descartada |
 | 4. Interfaces y calidad del dato | A4 | Hecho: una ficha por interfaz y por tag (tabla 10.2 de la guía) y la estructura V/Q/K. Q y K aún no viajan en cada mensaje, y la seguridad está diseñada y sin implementar |
 | 5. Maqueta digital | A5 | Hecho: glTF validado. Faltan los datos *as-built* que el dataset no publica |
 | 6. Modelos | A6 | Hecho: 8 fichas con los campos de la guía (su tabla 10.3; la sexta, la finca simulada; la séptima y la octava, el asistente y los avisos por correo), validación y límites de validez |
-| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2), con una copia de seguridad hecha allí y aún sin restaurar |
-| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8 y 9-dic, con captura de los dos paneles), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, la copia de seguridad (su primer intento falló sin avisar: corregido), límites y plan |
+| 7. Código y despliegue | A7 | Hecho. Repositorio git con las doce entregas, importadas el 8-dic (sin git durante el desarrollo). Desplegado con Docker en el PC del autor el 3-dic (versión 6) y el 6-dic (versión 7), y en el portátil de la exposición el 8-dic (versión 7.2), con una copia de seguridad hecha allí y restaurada el 9-dic |
+| 8. Verificación y sostenimiento | A8 | Hecho: matriz, ensayo del 3-dic, comprobaciones con Docker (también en el portátil, 8 y 9-dic, con capturas de Grafana y la restauración de una copia), la finca simulada por la cadena real, el fallo del cambio de demo, el asistente con Ollama, la copia de seguridad (su primer intento falló sin avisar: corregido), límites y plan |
 | 9. Glosario y bibliografía | A9 | Hecho. El PDF, con el formato de la plantilla de documentos de la UIE |
 | 10. Uso de inteligencia artificial | — | Versión larga de la declaración. La que se entrega es la de una página, que firma el autor (no se ha encontrado plantilla en el campus) |
 

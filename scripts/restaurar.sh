@@ -9,6 +9,20 @@ ORIGEN="${1:?Indica la carpeta de la copia, por ejemplo copias/2026-12-08_1307}"
 ORIGEN="${ORIGEN%/}"
 TOKEN="${INFLUX_TOKEN:-lab-finca-token-0001}"
 
+if [ ! -d "$ORIGEN" ]; then
+  # 9-dic-2026: «copias/2026-12-09_XXXX» (sin cambiar la hora) decía «incompleta: falta influxdb». Ahora dice cuáles hay.
+  hay=""; n=0
+  for d in $(ls -1r copias 2>/dev/null || true); do
+    if [ "$n" -lt 5 ] && [ -e "copias/$d/influxdb" ] && [ -e "copias/$d/nodered" ] && [ -e "copias/$d/grafana.db" ]; then
+      hay="${hay:+$hay, }copias/$d"; n=$((n + 1))
+    fi
+  done
+  echo "ERROR: no existe la copia $ORIGEN. Escribe la carpeta que dijo la copia al terminar («Para restaurarla: ...»)." >&2
+  if [ -n "$hay" ]; then echo "Copias completas que hay, la más reciente primero: $hay." >&2
+  else echo "No hay ninguna copia completa en la carpeta copias: haz una con scripts/copia_seguridad.sh." >&2; fi
+  echo "No se ha restaurado nada." >&2
+  exit 1
+fi
 for parte in influxdb nodered grafana.db; do
   [ -e "$ORIGEN/$parte" ] || { echo "ERROR: la copia $ORIGEN está incompleta: falta $parte. No se ha restaurado nada." >&2; exit 1; }
 done

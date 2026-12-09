@@ -54,3 +54,4 @@ docker compose images > "$DESTINO/versiones.txt" 2>/dev/null || echo "  (no se h
 }
 trap - EXIT
 echo "Hecho: copia completa en $DESTINO ($(du -sh "$DESTINO" | cut -f1))"
+echo "Para restaurarla: sh scripts/restaurar.sh $DESTINO"

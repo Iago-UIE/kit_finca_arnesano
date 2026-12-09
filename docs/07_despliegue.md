@@ -2,7 +2,7 @@
 
 | Entregable | Versión | Fecha | Autor |
 |---|---|---|---|
-| A7 · Repositorio, fichero de orquestación y procedimientos | 1.6 | 8-dic-2026 | Iago Casalderrey Casalderrey |
+| A7 · Repositorio, fichero de orquestación y procedimientos | 1.7 | 9-dic-2026 | Iago Casalderrey Casalderrey |
 
 ## 7.1 Qué hay en el repositorio
 
@@ -104,13 +104,17 @@ Antes de empezar, los guiones comprueban que Docker responde y que InfluxDB, Nod
 si no, lo dicen y no tocan nada. Paran en la primera orden que falla: la copia borra lo que llevaba copiado y la
 restauración dice qué partes ya ha restaurado. Solo escriben «Hecho» cuando todo ha ido bien, y se prueban sin Docker
 con `sh pruebas/guiones_copia/probar.sh` (§8.4.8). Una copia buena termina
-así: «Hecho: copia completa en copias\AAAA-MM-DD_HHMM (InfluxDB … MB · Node-RED … MB · Grafana … MB)». La
-restauración pide confirmación, porque sobrescribe los datos actuales (`influx restore --full`).
+así: «Hecho: copia completa en copias\AAAA-MM-DD_HHMM (InfluxDB … MB · Node-RED … MB · Grafana … MB)», y la
+línea siguiente da la orden exacta para restaurarla: se copia tal cual, sin escribir la fecha a mano. La
+restauración (`influx restore --full`) pide confirmación, porque sobrescribe los datos actuales. Si la carpeta no
+existe, lo dice y enseña las copias completas que hay. Primero la copia y después el borrado: al revés, lo que no
+estaba copiado se pierde.
 
 Prueba de aceptación (PRU-19): hacer una copia, borrar el volumen de InfluxDB, levantar de nuevo, restaurar y
-comprobar que Grafana vuelve a enseñar los datos. **La copia se hizo el 8-dic en el portátil de la exposición
-(§8.4.8). La restauración, sin ejecutar.** El primer intento de ese día, con Docker Desktop cerrado, no copió nada y el
-guion de entonces terminó con «Hecho.»; las comprobaciones de arriba se añadieron por eso.
+comprobar que Grafana vuelve a enseñar los datos. **Hecha el 9-dic en el portátil de la exposición (§8.4.10):
+copia completa, borrado del volumen de InfluxDB y restauración de las cuatro partes.** La primera copia, del 8-dic,
+con Docker Desktop cerrado, no copió nada y el guion de entonces terminó con «Hecho.»; las comprobaciones de arriba
+se añadieron por eso (§8.4.8).
 
 Periodicidad propuesta: una copia diaria en operación real y una antes de cada cambio de modelo o de flujo
 (capítulo 8, plan de sostenimiento).

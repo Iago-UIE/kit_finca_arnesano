@@ -1,0 +1,115 @@
+# Copia, borrado del volumen de InfluxDB y restauración en el PORTÁTIL del autor, con Docker y la versión 7.2, 9-dic-2026.
+# Salidas tal cual, en el orden en que se ejecutaron, salvo la carpeta del kit, que se tapa (<carpeta del kit>).
+# Las horas de los mensajes de influx van en UTC (03:08 = 04:08 en España).
+# Qué pasó (docs/08, §8.4.10):
+#  1. El volumen de InfluxDB se borró ANTES de hacer la copia: se perdió lo que había (reproducciones; lo de esa mañana
+#     ya estaba archivado). La copia del 8-dic sigue en copias\2026-12-08_1307.
+#  2. La orden de restaurar se lanzó tres veces con «copias\2026-12-09_XXXX»: el marcador de las instrucciones, sin
+#     cambiar por la hora de la copia. El guion no tocó nada, como debe, pero dijo «incompleta: falta influxdb», que
+#     despista: la carpeta no existía. Desde ese día dice que no existe y enseña las copias que hay.
+#  3. Copia completa a las 04:08; borrado del volumen; restauración completa a las 04:27.
+# La comprobación en Grafana de los datos restaurados va aparte (capturas/vivo/).
+
+---- 1. Borrado, intento de restaurar con el marcador, copia, borrado e intentos con el marcador ----
+<carpeta del kit>>
+<carpeta del kit>>docker compose rm -sf influxdb
+[+] Stopping 1/1
+ ✔ Container finca-influxdb  Stopped                                                                               0.3s
+Going to remove finca-influxdb
+[+] Removing 1/1
+ ✔ Container finca-influxdb  Removed                                                                               0.0s
+
+<carpeta del kit>>docker volume rm kit-finca_influx_data
+kit-finca_influx_data
+
+<carpeta del kit>>docker compose up -d
+[+] Running 7/7
+ ✔ Volume kit-finca_influx_data  Created                                                                           0.0s
+ ✔ Container finca-mosquitto     Running                                                                           0.0s
+ ✔ Container finca-avisos        Running                                                                           0.0s
+ ✔ Container finca-gemelo        Running                                                                           0.0s
+ ✔ Container finca-influxdb      Started                                                                           0.3s
+ ✔ Container finca-nodered       Running                                                                           0.0s
+ ✔ Container finca-grafana       Running                                                                           0.0s
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_XXXX
+
+ERROR: la copia copias\2026-12-09_XXXX está incompleta: falta influxdb.
+No se ha restaurado nada.
+
+<carpeta del kit>>curl -s http://localhost:8086/health
+{"name":"influxdb", "message":"ready for queries and writes", "status":"pass", "checks":[], "version": "v2.7.12", "commit": "ec9dcde5d6"}
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1
+Copia en copias\2026-12-09_0408
+· InfluxDB (influx backup)
+2026/12/09 03:08:12 INFO: Downloading metadata snapshot
+2026/12/09 03:08:12 INFO: Backing up TSM for shard 1
+Successfully copied 68.1kB to <carpeta del kit>\copias\2026-12-09_0408\influxdb
+· Node-RED (flujo, credenciales y contexto)
+Successfully copied 11MB to <carpeta del kit>\copias\2026-12-09_0408\nodered
+· Grafana (grafana.db)
+Successfully copied 1.79MB to <carpeta del kit>\copias\2026-12-09_0408\grafana.db
+· Registro del asistente
+  copiado
+
+Hecho: copia completa en copias\2026-12-09_0408 (InfluxDB 0,1 MB · Node-RED 5,3 MB · Grafana 1,7 MB)
+Para restaurarla: powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0408
+
+<carpeta del kit>>docker compose rm -sf influxdb
+[+] Stopping 1/1
+ ✔ Container finca-influxdb  Stopped                                                                               0.3s
+Going to remove finca-influxdb
+[+] Removing 1/1
+ ✔ Container finca-influxdb  Removed                                                                               0.0s
+
+<carpeta del kit>>docker volume rm kit-finca_influx_data
+kit-finca_influx_data
+
+<carpeta del kit>>docker compose up -d
+[+] Running 7/7
+ ✔ Volume kit-finca_influx_data  Created                                                                           0.0s
+ ✔ Container finca-influxdb      Started                                                                           0.3s
+ ✔ Container finca-mosquitto     Running                                                                           0.0s
+ ✔ Container finca-avisos        Running                                                                           0.0s
+ ✔ Container finca-gemelo        Running                                                                           0.0s
+ ✔ Container finca-nodered       Running                                                                           0.0s
+ ✔ Container finca-grafana       Running                                                                           0.0s
+
+<carpeta del kit>>curl -s http://localhost:8086/health
+{"name":"influxdb", "message":"ready for queries and writes", "status":"pass", "checks":[], "version": "v2.7.12", "commit": "ec9dcde5d6"}
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_XXXX
+
+ERROR: la copia copias\2026-12-09_XXXX está incompleta: falta influxdb.
+No se ha restaurado nada.
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_XXXX
+
+ERROR: la copia copias\2026-12-09_XXXX está incompleta: falta influxdb.
+No se ha restaurado nada.
+
+<carpeta del kit>>
+
+---- 2. Restauración de la copia de las 04:08 ----
+
+<carpeta del kit>>powershell -ExecutionPolicy Bypass -File scripts\restaurar.ps1 copias\2026-12-09_0408
+Se van a sobrescribir los datos de InfluxDB, Node-RED y Grafana con copias\2026-12-09_0408. ¿Seguir? (s/N): s
+· InfluxDB (influx restore --full)
+Successfully copied 68.1kB to finca-influxdb:/tmp/restaurar
+2026/12/09 03:27:25 INFO: Restoring KV snapshot
+2026/12/09 03:27:25 INFO: Restoring SQL snapshot
+2026/12/09 03:27:25 INFO: Restoring TSM snapshot for shard 1
+· Node-RED
+Successfully copied 5.58MB to finca-nodered:/data
+[+] Restarting 1/1
+ ✔ Container finca-nodered  Started                                                                                0.4s
+· Grafana
+[+] Stopping 1/1
+ ✔ Container finca-grafana  Stopped                                                                                0.3s
+Successfully copied 1.79MB to finca-grafana:/var/lib/grafana/grafana.db
+[+] Running 1/1
+ ✔ Container finca-grafana  Started                                                                                0.2s
+
+Hecho: restaurado InfluxDB, Node-RED, Grafana, registro del asistente desde copias\2026-12-09_0408.
+Comprueba Grafana (http://localhost:3000) y Node-RED (http://localhost:1880).

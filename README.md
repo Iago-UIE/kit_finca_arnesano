@@ -1229,7 +1229,7 @@ definiciones de los KPI, de `kpis.py`; las bandas de residuo y el modelo de prev
   enseñó también un fallo de la propia comprobación del reloj de la finca, corregido ese día.
 - **La finca simulada no está validada contra la finca** (ver sus límites en *La finca simulada con riego
   automático*).
-- La restauración de la copia de seguridad con Docker y abrir el `.glb` en Blender.
+- Abrir el `.glb` en Blender. (La restauración de una copia se probó con Docker el 9-dic, en el portátil: §8.4.10.)
 - **El asistente con un modelo de lenguaje real, sin evaluar.** El 8-dic, con Ollama (`qwen2.5:3b`) en el portátil,
   de cinco preguntas tradujo tres, una mal («2 días» como 24 h), y dos las contestaron las reglas; ante «Riega el
   sector 4» no actúa, pero contesta un «No lo sé» genérico (`docs/08_verificacion.md`, §8.4.7, figura 8.4).

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Prueba los guiones de copia y restauración (scripts/copia_seguridad.* y scripts/restaurar.*) sin Docker, contra un
 # «docker» de pega que simula cada caso: Docker apagado, un contenedor parado, un fallo a mitad, una copia
-# incompleta, un fallo al restaurar InfluxDB, un fallo con Grafana parada, cancelar y los casos buenos.
+# incompleta, una copia que no existe (9-dic), un fallo al restaurar InfluxDB, un fallo con Grafana parada,
+# cancelar y los casos buenos.
 # Se añadió el 8-dic-2026, después de que la copia dijera «Hecho.» sin haber copiado nada (docs/08_verificacion.md,
 # §8.4.8). Las versiones .ps1 se prueban si hay PowerShell 7 (pwsh); Windows PowerShell 5.1 no se prueba aquí.
 #   sh pruebas/guiones_copia/probar.sh              un ✔ o ✘ por caso; termina con error si alguno falla
@@ -52,6 +53,9 @@ probar() {  # probar <sh|pwsh>
   mkdir -p "$TMP/kit/copias/incompleta/influxdb"
 
   echo "restaurar ($int)"
+  lanzar "$int" restaurar ok s copias/2026-12-09_XXXX
+  if [ "$cod" = 1 ] && dice "no existe la copia" && dice "$buena" && ! dice "copias.incompleta" && dice "No se ha restaurado nada" && [ ! -s "$TMP/log" ]; then
+    bien "copia que no existe: dice cuáles hay y no toca Docker"; detalle; else mal "copia que no existe (código $cod)"; fi
   lanzar "$int" restaurar ok s copias/incompleta
   if [ "$cod" = 1 ] && dice "falta nodered" && dice "No se ha restaurado nada" && [ ! -s "$TMP/log" ]; then bien "copia incompleta: no toca Docker"; detalle; else mal "copia incompleta (código $cod)"; fi
   lanzar "$int" restaurar apagado s "$buena"

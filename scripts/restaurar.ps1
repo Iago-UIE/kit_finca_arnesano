@@ -35,6 +35,15 @@ function PreguntarDocker {
 }
 
 # 1. La copia, Docker y los contenedores, antes de preguntar
+if (-not (Test-Path $Origen -PathType Container)) {
+    # 9-dic-2026: «copias\2026-12-09_XXXX» (sin cambiar la hora) decía «incompleta: falta influxdb». Ahora dice cuáles hay.
+    $hay = @(Get-ChildItem -Path copias -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending |
+             Where-Object { (Test-Path (Join-Path $_.FullName "influxdb")) -and (Test-Path (Join-Path $_.FullName "nodered")) -and (Test-Path (Join-Path $_.FullName "grafana.db")) } |
+             Select-Object -First 5 | ForEach-Object { Join-Path "copias" $_.Name })
+    $lista = if ($hay.Count -gt 0) { "Copias completas que hay, la más reciente primero: " + ($hay -join ", ") + "." }
+             else { "No hay ninguna copia completa en la carpeta copias: haz una con scripts\copia_seguridad.ps1." }
+    Parar "no existe la copia $Origen. Escribe la carpeta que dijo la copia al terminar («Para restaurarla: ...»). $lista"
+}
 foreach ($parte in "influxdb", "nodered", "grafana.db") {
     if (-not (Test-Path "$Origen\$parte")) { Parar "la copia $Origen está incompleta: falta $parte." }
 }

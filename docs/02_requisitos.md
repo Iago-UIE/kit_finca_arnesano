@@ -48,7 +48,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 |---|---|
 | Prioridad | Imprescindible 24, Deseable 16 |
 | Método de verificación | Test 21, Análisis 6, Demostración 9, Inspección 4 |
-| Estado a 2026-12-09 | Cumple 32, Parcial 7, Pendiente 0, No cumple 1 |
+| Estado a 2026-12-09 | Cumple 33, Parcial 6, Pendiente 0, No cumple 1 |
 | Tipo | Funcional 14, Datos 5, Interfaz 5, Modelo 4, Seguridad 4, Despliegue 3, Interfaz de usuario 2, Mantenimiento 2, Rendimiento 1 |
 <!-- fin:resumen -->
 
@@ -79,7 +79,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0018** | Detección del agua no registrada | Funcional | Deseable | Análisis | CAP-05 | Cumple |
 | **REQ-0019** | Tres KPI cada hora | Funcional | Imprescindible | Test | CAP-06 | Cumple |
 | **REQ-0020** | Frescura del dato (R1-R4) | Datos | Imprescindible | Demostración | CAP-06 | Cumple |
-| **REQ-0021** | Estado del servicio y testamento | Interfaz | Imprescindible | Demostración | CAP-06 | Parcial |
+| **REQ-0021** | Estado del servicio y testamento | Interfaz | Imprescindible | Demostración | CAP-06 | Cumple |
 | **REQ-0022** | Escenarios «¿y si…?» | Funcional | Deseable | Test | CAP-07 | Cumple |
 | **REQ-0023** | Preguntas en castellano con evidencia | Funcional | Deseable | Análisis | CAP-08 | Cumple |
 | **REQ-0024** | El asistente no actúa | Seguridad | Imprescindible | Test | CAP-08 | Cumple |
@@ -145,7 +145,7 @@ de ver cómo se comportaba el sistema, y se declara así.
 | **REQ-0018** | CAP-05 | COMP-08, COMP-04 | PRU-09, PRU-01, PRU-27 | Cumple |
 | **REQ-0019** | CAP-06 | COMP-09, COMP-06 | PRU-10, PRU-01 | Cumple |
 | **REQ-0020** | CAP-06 | COMP-09, COMP-11, COMP-12 | PRU-16, PRU-18 | Cumple |
-| **REQ-0021** | CAP-06 | COMP-06, COMP-02, COMP-11 | PRU-18, PRU-16 | Parcial |
+| **REQ-0021** | CAP-06 | COMP-06, COMP-02, COMP-11 | PRU-18, PRU-16 | Cumple |
 | **REQ-0022** | CAP-07 | COMP-06 | PRU-11 | Cumple |
 | **REQ-0023** | CAP-08 | COMP-10 | PRU-12 | Cumple |
 | **REQ-0024** | CAP-08 | COMP-10 | PRU-12 | Cumple |
@@ -589,11 +589,11 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Método de verificación | Demostración (D) |
 | Lugar de verificación | Entorno de desarrollo (PRU-16) · Laboratorio con el activo simulado (PRU-18) |
 | Componente asignado | COMP-06 Servicio del gemelo en línea; COMP-02 Broker MQTT; COMP-11 Paneles de Grafana |
-| Estado | Aprobado (verificado en parte) |
+| Estado | Verificado |
 | Tipo | Interfaz |
 | Criterio de aceptación | Con el servicio caído, el panel muestra «caído» en ≤ 45 s (1,5 × keepalive de 30 s). |
 | Pruebas | PRU-18 Fallos provocados en directo: sonda, red, pulso y servicio del gemelo; PRU-16 Maqueta 3D: tres anchos, interacción y directo con un broker local |
-| Resultado de la verificación | **Parcial**. Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16). En InfluxDB real el último estado guardado es «en marcha» y el panel de Grafana lo lee (PC del autor, PRU-26). Falta ver «caído» en ese panel. |
+| Resultado de la verificación | **Cumple**. Medido el 3-dic: el testamento llega en menos de 0,1 s al matar el servicio y en 0,02 s al pararlo; la maqueta enseña «Gemelo caído» (PRU-16). En InfluxDB real el último estado guardado es «en marcha» y el panel de Grafana lo lee (PC del autor, PRU-26). El 9-dic, con Docker en el portátil del autor (figura 8.7): con el servicio parado, el panel de Grafana dice «PARADO» en rojo, y la humedad sigue llegando (hace 147 ms). El panel se refresca cada 5 s (§8.4.9). |
 
 #### REQ-0022 · Escenarios «¿y si…?»
 
@@ -746,7 +746,7 @@ criterio de aceptación, las pruebas que lo verifican y el resultado con su evid
 | Tipo | Despliegue |
 | Criterio de aceptación | Tras borrar el volumen de InfluxDB y restaurar la copia, los datos vuelven a verse en Grafana. |
 | Pruebas | PRU-19 Copia de seguridad y restauración |
-| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. Falta restaurar la copia, que es lo que pide el criterio (PRU-19). |
+| Resultado de la verificación | **Parcial**. Arranque y parada documentados (§7.4). Copia de seguridad hecha el 8-dic en el portátil del autor (InfluxDB, Node-RED, Grafana y el registro del asistente; §8.4.8). El primer intento, con Docker Desktop cerrado, no copió nada y el guion dijo «Hecho.»: desde ese día los guiones comprueban Docker antes de empezar y paran en la primera orden que falla. El 9-dic, en el mismo portátil, con Docker y Windows PowerShell 5.1: copia completa a las 04:08, borrado del volumen de InfluxDB y restauración de las cuatro partes a las 04:27 (§8.4.10). Falta ver en Grafana los datos restaurados, la última parte del criterio. |
 
 #### REQ-0031 · Pruebas automáticas con una orden
 

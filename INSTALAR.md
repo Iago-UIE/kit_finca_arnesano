@@ -1,7 +1,7 @@
 # Gemelo digital del riego · guía de instalación y arranque
 
 Finca de Arnesano (Italia) · kit 7.2 · Iago Casalderrey Casalderrey · Empresa Inteligente y Gemelos Digitales (UIE) ·
-8 de diciembre de 2026
+9 de diciembre de 2026
 
 ## Resumen
 
@@ -16,8 +16,8 @@ navegador, <http://localhost:1880> → pestaña 1 → **▶ Demo: agosto**.
 **Qué está comprobado.** Con Docker Desktop en Windows. En el PC del autor, la versión 6 el 3-dic-2026
 (`verificar.py`, 53 de 53) y la 7 el 6-dic-2026 (`verificar.py --simulacion`, 61 de 61). En el portátil de la
 exposición, la 7.2 el 8-dic-2026: `verificar.py --con-fallo`, 64 de 64, un correo de aviso real y una copia de
-seguridad. Las salidas están en `docs/evidencias/`. **Sin probar:** restaurar una copia, y macOS o Linux (las
-órdenes son las mismas).
+seguridad; el 9-dic, `verificar.py --simulacion` (65 de 65) y una copia restaurada después de borrar el volumen de
+InfluxDB. Las salidas están en `docs/evidencias/`. **Sin probar:** macOS o Linux (las órdenes son las mismas).
 
 **Sin Docker** se puede ver igualmente la maqueta 3D, que trae grabados agosto y la finca simulada (apartado 6.5).
 
@@ -199,11 +199,12 @@ barra espaciadora). Va grabado: no necesita nada más que el navegador.
 - **Velocidad y fechas de la demo.** Doble clic en el botón ▶ de Node-RED y cambia `ms_por_fila`, `desde` y
   `hasta`. **▶ Temporada completa** reproduce del 9 de febrero al 27 de septiembre de 2025 (unos 55 minutos).
 - **Copia de seguridad y restauración.** En Windows,
-  `powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1` deja la copia en `copias\FECHA`, y
-  `scripts\restaurar.ps1 copias\FECHA` la restaura: pide confirmación porque sobrescribe los datos. En Linux o
+  `powershell -ExecutionPolicy Bypass -File scripts\copia_seguridad.ps1` deja la copia en `copias\FECHA` y
+  termina con la orden exacta para restaurarla (cópiala tal cual). La restauración pide confirmación porque
+  sobrescribe los datos. En Linux o
   macOS, `sh scripts/copia_seguridad.sh` y `sh scripts/restaurar.sh`. La copia termina con «Hecho: copia completa»
-  y los megas de cada parte; si Docker no está en marcha, lo dice y no copia nada. Se ha hecho una en el portátil de
-  la exposición (8-dic); la restauración, todavía sin probar (`docs/07_despliegue.md`, apartado 7.5).
+  y los megas de cada parte; si Docker no está en marcha, lo dice y no copia nada. Copia y restauración probadas en el
+  portátil de la exposición el 9-dic (`docs/07_despliegue.md`, apartado 7.5). Primero la copia, después lo demás.
 - **Pruebas automáticas, sin Docker.** Necesitan Python 3.11 o posterior y Node 18 o posterior. En Windows,
   `powershell -ExecutionPolicy Bypass -File scripts\probar.ps1`; en Linux o macOS, `sh scripts/probar.sh`.
 
